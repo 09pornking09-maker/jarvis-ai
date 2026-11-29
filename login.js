@@ -1,3 +1,4 @@
+
 function toBase64Url(bytes) {
   return btoa(String.fromCharCode(...new Uint8Array(bytes)))
     .replace(/\+/g, "-")
@@ -23,8 +24,17 @@ async function sign(value, password) {
   return toBase64Url(signature);
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequest({ request, env }) {
+  if (request.method !== "POST") {
+    return Response.json(
+      { error: "Méthode non autorisée." },
+      { status: 405 }
+    );
+  }
+
   try {
+    const body = await request.json();
+
     if (!env.JARVIS_PASSWORD) {
       return Response.json(
         { error: "Mot de passe serveur non configuré." },
@@ -32,10 +42,7 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    const body = await request.json();
-    const password = body?.password;
-
-    if (password !== env.JARVIS_PASSWORD) {
+    if (body.password !== env.JARVIS_PASSWORD) {
       return Response.json(
         { error: "Mot de passe incorrect." },
         { status: 401 }
@@ -53,7 +60,7 @@ export async function onRequestPost({ request, env }) {
         }
       }
     );
-  } catch (error) {
+  } catch {
     return Response.json(
       { error: "Erreur de connexion au serveur." },
       { status: 500 }
