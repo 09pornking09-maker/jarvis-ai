@@ -1,0 +1,681 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b14">
+<title>JARVIS — Personal AI</title>
+
+<style>
+:root {
+  --bg:#050b14;
+  --panel:#0b1725;
+  --blue:#19baff;
+  --cyan:#7ceaff;
+  --text:#e5f7ff;
+  --muted:#7795a9;
+  --border:rgba(38,183,255,.2);
+}
+
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:radial-gradient(ellipse at 50% 30%,#10304b 0%,transparent 55%),#050b14;
+ color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+ min-height:100vh;
+}
+
+button,input{font:inherit}
+
+header{
+ height:75px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 5%;
+ border-bottom:1px solid var(--border);
+ background:#06101bcc;
+ backdrop-filter:blur(15px);
+}
+
+.logo{
+ font-size:21px;
+ letter-spacing:7px;
+ font-weight:300;
+ color:var(--cyan);
+}
+
+.status{
+ color:#65e8b2;
+ font-size:11px;
+ letter-spacing:2px;
+}
+
+.status i{
+ display:inline-block;
+ width:7px;height:7px;
+ background:#48e9a1;
+ border-radius:50%;
+ margin-right:8px;
+ box-shadow:0 0 12px #48e9a1;
+}
+
+main{
+ width:min(1100px,94%);
+ margin:auto;
+ padding:35px 0 50px;
+}
+
+.hero{text-align:center}
+
+h1{
+ font-size:clamp(34px,6vw,57px);
+ letter-spacing:12px;
+ font-weight:300;
+ margin:15px 0 8px;
+}
+
+.subtitle{
+ font-size:10px;
+ letter-spacing:5px;
+ color:var(--muted);
+}
+
+.reactor{
+ width:190px;height:190px;
+ margin:35px auto 20px;
+ border:1px solid #21baff;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ position:relative;
+ box-shadow:0 0 35px #009dff35,inset 0 0 35px #009dff25;
+}
+
+.reactor:before{
+ content:"";
+ position:absolute;
+ inset:10px;
+ border:1px dashed #45d5ff;
+ border-radius:50%;
+ animation:rotate 18s linear infinite;
+}
+
+.reactor:after{
+ content:"";
+ position:absolute;
+ inset:26px;
+ border:1px solid #27c9ff80;
+ border-radius:50%;
+}
+
+.core{
+ width:75px;height:75px;
+ border-radius:50%;
+ background:radial-gradient(circle,#fff 0%,#8cecff 15%,#139dff 45%,#03406f 75%);
+ box-shadow:0 0 30px #21baff,0 0 75px #008cff55;
+ animation:pulse 3s ease-in-out infinite;
+}
+
+@keyframes rotate{to{transform:rotate(360deg)}}
+@keyframes pulse{
+ 50%{transform:scale(1.13);filter:brightness(1.4)}
+}
+
+body.thinking .core{
+ animation:pulse .7s ease-in-out infinite;
+}
+
+.system-info{
+ color:var(--muted);
+ font-size:10px;
+ letter-spacing:3px;
+}
+
+.clock{
+ color:#5ba7ce;
+ margin-top:12px;
+ font-size:13px;
+}
+
+.chat,.login-box{
+ width:min(760px,100%);
+ margin:38px auto 0;
+ border:1px solid var(--border);
+ border-radius:16px;
+ overflow:hidden;
+ background:rgba(8,22,36,.92);
+ box-shadow:0 15px 60px #0005;
+}
+
+.chat-header{
+ padding:18px 22px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid var(--border);
+}
+
+.chat-title{
+ font-size:12px;
+ letter-spacing:3px;
+ color:var(--cyan);
+}
+
+.chat-state{
+ font-size:10px;
+ color:#5edcb1;
+}
+
+.messages{
+ height:330px;
+ overflow-y:auto;
+ padding:22px;
+ display:flex;
+ flex-direction:column;
+ gap:16px;
+}
+
+.message{
+ max-width:85%;
+ padding:13px 16px;
+ border-radius:12px;
+ line-height:1.6;
+ font-size:14px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+
+.message.jarvis{
+ align-self:flex-start;
+ background:#10283b;
+ border:1px solid #1b5979;
+}
+
+.message.user{
+ align-self:flex-end;
+ background:#075b88;
+ border:1px solid #188bc0;
+}
+
+.message-label{
+ display:block;
+ font-size:9px;
+ letter-spacing:2px;
+ color:#73dfff;
+ margin-bottom:6px;
+}
+
+.typing{
+ color:#69dfff;
+ font-size:12px;
+ padding:5px 0;
+}
+
+.input-area{
+ padding:16px;
+ border-top:1px solid var(--border);
+ display:flex;
+ gap:10px;
+}
+
+input{
+ width:100%;
+ min-width:0;
+ padding:15px;
+ border:1px solid #1b5270;
+ border-radius:9px;
+ outline:none;
+ background:#071421;
+ color:white;
+}
+
+input:focus{border-color:var(--blue)}
+
+button{
+ cursor:pointer;
+ border:1px solid #32caff;
+ background:#087bb0;
+ color:white;
+ padding:13px 22px;
+ border-radius:9px;
+ transition:.2s;
+}
+
+button:hover{background:#099bdc}
+button:disabled{opacity:.5;cursor:wait}
+
+.voice-controls button{font-size:12px;padding:10px 13px}
+.voice-controls button.active{background:#08704f;border-color:#55e9ad}
+.login-box{
+ padding:30px;
+ text-align:center;
+ max-width:430px;
+}
+
+.login-box h2{
+ color:var(--cyan);
+ font-weight:400;
+ letter-spacing:4px;
+}
+
+.login-box p{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.6;
+}
+
+.login-box input{
+ margin:15px 0;
+}
+
+.login-box button{
+ width:100%;
+}
+
+.error{
+ color:#ff8585;
+ font-size:13px;
+ margin-top:12px;
+ min-height:18px;
+}
+
+.memory-status{
+ text-align:center;
+ color:var(--muted);
+ font-size:10px;
+ letter-spacing:2px;
+ margin-top:14px;
+}
+
+.footer{
+ text-align:center;
+ margin-top:28px;
+ font-size:9px;
+ color:#42647b;
+ letter-spacing:3px;
+}
+
+.hidden{display:none!important}
+
+@media(max-width:600px){
+ header{padding:0 17px}
+ .logo{font-size:17px;letter-spacing:4px}
+ .messages{height:310px;padding:15px}
+ .input-area{padding:10px}
+ .input-area button{padding:0 13px}
+ h1{letter-spacing:8px}
+ .login-box{padding:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">J.A.R.V.I.S.</div>
+ <div class="status"><i></i>SYSTÈME EN LIGNE</div>
+</header>
+
+<main>
+
+<section class="hero">
+ <h1>JARVIS</h1>
+ <div class="subtitle">PERSONAL ARTIFICIAL INTELLIGENCE</div>
+
+ <div class="reactor">
+  <div class="core"></div>
+ </div>
+
+ <div class="system-info">ASSISTANT PERSONNEL</div>
+ <div class="clock" id="clock"></div>
+</section>
+
+<section class="login-box" id="loginBox">
+ <h2>AUTHENTIFICATION</h2>
+ <p>Entre ton mot de passe pour accéder à ton assistant personnel.</p>
+
+ <form id="loginForm">
+  <input
+   id="password"
+   type="password"
+   placeholder="Mot de passe JARVIS"
+   autocomplete="current-password"
+   required
+  >
+  <button id="loginButton" type="submit">Se connecter</button>
+ </form>
+
+ <div class="error" id="loginError"></div>
+</section>
+
+<section class="chat hidden" id="chatBox">
+
+ <div class="chat-header">
+  <div class="chat-title">CONVERSATION</div>
+  <div class="chat-state" id="chatState">● PRÊT</div>
+ </div>
+
+ <div class="messages" id="messages">
+  <div class="message jarvis">
+   <span class="message-label">JARVIS</span>
+   Bonjour ! Je suis JARVIS, ton assistant personnel.
+   Comment puis-je t'aider aujourd'hui ?
+  </div>
+ </div>
+
+ <div class="voice-controls" style="display:flex;gap:10px;padding:12px 16px 0;flex-wrap:wrap">
+  <button type="button" id="micButton" aria-label="Activer le micro">🎙️ Parler</button>
+  <button type="button" id="voiceButton" aria-pressed="true">🔊 Voix activée</button>
+  <button type="button" id="stopVoiceButton">■ Arrêter la voix</button>
+  <button type="button" id="rememberButton">🧠 Mémoriser</button>
+ </div>
+ <form class="input-area" id="chatForm">
+  <input
+   id="message"
+   type="text"
+   placeholder="Écris ton message à JARVIS..."
+   autocomplete="off"
+   maxlength="4000"
+   required
+  >
+  <button id="sendButton" type="submit">Envoyer</button>
+ </form>
+
+</section>
+
+<div class="memory-status hidden" id="memoryStatus">
+ MÉMOIRE JARVIS CONNECTÉE
+</div>
+
+<div class="footer">
+ JARVIS PERSONAL AI SYSTEM · POWERED BY FYASKO
+</div>
+
+</main>
+
+<script>
+const loginBox = document.getElementById("loginBox");
+const chatBox = document.getElementById("chatBox");
+const loginForm = document.getElementById("loginForm");
+const passwordInput = document.getElementById("password");
+const loginButton = document.getElementById("loginButton");
+const loginError = document.getElementById("loginError");
+
+const messagesElement = document.getElementById("messages");
+const input = document.getElementById("message");
+const form = document.getElementById("chatForm");
+const button = document.getElementById("sendButton");
+const state = document.getElementById("chatState");
+const memoryStatus = document.getElementById("memoryStatus");
+
+const history = [];
+let busy = false;
+let voiceEnabled = true;
+let recognition = null;
+const micButton = document.getElementById("micButton");
+const voiceButton = document.getElementById("voiceButton");
+const stopVoiceButton = document.getElementById("stopVoiceButton");
+const rememberButton = document.getElementById("rememberButton");
+
+let currentVoiceAudio = null;
+let currentVoiceUrl = null;
+
+async function speak(text){
+ if(!voiceEnabled) return;
+ stopVoicePlayback();
+ try{
+  const response = await fetch("/api/tts",{
+   method:"POST", credentials:"same-origin",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({text:String(text).slice(0,1200)})
+  });
+  if(!response.ok){
+   const problem = await response.json().catch(()=>({}));
+   throw new Error(problem.error || "Service vocal indisponible.");
+  }
+  const blob = await response.blob();
+  if(!blob.size) throw new Error("Audio vide reçu.");
+  currentVoiceUrl = URL.createObjectURL(blob);
+  currentVoiceAudio = new Audio(currentVoiceUrl);
+  currentVoiceAudio.playbackRate = 1.0;
+  currentVoiceAudio.onended = stopVoicePlayback;
+  await currentVoiceAudio.play();
+ }catch(error){
+  addMessage("jarvis","La voix Henri est indisponible pour le moment. " + error.message);
+ }
+}
+
+function stopVoicePlayback(){
+ if(currentVoiceAudio){
+  currentVoiceAudio.pause();
+  currentVoiceAudio.src = "";
+  currentVoiceAudio = null;
+ }
+ if(currentVoiceUrl){
+  URL.revokeObjectURL(currentVoiceUrl);
+  currentVoiceUrl = null;
+ }
+}
+
+voiceButton.addEventListener("click",()=>{
+ voiceEnabled = !voiceEnabled;
+ voiceButton.textContent = voiceEnabled ? "🔊 Voix activée" : "🔇 Voix désactivée";
+ voiceButton.classList.toggle("active",voiceEnabled);
+ if(!voiceEnabled) stopVoicePlayback();
+});
+
+stopVoiceButton.addEventListener("click",()=>{
+ stopVoicePlayback();
+ if(recognition) recognition.stop();
+});
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ recognition = new SpeechRecognition();
+ recognition.lang = "fr-FR";
+ recognition.interimResults = false;
+ recognition.continuous = false;
+ recognition.onstart = ()=>{micButton.textContent="🎙️ Écoute...";micButton.classList.add("active");};
+ recognition.onend = ()=>{micButton.textContent="🎙️ Parler";micButton.classList.remove("active");};
+ recognition.onerror = (event)=>{addMessage("jarvis","Micro : "+event.error+". Vérifie l'autorisation du microphone.");};
+ recognition.onresult = (event)=>{
+  const spoken = event.results[0][0].transcript;
+  input.value = spoken;
+  sendMessage(spoken);
+ };
+ micButton.addEventListener("click",()=>{
+  try{recognition.start();}catch(e){recognition.stop();}
+ });
+}else{
+ micButton.disabled = true;
+ micButton.textContent="Micro non disponible";
+}
+
+rememberButton.addEventListener("click",async()=>{
+ const content = window.prompt("Que veux-tu que JARVIS retienne ?");
+ if(!content || !content.trim()) return;
+ try{
+  const response=await fetch("/api/memory",{method:"POST",credentials:"same-origin",
+   headers:{"Content-Type":"application/json"},body:JSON.stringify({content:content.trim()})});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error || "Enregistrement impossible");
+  await loadMemory();
+  addMessage("jarvis","C'est enregistré. Je le garderai en mémoire.");
+  speak("C'est enregistré. Je le garderai en mémoire.");
+ }catch(error){addMessage("jarvis","Je n'ai pas pu enregistrer ce souvenir : "+error.message);}
+});
+
+function clock(){
+ document.getElementById("clock").textContent =
+ new Date().toLocaleString("fr-FR");
+}
+setInterval(clock,1000);
+clock();
+
+function addMessage(role,text){
+ const div = document.createElement("div");
+ div.className = "message " + role;
+
+ const label = document.createElement("span");
+ label.className = "message-label";
+ label.textContent = role === "user" ? "TOI" : "JARVIS";
+
+ const content = document.createElement("div");
+ content.textContent = text;
+
+ div.append(label,content);
+ messagesElement.appendChild(div);
+ messagesElement.scrollTop = messagesElement.scrollHeight;
+}
+
+async function loadMemory(){
+ const response = await fetch("/api/memory", {
+  method:"GET",
+  credentials:"same-origin"
+ });
+
+ if(!response.ok){
+  throw new Error("Impossible de charger la mémoire.");
+ }
+
+ const data = await response.json();
+ const count = Array.isArray(data.memories) ? data.memories.length : 0;
+
+ memoryStatus.textContent =
+  "MÉMOIRE JARVIS CONNECTÉE · " + count + " SOUVENIRS RÉCENTS";
+ memoryStatus.classList.remove("hidden");
+}
+
+function showChat(){
+ loginBox.classList.add("hidden");
+ chatBox.classList.remove("hidden");
+ memoryStatus.classList.remove("hidden");
+ input.focus();
+}
+
+async function checkSession(){
+ try{
+  const response = await fetch("/api/memory", {
+   method:"GET",
+   credentials:"same-origin"
+  });
+
+  if(response.ok){
+   const data = await response.json();
+   const count = Array.isArray(data.memories) ? data.memories.length : 0;
+
+   memoryStatus.textContent =
+    "MÉMOIRE JARVIS CONNECTÉE · " + count + " SOUVENIRS RÉCENTS";
+
+   showChat();
+  }
+ }catch(error){
+  console.error("Vérification de session impossible.",error);
+ }
+}
+
+loginForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ const password = passwordInput.value;
+ if(!password)return;
+
+ loginButton.disabled = true;
+ loginButton.textContent = "Connexion...";
+ loginError.textContent = "";
+
+ try{
+  const response = await fetch("/api/login",{
+   method:"POST",
+   credentials:"same-origin",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({password})
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "Connexion refusée.");
+  }
+
+  passwordInput.value = "";
+
+  await loadMemory();
+  showChat();
+
+ }catch(error){
+  loginError.textContent = error.message;
+ }finally{
+  loginButton.disabled = false;
+  loginButton.textContent = "Se connecter";
+ }
+});
+
+function setThinking(value){
+ busy = value;
+ button.disabled = value;
+ input.disabled = value;
+ document.body.classList.toggle("thinking",value);
+ state.textContent = value ? "● RÉFLEXION..." : "● PRÊT";
+}
+
+async function sendMessage(text){
+ if(busy || !text.trim())return;
+
+ addMessage("user",text);
+ history.push({role:"user",content:text});
+
+ input.value = "";
+ setThinking(true);
+
+ const typing = document.createElement("div");
+ typing.className = "typing";
+ typing.textContent = "JARVIS réfléchit...";
+ messagesElement.appendChild(typing);
+ messagesElement.scrollTop = messagesElement.scrollHeight;
+
+ try{
+  const response = await fetch("/api/chat",{
+   method:"POST",
+   credentials:"same-origin",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:history})
+  });
+
+  const data = await response.json();
+
+  if(!response.ok)throw new Error(data.error || "Erreur serveur");
+  if(typeof data.reply !== "string")throw new Error("Réponse invalide");
+
+  history.push({role:"assistant",content:data.reply});
+  addMessage("jarvis",data.reply);
+  speak(data.reply);
+
+  await loadMemory();
+
+ }catch(error){
+  if(history.length && history[history.length-1].role === "user"){
+   history.pop();
+  }
+  addMessage("jarvis","Je rencontre un problème : "+error.message);
+ }finally{
+  typing.remove();
+  setThinking(false);
+  input.focus();
+ }
+}
+
+form.addEventListener("submit",event=>{
+ event.preventDefault();
+ sendMessage(input.value);
+});
+
+checkSession();
+</script>
+
+</body>
+</html>
