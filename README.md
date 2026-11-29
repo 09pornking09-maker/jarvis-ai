@@ -1,37 +1,25 @@
-# JARVIS — Cloudflare Pages (mode Worker avancé)
+# J.A.R.V.I.S. — Holographic personal assistant
 
-Tous les fichiers sont à la racine du dépôt : `index.html`, `_worker.js`, `README.md`. Pas de dossier `functions/`, pas de build.
+A complete interface redesign with a restrained Iron-Man/JARVIS atmosphere: dark graphite, cyan holographic details, warm amber accents, animated reactor, ambient gradients, conversation sidebar, local chat history, memory controls, voice, diagnostics and settings.
 
-## Fichiers
-- `index.html` : interface JARVIS (chat, micro, voix, mémoire).
-- `_worker.js` : serveur unique (connexion, chat Groq, mémoire D1, voix du navigateur).
-- `README.md` : ce guide.
+## Files
+- `index.html` — full responsive UI and client logic.
+- `_worker.js` — API routes for chat, D1 memory, Henri Neural TTS and health diagnostics.
 
-## Configuration Cloudflare Pages
-**Rien de nouveau n'est obligatoire.** Les réglages existants suffisent :
-- Dossier de sortie `.`, aucune commande de build.
-- Secrets : `JARVIS_PASSWORD`, `GROQ_API_KEY`.
-- Binding D1 : `DB` (base `jarvis-memory`, table `memories` existante).
+## Cloudflare setup
+1. Replace the project's existing files with these files.
+2. In Worker settings, keep the `GROQ_API_KEY` secret and the D1 binding named `DB`.
+3. `EDGE_TTS_CHROMIUM` is optional.
+4. Deploy. The old `JARVIS_PASSWORD` variable is no longer used.
 
-Aucune configuration vocale supplémentaire n'est nécessaire : la synthèse vocale est fournie par le navigateur.
+## Important security note
+This version intentionally has no in-app password. If the deployment is publicly reachable, anyone can use the chat, voice service and shared D1 memory and potentially consume the API quota. To restrict it without adding a login screen to the UI, enable Cloudflare Access in front of the website or add Cloudflare rate limiting/WAF rules. Memories currently share the `owner` record as in the original implementation, so it is designed for one protected personal deployment, not an open multi-user service.
 
-## Routes API
-| Route | Méthode | Rôle |
-|---|---|---|
-| `/api/health` | GET | état du service (public) |
-| `/api/login` | POST | connexion par mot de passe, cookie HttpOnly 7 jours |
-| `/api/chat` | POST | conversation Groq `openai/gpt-oss-120b` + souvenirs D1 |
-| `/api/memory` | GET / POST / DELETE | lire, ajouter, supprimer des souvenirs |
+## Voice
+The client first calls `/api/tts` for the Worker-provided Microsoft `fr-FR-HenriNeural` voice. If the endpoint fails, it falls back to the browser's French voice. Dictation uses the browser SpeechRecognition API when supported.
 
-## Voix
-JARVIS utilise directement la synthèse vocale du navigateur. Il privilégie la voix française n°16 choisie par l'utilisateur (`fr-FR x-frb-network`), avec repli sur une autre voix française disponible si elle manque. Vitesse de base `1.12`, hauteur normale `1.0`. Le découpage respecte les phrases et la ponctuation ; le débit varie très légèrement (environ `1.10` à `1.14`) pour un rendu moins monotone, sans changer le timbre. Le navigateur ne contacte plus le service Henri et aucun message « Henri indisponible » n'est affiché.
-
-## Fonctionnement vocal
-- Aucun appel à `/api/tts` n'est effectué depuis l'interface.
-- La voix française n°16 choisie pendant le test (`fr-FR x-frb-network`) est prioritaire.
-- Vitesse `1.12`, hauteur `1.0` (normale).
-- Si cette voix n'est pas disponible, JARVIS choisit une autre voix française installée.
-- Le texte de la réponse reste affiché même si la synthèse vocale du navigateur échoue.
-
-## Déploiement
-Remplacer les fichiers du dépôt par ceux de l'archive (uniquement `index.html`, `_worker.js`, `README.md` à la racine, plus les fichiers cachés propres à GitHub). Supprimer l'ancien dossier `functions/` et le fichier parasite `gdohjgkegj` s'ils existent. Commit, attendre le déploiement, tester `/api/tts`.
+## API
+- `POST /api/chat` — chat completion, memory context and auto-save of explicit "remember" requests.
+- `GET /api/memory`, `POST /api/memory`, `DELETE /api/memory` — D1 memory CRUD.
+- `POST /api/tts` — Henri Neural audio; `GET /api/tts` — voice diagnostics.
+- `GET /api/health` — health check.

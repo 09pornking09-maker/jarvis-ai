@@ -4,54 +4,12 @@ function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...extra } });
 }
 
-function base64UrlToBytes(value) {
-  const normalized = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4);
-  return Uint8Array.from(atob(normalized), c => c.charCodeAt(0));
-}
-
-function bytesToBase64Url(bytes) {
-  return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-async function hmacKey(password, usage) {
-  return crypto.subtle.importKey("raw", new TextEncoder().encode(password), { name: "HMAC", hash: "SHA-256" }, false, usage);
-}
-
-async function createSession(password) {
-  const expires = String(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  const signature = await crypto.subtle.sign("HMAC", await hmacKey(password, ["sign"]), new TextEncoder().encode(expires));
-  return `${expires}.${bytesToBase64Url(signature)}`;
-}
-
-async function verifySession(request, password) {
-  if (!password) return false;
-  const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\s*)jarvis_session=([^;]+)/);
-  if (!match) return false;
-  const parts = match[1].split(".");
-  if (parts.length !== 2 || !/^\d+$/.test(parts[0]) || Number(parts[0]) < Date.now()) return false;
-  try {
-    return await crypto.subtle.verify("HMAC", await hmacKey(password, ["verify"]), base64UrlToBytes(parts[1]), new TextEncoder().encode(parts[0]));
-  } catch { return false; }
-}
-
 async function readJson(request) {
   try { return await request.json(); } catch { return null; }
 }
 
-async function handleLogin(request, env) {
-  if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "POST" });
-  const body = await readJson(request);
-  if (!body || typeof body.password !== "string") return json({ error: "Requête invalide." }, 400);
-  if (!env.JARVIS_PASSWORD) return json({ error: "Mot de passe serveur non configuré." }, 500);
-  if (body.password !== env.JARVIS_PASSWORD) return json({ error: "Mot de passe incorrect." }, 401);
-  const token = await createSession(env.JARVIS_PASSWORD);
-  return json({ success: true }, 200, { "Set-Cookie": `jarvis_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800` });
-}
-
 async function handleChat(request, env) {
   if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "POST" });
-  if (!await verifySession(request, env.JARVIS_PASSWORD)) return json({ error: "Connexion requise." }, 401);
   if (!env.GROQ_API_KEY || !env.DB) return json({ error: "Configuration serveur incomplète : vérifie GROQ_API_KEY et le binding DB." }, 500);
   const body = await readJson(request);
   if (!body || !Array.isArray(body.messages) || body.messages.length > 200) return json({ error: "Messages invalides." }, 400);
@@ -61,7 +19,7 @@ async function handleChat(request, env) {
   try {
     const saved = await env.DB.prepare("SELECT content FROM memories WHERE user_id = ? AND content NOT LIKE 'Utilisateur : %' AND content NOT LIKE 'JARVIS : %' ORDER BY id DESC LIMIT 30").bind("owner").all();
     const memoryContext = (saved.results || []).reverse().map(item => item.content).join("\n");
-    const systemPrompt = `Tu es JARVIS, un assistant personnel intelligent. Tu parles toujours français sauf demande contraire. Tu es naturel, sympathique, efficace et doté d'humour. Écris comme dans une conversation normale, avec des paragraphes courts. Évite les tableaux et le Markdown inutile. Ne prétends jamais avoir effectué une action que tu n'as pas réalisée. Quand l'utilisateur te demande explicitement de retenir une information, confirme-le simplement.\n\nSouvenirs enregistrés :\n${memoryContext || "Aucun souvenir enregistré pour le moment."}\n\nUtilise ces souvenirs uniquement lorsqu'ils sont utiles. Ne prétends jamais te souvenir d'une information absente.`;
+    const systemPrompt = `Tu es J.A.R.V.I.S., un assistant personnel avancé, élégant, calme, fiable et légèrement ironique, avec une présence de majordome technologique inspirée des assistants de science-fiction sans imiter une réplique ou un personnage existant. Tu t’adresses à l’utilisateur en français sauf demande contraire. Tu gardes un esprit JARVIS : précis, proactif, courtois, un humour sec mais discret, jamais bizarre ni excessivement théâtral. Tu peux dire « Bien reçu », « Je m’en occupe », « À votre service » avec parcimonie. Réponds clairement, avec une structure utile, des détails quand ils sont demandés et sans jargon gratuit. N’invente jamais une action, un accès ou une information. Pour les demandes pratiques, propose des étapes concrètes. Quand l’utilisateur demande explicitement de retenir une information, confirme-le simplement.\n\nSouvenirs enregistrés :\n${memoryContext || "Aucun souvenir enregistré pour le moment."}\n\nUtilise ces souvenirs uniquement lorsqu'ils sont utiles. Ne prétends jamais te souvenir d'une information absente.`;
     const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
@@ -84,7 +42,6 @@ async function handleChat(request, env) {
 }
 
 async function handleMemory(request, env) {
-  if (!await verifySession(request, env.JARVIS_PASSWORD)) return json({ error: "Connexion requise." }, 401);
   if (!env.DB) return json({ error: "Base de données indisponible." }, 500);
   try {
     if (request.method === "GET") {
@@ -366,7 +323,6 @@ async function edgeSynthesize(text, env, trace = newTrace()) {
 }
 
 async function handleTts(request, env) {
-  if (!await verifySession(request, env.JARVIS_PASSWORD)) return json({ error: "Connexion requise." }, 401);
 
   // GET = diagnostic (connecté uniquement) : https://TON-SITE/api/tts
   if (request.method === "GET") {
@@ -397,7 +353,10 @@ async function handleTts(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/login") return handleLogin(request, env);
+    if (["/api/chat", "/api/memory", "/api/tts"].includes(url.pathname) && request.method !== "GET") {
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return json({ error: "Origine non autorisée." }, 403);
+    }
     if (url.pathname === "/api/chat") return handleChat(request, env);
     if (url.pathname === "/api/memory") return handleMemory(request, env);
     if (url.pathname === "/api/tts") return handleTts(request, env);
