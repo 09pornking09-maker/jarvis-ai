@@ -4,8 +4,54 @@ function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...extra } });
 }
 
+function base64UrlToBytes(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4);
+  return Uint8Array.from(atob(normalized), c => c.charCodeAt(0));
+}
+
+function bytesToBase64Url(bytes) {
+  return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function hmacKey(password, usage) {
+  return crypto.subtle.importKey("raw", new TextEncoder().encode(password), { name: "HMAC", hash: "SHA-256" }, false, usage);
+}
+
+async function createSession(password) {
+  const expires = String(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const signature = await crypto.subtle.sign("HMAC", await hmacKey(password, ["sign"]), new TextEncoder().encode(expires));
+  return `${expires}.${bytesToBase64Url(signature)}`;
+}
+
+async function verifySession(request, password) {
+  if (!password) return false;
+  const cookie = request.headers.get("Cookie") || "";
+  const match = cookie.match(/(?:^|;\s*)jarvis_session=([^;]+)/);
+  if (!match) return false;
+  const parts = match[1].split(".");
+  if (parts.length !== 2 || !/^\d+$/.test(parts[0]) || Number(parts[0]) < Date.now()) return false;
+  try {
+    return await crypto.subtle.verify("HMAC", await hmacKey(password, ["verify"]), base64UrlToBytes(parts[1]), new TextEncoder().encode(parts[0]));
+  } catch { return false; }
+}
+
+async function readJson(request) {
+  try { return await request.json(); } catch { return null; }
+}
+
+async function handleLogin(request, env) {
+  if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "POST" });
+  const body = await readJson(request);
+  if (!body || typeof body.password !== "string") return json({ error: "Requête invalide." }, 400);
+  if (!env.JARVIS_PASSWORD) return json({ error: "Mot de passe serveur non configuré." }, 500);
+  if (body.password !== env.JARVIS_PASSWORD) return json({ error: "Mot de passe incorrect." }, 401);
+  const token = await createSession(env.JARVIS_PASSWORD);
+  return json({ success: true }, 200, { "Set-Cookie": `jarvis_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800` });
+}
+
 async function handleChat(request, env) {
   if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "POST" });
+  if (!await verifySession(request, env.JARVIS_PASSWORD)) return json({ error: "Connexion requise." }, 401);
   if (!env.GROQ_API_KEY || !env.DB) return json({ error: "Configuration serveur incomplète : vérifie GROQ_API_KEY et le binding DB." }, 500);
   const body = await readJson(request);
   if (!body || !Array.isArray(body.messages) || body.messages.length > 200) return json({ error: "Messages invalides." }, 400);
@@ -38,6 +84,7 @@ async function handleChat(request, env) {
 }
 
 async function handleMemory(request, env) {
+  if (!await verifySession(request, env.JARVIS_PASSWORD)) return json({ error: "Connexion requise." }, 401);
   if (!env.DB) return json({ error: "Base de données indisponible." }, 500);
   try {
     if (request.method === "GET") {
@@ -319,6 +366,7 @@ async function edgeSynthesize(text, env, trace = newTrace()) {
 }
 
 async function handleTts(request, env) {
+  if (!await verifySession(request, env.JARVIS_PASSWORD)) return json({ error: "Connexion requise." }, 401);
 
   // GET = diagnostic (connecté uniquement) : https://TON-SITE/api/tts
   if (request.method === "GET") {
@@ -349,6 +397,7 @@ async function handleTts(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/login") return handleLogin(request, env);
     if (url.pathname === "/api/chat") return handleChat(request, env);
     if (url.pathname === "/api/memory") return handleMemory(request, env);
     if (url.pathname === "/api/tts") return handleTts(request, env);
