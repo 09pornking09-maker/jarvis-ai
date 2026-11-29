@@ -22,3 +22,7 @@ Conserver dans Cloudflare les variables/secrets existants : `JARVIS_PASSWORD`, `
 Aucune migration D1 n'est nécessaire : la table `memories` existante est réutilisée.
 
 La dictée vocale dépend de la prise en charge du navigateur. Sur certains navigateurs, elle nécessite une connexion internet et l'autorisation du microphone.
+
+
+## Voix de JARVIS
+La synthèse vocale utilise la voix française masculine `fr-FR-HenriNeural` via un endpoint communautaire compatible Edge TTS. Aucun compte, clé API, carte bancaire ou installation locale n'est requis pour cette intégration. Le texte de la réponse est transmis à ce service externe pour générer l'audio. Ce service n'est pas une API officielle Microsoft et peut évoluer ou devenir indisponible ; dans ce cas, le chat texte continue de fonctionner.

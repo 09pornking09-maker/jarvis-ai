@@ -421,24 +421,45 @@ const voiceButton = document.getElementById("voiceButton");
 const stopVoiceButton = document.getElementById("stopVoiceButton");
 const rememberButton = document.getElementById("rememberButton");
 
-function speak(text){
- if(!voiceEnabled || !("speechSynthesis" in window)) return;
- window.speechSynthesis.cancel();
- const utterance = new SpeechSynthesisUtterance(text);
- utterance.lang = "fr-FR";
- utterance.rate = 1;
- window.speechSynthesis.speak(utterance);
+let currentVoiceAudio = null;
+let currentVoiceUrl = null;
+
+async function speak(text){
+ if(!voiceEnabled) return;
+ if(currentVoiceAudio){ currentVoiceAudio.pause(); currentVoiceAudio = null; }
+ if(currentVoiceUrl){ URL.revokeObjectURL(currentVoiceUrl); currentVoiceUrl = null; }
+ try{
+  const response = await fetch("/api/tts",{
+   method:"POST", credentials:"same-origin",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({text:String(text).slice(0,1200)})
+  });
+  if(!response.ok) throw new Error("Service vocal indisponible");
+  const audioBlob = await response.blob();
+  currentVoiceUrl = URL.createObjectURL(audioBlob);
+  currentVoiceAudio = new Audio(currentVoiceUrl);
+  currentVoiceAudio.playbackRate = 1.04;
+  currentVoiceAudio.onended = ()=>{
+   if(currentVoiceUrl) URL.revokeObjectURL(currentVoiceUrl);
+   currentVoiceUrl = null; currentVoiceAudio = null;
+  };
+  await currentVoiceAudio.play();
+ }catch(error){
+  addMessage("jarvis","Ma voix est momentanément indisponible, mais tu peux toujours lire ma réponse.");
+ }
 }
 
 voiceButton.addEventListener("click",()=>{
  voiceEnabled = !voiceEnabled;
  voiceButton.textContent = voiceEnabled ? "🔊 Voix activée" : "🔇 Voix désactivée";
  voiceButton.classList.toggle("active",voiceEnabled);
- if(!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+ if(!voiceEnabled && currentVoiceAudio){ currentVoiceAudio.pause(); currentVoiceAudio = null; }
+ if(!voiceEnabled && currentVoiceUrl){ URL.revokeObjectURL(currentVoiceUrl); currentVoiceUrl = null; }
 });
 
 stopVoiceButton.addEventListener("click",()=>{
- if("speechSynthesis" in window) window.speechSynthesis.cancel();
+ if(currentVoiceAudio){ currentVoiceAudio.pause(); currentVoiceAudio = null; }
+ if(currentVoiceUrl){ URL.revokeObjectURL(currentVoiceUrl); currentVoiceUrl = null; }
  if(recognition) recognition.stop();
 });
 
