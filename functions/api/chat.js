@@ -70,7 +70,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const saved = await env.DB.prepare(
-      "SELECT content FROM memories WHERE user_id = ? ORDER BY id DESC LIMIT 20"
+      "SELECT content FROM memories WHERE user_id = ? AND content NOT LIKE 'Utilisateur : %' AND content NOT LIKE 'JARVIS : %' ORDER BY id DESC LIMIT 30"
     ).bind("owner").all();
 
     const memoryContext = (saved.results || [])
@@ -83,10 +83,10 @@ Tu parles toujours français, sauf demande contraire.
 Tu es naturel, sympathique, efficace et doté d'humour.
 
 Écris comme dans une conversation normale.
-N'utilise jamais de tableaux, de barres verticales ou de syntaxe Markdown.
-Évite les caractères décoratifs inutiles.
-Fais des paragraphes courts et faciles à lire.
-Tu ne prétends jamais avoir effectué une action que tu n'as pas réalisée.
+Réponds naturellement, avec des paragraphes courts.
+Évite les tableaux et le Markdown inutile.
+Ne prétends jamais avoir effectué une action que tu n'as pas réalisée.
+Quand l'utilisateur te demande explicitement de retenir une information, confirme-le simplement.
 
 Voici les souvenirs enregistrés de l'utilisateur :
 ${memoryContext || "Aucun souvenir enregistré pour le moment."}
@@ -130,19 +130,20 @@ Ne prétends jamais te souvenir d'une information qui n'est pas présente.`;
       });
     }
 
+    // La mémoire ne conserve plus chaque message : uniquement les demandes explicites.
     const lastUserMessage = conversation
       .filter(m => m.role === "user")
-      .at(-1)?.content;
+      .at(-1)?.content?.trim() || "";
 
-    if (lastUserMessage) {
+    const rememberMatch = lastUserMessage.match(
+      /^(?:jarvis[,: ]*)?(?:souviens-toi que|retiens que|mémorise que|n'oublie pas que)\\s+(.+)$/i
+    );
+
+    if (rememberMatch && rememberMatch[1].trim().length <= 1500) {
       await env.DB.prepare(
         "INSERT INTO memories (user_id, content) VALUES (?, ?)"
-      ).bind("owner", "Utilisateur : " + lastUserMessage.slice(0, 2000)).run();
+      ).bind("owner", rememberMatch[1].trim()).run();
     }
-
-    await env.DB.prepare(
-      "INSERT INTO memories (user_id, content) VALUES (?, ?)"
-    ).bind("owner", "JARVIS : " + reply.slice(0, 2000)).run();
 
     return Response.json({ reply });
 
