@@ -85,6 +85,19 @@ export async function onRequest({ request, env }) {
       return Response.json({ success: true }, { headers });
     }
 
+    if (request.method === "DELETE") {
+      const body = await request.json();
+      if (!Number.isInteger(body.id)) {
+        return Response.json({ error: "Identifiant invalide." }, {
+          status: 400, headers
+        });
+      }
+      await env.DB.prepare(
+        "DELETE FROM memories WHERE id = ? AND user_id = ?"
+      ).bind(body.id, "owner").run();
+      return Response.json({ success: true }, { headers });
+    }
+
     return Response.json({ error: "Méthode non autorisée." }, {
       status: 405,
       headers
