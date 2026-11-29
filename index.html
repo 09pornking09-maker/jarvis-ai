@@ -421,27 +421,22 @@ const voiceButton = document.getElementById("voiceButton");
 const stopVoiceButton = document.getElementById("stopVoiceButton");
 const rememberButton = document.getElementById("rememberButton");
 
-// ───────────── Voix : Henri (serveur) → repli voix du navigateur → texte seul ─────────────
-const VOICE_COOLDOWN_MS = 60000;      // après un échec serveur, on utilise la voix du navigateur pendant 1 min
-const VOICE_FETCH_TIMEOUT_MS = 20000;
+// ───────────── Voix JARVIS : synthèse vocale du navigateur ─────────────
 const voiceState = document.getElementById("voiceState");
 const voiceAudio = new Audio();       // un seul élément audio, « déverrouillé » une fois par un geste (iOS/Chrome)
 voiceAudio.preload = "auto";
 let audioUnlocked = false;
 let speakToken = 0;
-let serverVoiceDownUntil = 0;
-let fallbackNoticeShown = false;
 let endPlayback = null;
 
 function setVoiceLabel(mode){
  const labels = {
-  henri: "🔊 HENRI",
-  browser: "🔊 VOIX NAVIGATEUR",
+  browser: "🔊 VOIX JARVIS",
   off: "🔇 VOIX COUPÉE"
  };
  voiceState.textContent = labels[mode] || "";
 }
-setVoiceLabel("henri");
+setVoiceLabel("browser");
 
 let audioCtx = null;
 let webAudioSources = [];
@@ -482,7 +477,11 @@ function cleanForSpeech(text){
   .replace(/^\s*>\s?/gm,"")
   .replace(/[*_~|]+/g,"")
   .replace(/[\p{Extended_Pictographic}️‍]/gu,"")
-  .replace(/([^.!?…:;,\s])[ \t]*\n+/g,"$1. ")
+  // Les retours de paragraphe deviennent une pause légère, pas un long silence.
+  .replace(/[ \t]*\n[ \t]*/g,", ")
+  .replace(/,{2,}/g,",")
+  .replace(/\s+([,.!?;:])/g,"$1")
+  .replace(/[ \t]{2,}/g," ")
   .replace(/\s+/g," ")
   .trim();
 }
@@ -558,7 +557,6 @@ function pickBrowserVoice(){
   const name = v.name.toLowerCase();
   let points = 0;
   if(/^fr[-_]fr/i.test(v.lang)) points += 2;
-  if(/henri/.test(name)) points += 100;
   if(/(paul|thomas|claude|antoine|remy|rémy|hugo|mathieu|nicolas|julien|pierre|guillaume|louis|male|homme|masculin|frb|frd)/.test(name)) points += 50;
   if(/(natural|online|neural)/.test(name)) points += 10;
   if(/(denise|eloise|éloise|julie|hortense|amelie|amélie|audrey|marie|female|femme|fra\b|frc)/.test(name)) points -= 50;
@@ -567,21 +565,58 @@ function pickBrowserVoice(){
  return french.sort((a,b)=>score(b)-score(a))[0];
 }
 
+function buildNaturalVoiceChunks(text,maxLength=360){
+ const sentences = text.match(/[^.!?…]+[.!?…]+(?:["'»)]*)|[^.!?…]+$/g) || [text];
+ const chunks = [];
+ let current = "";
+ const push = ()=>{
+  if(current.trim()) chunks.push(current.trim());
+  current = "";
+ };
+
+ for(let sentence of sentences){
+  sentence = sentence.trim();
+  if(!sentence) continue;
+  while(sentence.length > maxLength){
+   let cut = sentence.lastIndexOf(",", maxLength);
+   if(cut < maxLength * 0.55) cut = sentence.lastIndexOf(" ", maxLength);
+   if(cut < 1) cut = maxLength;
+   const part = sentence.slice(0, cut).trim();
+   if(current) push();
+   chunks.push(part);
+   sentence = sentence.slice(cut + (sentence[cut] === "," ? 1 : 0)).trim();
+  }
+  if(current && (current.length + sentence.length + 1 > maxLength)) push();
+  current += (current ? " " : "") + sentence;
+ }
+ push();
+ return chunks;
+}
+
 function speakWithBrowser(text,token){
  if(!("speechSynthesis" in window)) return;
- const chunks = splitForSpeech(text,200,200,12);
+ const chunks = buildNaturalVoiceChunks(text,360);
  if(!chunks.length) return;
  setVoiceLabel("browser");
  speechSynthesis.cancel();
  const voice = pickBrowserVoice();
  let index = 0;
+
  const next = ()=>{
   if(token !== speakToken || index >= chunks.length) return;
-  const utterance = new SpeechSynthesisUtterance(chunks[index++]);
+  const phrase = chunks[index++];
+  const utterance = new SpeechSynthesisUtterance(phrase);
   utterance.lang = "fr-FR";
   if(voice) utterance.voice = voice;
-  utterance.rate = 1.12;
-  utterance.pitch = 1.0;   // hauteur normale, sans effet de voix grave
+
+  // Rythme discrètement vivant : débit stable avec de très légères variations.
+  let rate = 1.12;
+  if(phrase.length > 230) rate = 1.10;
+  else if(phrase.length < 85) rate = 1.13;
+  if(/[!?]$/.test(phrase)) rate = Math.min(1.14, rate + 0.01);
+  utterance.rate = rate;
+  utterance.pitch = 1.0;
+
   utterance.onend = next;
   utterance.onerror = next;
   speechSynthesis.speak(utterance);
@@ -636,62 +671,9 @@ async function speak(text){
  const token = ++speakToken;
  const clean = cleanForSpeech(text);
  if(!clean) return;
-
- if(Date.now() < serverVoiceDownUntil){
-  speakWithBrowser(clean,token);
-  return;
- }
-
- const chunks = splitForSpeech(clean,300,800,6);
- if(!chunks.length) return;
- let pending = fetchVoiceChunk(chunks[0]);
- for(let i=0;i<chunks.length;i++){
-  let blob;
-  try{
-   blob = await pending;
-  }catch(error){
-   if(token !== speakToken) return;
-   console.warn("Voix Henri indisponible :",error.message);
-   serverVoiceDownUntil = Date.now() + VOICE_COOLDOWN_MS;
-   if(!fallbackNoticeShown){
-    fallbackNoticeShown = true;
-    addMessage("jarvis","La voix Henri est momentanément indisponible : j'utilise la voix de ton navigateur. Le texte reste disponible.");
-   }
-   await waitQueueEnd();            // laisse finir ce qui est déjà planifié, sans chevauchement
-   if(token !== speakToken) return;
-   speakWithBrowser(chunks.slice(i).join(" "),token);
-   return;
-  }
-  if(token !== speakToken) return;
-  if(i + 1 < chunks.length){
-   pending = fetchVoiceChunk(chunks[i+1]);   // préchargement du morceau suivant pendant la lecture
-   pending.catch(()=>{});                    // l'erreur éventuelle est traitée au tour suivant
-  }
-  setVoiceLabel("henri");
-  if(await scheduleChunk(blob)){
-   if(token !== speakToken) return;
-   continue;
-  }
-  if(token !== speakToken) return;
-  await waitQueueEnd();
-  if(token !== speakToken) return;
-  // Repli : lecture par l'élément <audio>
-  const url = URL.createObjectURL(blob);
-  currentVoiceUrl = url;
-  try{
-   await playUrl(url);
-  }catch(error){
-   URL.revokeObjectURL(url);
-   if(currentVoiceUrl === url) currentVoiceUrl = null;
-   if(token !== speakToken) return;
-   console.warn("Lecture audio refusée :",error.message);
-   return;   // lecture bloquée par le navigateur : le texte reste affiché
-  }
-  URL.revokeObjectURL(url);
-  if(currentVoiceUrl === url) currentVoiceUrl = null;
-  if(token !== speakToken) return;
- }
- await waitQueueEnd();
+ // JARVIS utilise directement la voix masculine choisie dans le navigateur.
+ // Aucun appel à Henri /api/tts : plus de message « Henri indisponible ».
+ speakWithBrowser(clean,token);
 }
 
 function stopVoicePlayback(){
@@ -717,7 +699,7 @@ voiceButton.addEventListener("click",()=>{
  voiceButton.textContent = voiceEnabled ? "🔊 Voix activée" : "🔇 Voix désactivée";
  voiceButton.classList.toggle("active",voiceEnabled);
  if(!voiceEnabled){ stopVoicePlayback(); setVoiceLabel("off"); }
- else setVoiceLabel(Date.now() < serverVoiceDownUntil ? "browser" : "henri");
+ else setVoiceLabel("browser");
 });
 
 stopVoiceButton.addEventListener("click",()=>{
