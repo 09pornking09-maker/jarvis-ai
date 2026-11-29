@@ -1,173 +1,39 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050b14">
-<title>JARVIS — Personal AI</title>
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#080a13">
+<title>JARVIS — Intelligence personnelle</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-:root{
- --bg:#070910;--panel:rgba(16,19,32,.72);--panel2:rgba(20,25,42,.88);
- --blue:#72a7ff;--cyan:#83f0ff;--purple:#b99cff;--text:#f4f6ff;--muted:#9ba5bd;
- --border:rgba(151,168,255,.17);--glow:rgba(105,135,255,.22);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;color:var(--text);font-family:'DM Sans',system-ui,sans-serif;background:#070910;overflow-x:hidden}
-body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;width:55vw;height:55vw;filter:blur(100px);opacity:.25;border-radius:50%;animation:ambient 17s ease-in-out infinite alternate}
-body:before{background:#3456c9;top:-25vw;left:-15vw}
-body:after{background:#8c39b8;bottom:-30vw;right:-15vw;animation-delay:-8s}
-@keyframes ambient{0%{transform:translate(0,0) scale(.9)}100%{transform:translate(10vw,8vh) scale(1.25)}}
-button,input{font:inherit}
-header{height:76px;padding:0 clamp(18px,5vw,70px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(7,9,16,.55);backdrop-filter:blur(22px);position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:12px}
-.brand-mark{width:37px;height:37px;position:relative;border-radius:12px;background:linear-gradient(135deg,#82f3ff,#8298ff 55%,#c38bff);box-shadow:0 0 24px #7d9dff55;display:grid;place-items:center}
-.brand-mark:before{content:"";width:16px;height:16px;border:2px solid #0b1020;border-radius:50%;box-shadow:inset 0 0 0 3px #8cf2ff;transform:rotate(25deg)}
-.brand-mark:after{content:"";position:absolute;width:5px;height:5px;background:#0b1020;border-radius:50%;top:9px;right:9px}
-.logo{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;letter-spacing:2.5px;color:#f2f5ff}
-.logo span{color:#8eafff}
-.status{font-size:11px;letter-spacing:1.5px;color:#a6f5d0;background:rgba(54,218,156,.08);border:1px solid rgba(75,231,173,.16);padding:9px 13px;border-radius:100px}
-.status i{display:inline-block;width:7px;height:7px;background:#55e4a6;border-radius:50%;margin-right:8px;box-shadow:0 0 10px #55e4a6;animation:blink 2s infinite}
-@keyframes blink{50%{opacity:.35}}
-main{width:min(1050px,94%);margin:auto;padding:36px 0 65px}
-.hero{text-align:center;position:relative}
-.hero-topline{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--border);border-radius:100px;background:#ffffff06;color:#b8c5e8;font-size:10px;letter-spacing:1.8px}
-h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(38px,7vw,72px);letter-spacing:-3px;font-weight:500;margin:20px 0 4px;background:linear-gradient(100deg,#fff 5%,#b4d2ff 42%,#c9aaff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.subtitle{font-size:12px;letter-spacing:2px;color:#a6b0ca}
-.reactor{width:156px;height:156px;margin:27px auto 16px;position:relative;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#9cbfff18,transparent 65%);border:1px solid #9db8ff36;box-shadow:0 0 40px #658bff15,inset 0 0 35px #8e9dff12}
-.reactor:before{content:"";position:absolute;inset:8px;border:1px solid #9eabff88;border-radius:50%;border-left-color:transparent;border-right-color:#80efff;animation:rotate 9s linear infinite}
-.reactor:after{content:"";position:absolute;inset:23px;border:1px dashed #bda7ff55;border-radius:50%;animation:rotate 18s linear infinite reverse}
-.core{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0%,#b8e9ff 12%,#81aaff 32%,#5363d5 60%,#22284e 78%);box-shadow:0 0 22px #8bb9ff,0 0 65px #7c8dff45;animation:pulse 3.2s ease-in-out infinite;position:relative}
-.core:after{content:"";position:absolute;inset:14px;border:1px solid #ffffff90;border-radius:50%;filter:blur(.3px)}
-@keyframes rotate{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(1.12);filter:brightness(1.3)}}
-body.thinking .core{animation:pulse .65s ease-in-out infinite}
-.system-info{font-size:10px;color:#8290b0;letter-spacing:2px}
-.clock{font-family:'Space Grotesk',sans-serif;color:#7e91b6;margin-top:8px;font-size:12px}
-.chat,.login-box{width:min(790px,100%);margin:30px auto 0;border:1px solid rgba(160,177,255,.16);border-radius:23px;overflow:hidden;background:var(--panel);box-shadow:0 30px 90px #0005,0 0 55px #637cff0b;backdrop-filter:blur(24px)}
-.chat-header{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.07)}
-.chat-title{font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:1.8px;color:#dce5ff;display:flex;align-items:center;gap:10px}
-.chat-title:before{content:"";width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#87f2ff,#a38aff);box-shadow:0 0 12px #9aafff}
-.chat-state{font-size:10px;color:#92eac4;letter-spacing:1px}
-.messages{height:360px;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin;scrollbar-color:#58638a transparent}
-.message{max-width:86%;padding:14px 17px;border-radius:17px;line-height:1.65;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.message.jarvis{align-self:flex-start;background:rgba(30,37,62,.8);border:1px solid rgba(143,164,255,.14);border-top-left-radius:5px}
-.message.user{align-self:flex-end;background:linear-gradient(135deg,#526cce,#7658bd);border:1px solid #a6a8ff35;border-top-right-radius:5px;box-shadow:0 8px 25px #536bd322}
-.message-label{display:block;font-size:9px;letter-spacing:1.8px;color:#a9c7ff;margin-bottom:6px;font-weight:700}
-.typing{color:#9db7ff;font-size:12px;padding:5px 0}
-.voice-controls{display:flex;gap:9px;padding:12px 20px 0;flex-wrap:wrap}
-button{cursor:pointer;border:1px solid rgba(157,178,255,.24);background:rgba(255,255,255,.055);color:#e8edff;padding:11px 16px;border-radius:12px;transition:transform .18s,background .18s,border .18s;box-shadow:none}
-button:hover{transform:translateY(-1px);background:rgba(129,154,255,.15);border-color:#9bb4ff66}
-button:disabled{opacity:.5;cursor:wait;transform:none}
-.voice-controls button{font-size:12px;padding:10px 13px}
-.voice-controls button.active{background:rgba(51,205,151,.14);border-color:#55e9ad66;color:#b8ffdf}
-.input-area{padding:15px 18px 18px;display:flex;gap:10px;border-top:1px solid rgba(255,255,255,.06);margin-top:13px}
-input{width:100%;min-width:0;padding:15px 17px;border:1px solid rgba(151,170,255,.18);border-radius:13px;outline:none;background:rgba(5,8,17,.6);color:white;transition:.2s}
-input:focus{border-color:#92aaff88;box-shadow:0 0 0 3px #8298ff10}
-.input-area button{white-space:nowrap;background:linear-gradient(120deg,#667fe1,#9274d5);border:0;padding:0 23px;font-weight:600}
-.login-box{padding:32px;text-align:center;max-width:440px}
-.login-box h2{font-family:'Space Grotesk',sans-serif;color:#c1d3ff;font-size:20px;font-weight:500;letter-spacing:2px}
-.login-box p{color:var(--muted);font-size:13px;line-height:1.7}
-.login-box input{margin:15px 0}
-.login-box button{width:100%;background:linear-gradient(120deg,#667fe1,#9274d5);border:0}
-.error{color:#ff9aab;font-size:13px;margin-top:12px;min-height:18px}
-.memory-status{text-align:center;color:#8ceac4;font-size:10px;letter-spacing:1.5px;margin-top:14px}
-.footer{text-align:center;margin-top:34px;font-size:9px;color:#58617d;letter-spacing:2px}
-.hidden{display:none!important}
-@media(max-width:600px){
- header{height:66px;padding:0 16px}.logo{font-size:15px;letter-spacing:1.5px}.brand-mark{width:32px;height:32px}.status{font-size:9px;padding:8px 10px}
- main{padding-top:27px}.messages{height:330px;padding:15px}.message{max-width:92%;font-size:13px}
- .input-area{padding:11px}.input-area button{padding:0 15px}.voice-controls{padding:10px 12px 0;gap:7px}.voice-controls button{font-size:11px;padding:9px 10px}
- h1{letter-spacing:-2px}.reactor{width:132px;height:132px}.core{width:55px;height:55px}.login-box{padding:22px}
-}
+:root{--bg:#080a13;--ink:#f4f6ff;--muted:#9ca6c3;--line:rgba(183,195,255,.13);--glass:rgba(18,21,36,.66);--blue:#6c8cff;--cyan:#6cf0ff;--violet:#b17cff;--pink:#e38aff;--green:#73edbd}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;z-index:-2;pointer-events:none;border-radius:50%;filter:blur(100px);opacity:.28;animation:drift 20s ease-in-out infinite alternate}
+body:before{width:55vw;height:55vw;min-width:500px;min-height:500px;top:-35vw;left:-15vw;background:radial-gradient(circle,#405eff,transparent 68%)}body:after{width:65vw;height:65vw;min-width:520px;min-height:520px;bottom:-45vw;right:-20vw;background:radial-gradient(circle,#8d37ce,transparent 65%);animation-delay:-9s}
+.bg-grid{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(139,155,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(139,155,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+@keyframes drift{from{transform:translate3d(-2vw,0,0) scale(.9)}to{transform:translate3d(8vw,7vh,0) scale(1.2)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{0%,100%{transform:scale(.94);filter:brightness(.95)}50%{transform:scale(1.08);filter:brightness(1.25)}}@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+button,input{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.5;cursor:wait}
+.topbar{height:82px;position:sticky;top:0;z-index:10;padding:0 clamp(18px,5vw,68px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(8,10,19,.66);backdrop-filter:blur(24px)}
+.brand{display:flex;align-items:center;gap:13px}.brand-emblem{width:42px;height:42px;border-radius:14px;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#62edff,#708bff 45%,#be73ff);box-shadow:0 0 30px #738eff40,inset 0 1px 0 #ffffff80;overflow:hidden}.brand-emblem:before{content:"";position:absolute;width:24px;height:24px;border:2px solid #10142b;border-radius:50%;border-top-color:transparent;transform:rotate(-30deg)}.brand-emblem:after{content:"";width:6px;height:6px;border-radius:50%;background:#10142b;box-shadow:0 0 0 5px #b3edff65}.brand-name{font:700 19px 'Space Grotesk';letter-spacing:3px}.brand-name span{color:#91a9ff}.brand-sub{font-size:9px;color:#818ba9;letter-spacing:2px;margin-top:3px}.top-right{display:flex;align-items:center;gap:12px}.system-pill{border:1px solid #64e8b52b;background:#57e7b20d;padding:9px 13px;border-radius:99px;color:#b1f5d6;font-size:10px;letter-spacing:1.2px}.dot{display:inline-block;width:6px;height:6px;background:#67e7b4;border-radius:50%;margin-right:8px;box-shadow:0 0 10px #67e7b4;animation:blink 2s infinite}@keyframes blink{50%{opacity:.4}}
+main{width:min(1160px,94%);margin:0 auto;padding:45px 0 65px}.welcome{display:flex;align-items:center;justify-content:space-between;gap:30px;margin:0 auto 36px;max-width:980px}.welcome-copy{flex:1}.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:10px;letter-spacing:2.1px;color:#b5c3ed;border:1px solid var(--line);border-radius:100px;padding:8px 13px;background:#ffffff05}.eyebrow b{font-size:13px;color:#a8b7ff}h1{font:500 clamp(36px,5.5vw,64px)/1.08 'Space Grotesk';letter-spacing:-2.7px;margin:18px 0 12px;background:linear-gradient(105deg,#fff 8%,#c2d5ff 48%,#c7a4ff 85%);background-size:200%;color:transparent;background-clip:text;animation:shimmer 11s linear infinite}.welcome-copy p{color:#9ba6c4;font-size:14px;line-height:1.8;max-width:530px;margin:0}.orb-wrap{width:210px;height:210px;flex-shrink:0;position:relative;display:grid;place-items:center}.orb-wrap:before{content:"";position:absolute;inset:8px;border:1px solid #93a8ff35;border-radius:50%;box-shadow:0 0 40px #7189ff10,inset 0 0 30px #7896ff10}.orb-wrap:after{content:"";position:absolute;inset:0;border:1px dashed #9f8aff45;border-radius:50%;animation:spin 24s linear infinite}.orb-ring{position:absolute;inset:23px;border:1px solid #78eaff70;border-radius:50%;border-right-color:transparent;border-bottom-color:#b08cff;animation:spin 9s linear infinite reverse}.orb-ring2{position:absolute;inset:37px;border:1px solid #a6a8ff45;border-radius:50%;border-left-color:transparent;animation:spin 14s linear infinite}.orb-core{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 30% 23%,#fff 0%,#b5f2ff 9%,#83aaff 30%,#6266e4 54%,#28254d 78%);box-shadow:0 0 30px #88bdff,0 0 75px #826bff66,inset -12px -12px 25px #20204c;animation:pulse 3s ease-in-out infinite;position:relative}.orb-core:after{content:"";position:absolute;inset:15px;border:1px solid #ffffff85;border-radius:50%;filter:blur(.2px}
+.status-line{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.mini-tag{border:1px solid #a3b4ff19;background:#ffffff04;padding:8px 11px;border-radius:9px;color:#909bb9;font-size:9px;letter-spacing:1.1px}.mini-tag span{color:#c6d5ff;margin-right:6px}
+.workspace{max-width:980px;margin:0 auto;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:linear-gradient(145deg,rgba(23,26,45,.8),rgba(12,14,25,.76));box-shadow:0 28px 90px #0005,0 0 60px #7e8dff09;backdrop-filter:blur(28px);position:relative}.workspace:before{content:"";position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,#9daeff70,#c18bff70,transparent)}.panel-head{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff09}.panel-title{display:flex;align-items:center;gap:12px}.panel-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(140deg,#718dff2d,#bc80ff25);border:1px solid #a5b2ff25;color:#b8c8ff;font-size:14px}.panel-title strong{display:block;font:600 12px 'Space Grotesk';letter-spacing:1.5px}.panel-title small{display:block;color:#7985a3;font-size:10px;margin-top:4px}.panel-state{font-size:10px;color:#9ce7c5;letter-spacing:1px}.messages{min-height:340px;max-height:54vh;overflow-y:auto;padding:26px clamp(14px,3vw,30px);display:flex;flex-direction:column;gap:16px;scrollbar-width:thin;scrollbar-color:#58638a transparent}.message{max-width:85%;padding:15px 18px;border-radius:18px;line-height:1.72;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 8px 22px #0001}.message.jarvis{align-self:flex-start;background:linear-gradient(145deg,#222640bd,#191c30b8);border:1px solid #a5b4ff16;border-top-left-radius:5px}.message.user{align-self:flex-end;background:linear-gradient(130deg,#526fe0,#795ac7 65%,#8c5ac5);border:1px solid #c3b4ff36;border-top-right-radius:5px;box-shadow:0 8px 28px #5e67d830}.message-label{display:block;font-size:9px;letter-spacing:1.8px;color:#a9c5ff;margin-bottom:6px;font-weight:700}.typing{color:#9fb4ff;font-size:12px;padding:7px 4px;display:flex;align-items:center;gap:8px}.typing:before{content:"";width:7px;height:7px;border-radius:50%;background:#a6b5ff;box-shadow:0 0 12px #a6b5ff;animation:blink .7s infinite}
+.controls-row{display:flex;gap:9px;padding:5px 20px 14px;flex-wrap:wrap}.tool-btn{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #b1baff18;border-radius:11px;background:#ffffff04;color:#b7c1df;font-size:11px;transition:.2s}.tool-btn:hover{transform:translateY(-2px);background:#8294ff15;border-color:#a6b7ff55}.tool-btn.active{color:#aaf2d1;background:#50dba710;border-color:#59dfb450}.tool-btn .glyph{font-size:13px;color:#b5c7ff}.composer-wrap{padding:0 17px 18px}.composer{position:relative;padding:2px;border-radius:18px;background:linear-gradient(110deg,#5d86ff,#8e67ed,#d078ed,#5bdcff,#5d86ff);background-size:300% 300%;animation:shimmer 8s linear infinite;box-shadow:0 0 24px #758bff12}.composer-inner{border-radius:16px;display:flex;align-items:center;gap:10px;background:rgba(9,11,21,.96);padding:10px 11px 10px 17px}.input-area{display:flex;align-items:center;gap:10px;width:100%}.input-area input{flex:1;width:100%;min-width:0;background:transparent;border:0;outline:0;color:#f5f7ff;font-size:14px;padding:12px 2px}.input-area input::placeholder{color:#737e9d}.input-area button{border:0;border-radius:12px;min-width:45px;height:44px;background:linear-gradient(135deg,#6f8fff,#936de3 65%,#b36fe2);box-shadow:0 5px 20px #7e7bff35;color:#fff;font-size:15px;font-weight:700;transition:.2s}.input-area button:hover{transform:translateY(-1px);filter:brightness(1.1)}.composer-hint{display:flex;justify-content:space-between;color:#6e7894;font-size:9px;letter-spacing:.8px;padding:9px 6px 0}.memory-status{text-align:center;color:#91e9c2;font-size:9px;letter-spacing:1.5px;margin:16px auto 0}.footer{text-align:center;color:#56607d;font-size:9px;letter-spacing:2px;margin-top:36px}.hidden{display:none!important}
+.login-box{max-width:470px;margin:0 auto 30px;padding:28px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#191d35bb,#101321d9);box-shadow:0 25px 80px #0005;backdrop-filter:blur(25px);text-align:center}.login-mark{width:68px;height:68px;margin:0 auto 18px;display:grid;place-items:center;border-radius:23px;background:linear-gradient(135deg,#6af0ff,#778cff,#bd7bff);box-shadow:0 0 38px #879cff45;font-size:25px;color:#10142b}.login-box h2{font:600 19px 'Space Grotesk';letter-spacing:2px;margin:0 0 10px}.login-box p{font-size:12px;line-height:1.7;color:#9ba6c4;margin:0 0 20px}.login-box input{width:100%;padding:14px 16px;border:1px solid #aab8ff22;border-radius:12px;background:#080b16;color:white;outline:none;margin:0 0 12px}.login-box input:focus{border-color:#879eff80;box-shadow:0 0 0 3px #7f94ff12}.login-box button{width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(110deg,#6888f4,#936ce0);font-weight:600;box-shadow:0 10px 25px #7486ff25}.error{color:#ff9cad;font-size:12px;margin-top:12px;min-height:16px}
+body.thinking .orb-core{animation:pulse .65s ease-in-out infinite}body.thinking .composer{filter:brightness(1.22)}body.thinking .panel-state{color:#c3b5ff}
+@media(max-width:700px){.topbar{height:70px;padding:0 16px}.brand-emblem{width:36px;height:36px;border-radius:12px}.brand-name{font-size:16px}.brand-sub{font-size:8px}.system-pill{font-size:9px;padding:8px 10px}main{padding:29px 0 45px}.welcome{margin-bottom:25px;align-items:flex-start}.orb-wrap{width:125px;height:125px;margin-top:8px}.orb-ring{inset:15px}.orb-ring2{inset:25px}.orb-core{width:53px;height:53px}h1{letter-spacing:-1.8px;margin:14px 0 8px}.welcome-copy p{font-size:12px}.status-line{margin-top:14px;gap:6px}.mini-tag{font-size:8px;padding:7px 8px}.workspace{border-radius:20px}.panel-head{padding:15px}.messages{min-height:310px;max-height:56vh;padding:17px 12px}.message{max-width:92%;font-size:13px;padding:12px 14px}.controls-row{padding:5px 12px 12px;gap:7px}.tool-btn{padding:9px 10px;font-size:10px}.composer-wrap{padding:0 10px 13px}.composer-inner{padding:7px 8px 7px 13px}.input-area input{font-size:13px;padding:10px 0}.input-area button{height:40px;min-width:40px}.composer-hint{font-size:8px}.login-box{padding:23px 18px}.footer{margin-top:28px}}
+@media(max-width:460px){.welcome{gap:4px}.orb-wrap{width:98px;height:98px}.orb-core{width:42px;height:42px}.orb-ring{inset:11px}.orb-ring2{inset:19px}.welcome-copy p{max-width:240px}.mini-tag{letter-spacing:.4px}.panel-state{font-size:9px}.tool-btn{gap:5px}.tool-btn .glyph{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-</style>
-</head>
-
-<body>
-
-<header>
- <div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="logo">JARVIS<span>.</span></div></div>
- <div class="status"><i></i>SYSTÈME EN LIGNE</div>
-</header>
-
+</style></head>
+<body><div class="bg-grid"></div>
+<header class="topbar"><div class="brand"><div class="brand-emblem" aria-hidden="true"></div><div><div class="brand-name">JARVIS<span>.</span></div><div class="brand-sub">PERSONAL INTELLIGENCE</div></div></div><div class="top-right"><div class="system-pill"><i class="dot"></i>SYSTÈME EN LIGNE</div></div></header>
 <main>
-
-<section class="hero">
- <div class="hero-topline"><span>✦</span> ASSISTANT INTELLIGENT PERSONNEL</div>
- <h1>Bonjour, je suis JARVIS.</h1>
- <div class="subtitle">Votre assistant. Votre espace. Vos idées.</div>
- <div class="reactor" aria-label="Logo animé JARVIS"><div class="core"></div></div>
- <div class="system-info">IA · VOIX · MÉMOIRE · NAVIGATION</div>
- <div class="clock" id="clock"></div>
-</section>
-
-<section class="login-box" id="loginBox">
- <h2>AUTHENTIFICATION</h2>
- <p>Entre ton mot de passe pour accéder à ton assistant personnel.</p>
-
- <form id="loginForm">
-  <input
-   id="password"
-   type="password"
-   placeholder="Mot de passe JARVIS"
-   autocomplete="current-password"
-   required
-  >
-  <button id="loginButton" type="submit">Se connecter</button>
- </form>
-
- <div class="error" id="loginError"></div>
-</section>
-
-<section class="chat hidden" id="chatBox">
-
- <div class="chat-header">
-  <div class="chat-title">CONVERSATION</div>
-  <div class="chat-state"><span id="voiceState" title="Voix utilisée"></span> <span id="chatState">● PRÊT</span></div>
- </div>
-
- <div class="messages" id="messages">
-  <div class="message jarvis">
-   <span class="message-label">JARVIS</span>
-   Bonjour ! Je suis JARVIS, ton assistant personnel.
-   Comment puis-je t'aider aujourd'hui ?
-  </div>
- </div>
-
- <div class="voice-controls" style="display:flex;gap:10px;padding:12px 16px 0;flex-wrap:wrap">
-  <button type="button" id="micButton" aria-label="Activer le micro">🎙️ Parler</button>
-  <button type="button" id="voiceButton" aria-pressed="true">🔊 Voix activée</button>
-  <button type="button" id="stopVoiceButton">■ Arrêter la voix</button>
-  <button type="button" id="rememberButton">🧠 Mémoriser</button>
- </div>
- <form class="input-area" id="chatForm">
-  <input
-   id="message"
-   type="text"
-   placeholder="Écris ton message à JARVIS..."
-   autocomplete="off"
-   maxlength="4000"
-   required
-  >
-  <button id="sendButton" type="submit">Envoyer</button>
- </form>
-
-</section>
-
-<div class="memory-status hidden" id="memoryStatus">
- MÉMOIRE JARVIS CONNECTÉE
-</div>
-
-<div class="footer">
- JARVIS PERSONAL AI SYSTEM · POWERED BY FYASKO
-</div>
-
-</main>
-
+<section class="welcome"><div class="welcome-copy"><div class="eyebrow"><b>✦</b> ASSISTANT INTELLIGENT PERSONNEL</div><h1>Un esprit.<br>À ton service.</h1><p>Ton espace de réflexion, de création et de conversation. Dis-moi ce que tu as en tête, JARVIS s'occupe du reste.</p><div class="status-line"><div class="mini-tag"><span>◈</span> IA CONNECTÉE</div><div class="mini-tag"><span>◉</span> MODE VOIX</div><div class="mini-tag"><span>⌘</span> MÉMOIRE</div></div></div><div class="orb-wrap" aria-label="Noyau JARVIS animé"><div class="orb-ring"></div><div class="orb-ring2"></div><div class="orb-core"></div></div></section>
+<section class="login-box" id="loginBox"><div class="login-mark">✦</div><h2>ACCÈS PRIVÉ</h2><p>Authentifie-toi pour retrouver ton assistant et ta mémoire personnelle.</p><form id="loginForm"><input id="password" type="password" placeholder="Mot de passe JARVIS" autocomplete="current-password" required><button id="loginButton" type="submit">Déverrouiller mon espace&nbsp; ↗</button></form><div class="error" id="loginError"></div></section>
+<section class="workspace hidden" id="chatBox"><div class="panel-head"><div class="panel-title"><div class="panel-icon">✧</div><div><strong>ESPACE DE CONVERSATION</strong><small>Session privée · échanges avec JARVIS</small></div></div><div class="panel-state" id="chatState">● PRÊT</div></div>
+<div class="messages" id="messages"><div class="message jarvis"><span class="message-label">JARVIS · ASSISTANT</span><div>Salut ! Je suis là. On commence par quoi ?</div></div></div>
+<div class="controls-row"><button type="button" class="tool-btn" id="micButton"><span class="glyph">◉</span> Parler</button><button type="button" class="tool-btn active" id="voiceButton" aria-pressed="true"><span class="glyph">♫</span> Voix activée</button><button type="button" class="tool-btn" id="stopVoiceButton"><span class="glyph">■</span> Stop audio</button><button type="button" class="tool-btn" id="rememberButton"><span class="glyph">✧</span> Ajouter à la mémoire</button></div>
+<div class="composer-wrap"><div class="composer"><div class="composer-inner"><form class="input-area" id="chatForm"><input id="message" type="text" placeholder="Écris à JARVIS…" autocomplete="off" maxlength="4000" required><button id="sendButton" type="submit" title="Envoyer">↗</button></form></div></div><div class="composer-hint"><span>ENTRÉE POUR ENVOYER</span><span>CONVERSATION PRIVÉE</span></div></div></section>
+<div class="memory-status hidden" id="memoryStatus">MÉMOIRE JARVIS CONNECTÉE</div><div class="footer">JARVIS PERSONAL AI SYSTEM &nbsp;·&nbsp; POWERED BY FYASKO</div></main>
 <script>
 const loginBox = document.getElementById("loginBox");
 const chatBox = document.getElementById("chatBox");
@@ -685,3 +551,5 @@ checkSession();
 
 </body>
 </html>
+
+</body></html>
