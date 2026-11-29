@@ -26,6 +26,11 @@ body.thinking .welcome-logo:before,body.thinking .brandmark{animation:spin 2s li
 @media(max-width:900px){.sidebar{width:230px;flex-basis:230px}.suggestions{grid-template-columns:repeat(2,minmax(130px,190px));max-width:420px}.welcome{padding-top:18px}}
 @media(max-width:650px){.app{padding:0;gap:0}.sidebar{position:absolute;z-index:5;inset:8px auto 8px 8px;width:min(280px,85vw);box-shadow:0 20px 80px #0008;transform:translateX(-110%)}body.sidebar-open .sidebar{transform:translateX(0)}.workspace{border:0;border-radius:0}.topbar{padding:0 14px;height:54px;flex-basis:54px}.topstatus{font-size:10px}.welcome h1{font-size:28px}.welcome p{font-size:12px;margin-bottom:22px}.welcome-logo{width:62px;height:62px;border-radius:22px;margin-bottom:20px}.suggestions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:400px}.suggestion{min-height:78px;padding:11px}.messages{padding:18px 13px}.message{max-width:92%;font-size:13px;padding:12px 14px}.composer-wrap{padding:8px 10px 12px}.composer-inner{padding:8px 9px}.input-area input{font-size:13px}.toolbtn{padding:7px 9px}.composer-note{font-size:9px;margin-top:7px}}
 @media(max-height:700px) and (min-width:651px){.welcome{padding:12px}.welcome-logo{width:58px;height:58px;margin-bottom:14px}.welcome p{margin-bottom:18px}.suggestion{min-height:70px;padding:11px}.composer-wrap{padding-bottom:10px}.composer-note{margin-top:6px}}
+
+.history-search{width:100%;margin:2px 0 8px;padding:9px 10px;border:1px solid var(--border);border-radius:11px;background:#ffffff05;color:var(--text);outline:none;font-size:11px}.history-search:focus{border-color:#a6b8ff55}.recent{cursor:pointer;display:flex;align-items:center;gap:8px}.recent:hover{background:#ffffff0b}.recent .recent-title{overflow:hidden;text-overflow:ellipsis;flex:1}.recent .recent-delete{border:0;background:transparent;color:#777;cursor:pointer;padding:2px 5px;opacity:0}.recent:hover .recent-delete{opacity:1}.overlay{position:fixed;inset:0;z-index:20;background:#05060acc;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:18px}.overlay.open{display:flex}.panel-card{width:min(720px,94vw);max-height:min(780px,90vh);display:flex;flex-direction:column;border:1px solid #ffffff16;border-radius:22px;background:linear-gradient(145deg,#191a22f7,#111219f7);box-shadow:0 30px 100px #0009;overflow:hidden}.panel-head{padding:20px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}.panel-kicker{font-size:10px;letter-spacing:.18em;color:#aab8e5}.panel-head h2{margin:5px 0 0;font-size:20px;font-weight:550}.panel-body{padding:20px 22px;overflow:auto;min-height:0}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid #ffffff0a}.setting-row:last-child{border:0}.setting-title{font-size:13px;color:#e5e3eb}.setting-desc{font-size:11px;color:#96939f;margin-top:4px;line-height:1.45}.toggle{appearance:none;width:42px;height:24px;border-radius:99px;background:#45434c;position:relative;cursor:pointer;flex:none;transition:.2s}.toggle:before{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#ddd;left:3px;top:3px;transition:.2s}.toggle:checked{background:linear-gradient(100deg,#8ab4f8,#b59aff)}.toggle:checked:before{left:21px;background:white}.panel-action{border:1px solid #ffffff15;background:#ffffff08;color:#dedce7;padding:9px 12px;border-radius:10px;font-size:12px}.panel-action:hover{background:#ffffff12}.memory-card{padding:13px;border:1px solid #ffffff10;border-radius:13px;background:#ffffff04;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start}.memory-card p{margin:0;flex:1;font-size:12px;line-height:1.55;color:#d4d2dc}.memory-card button{border:0;background:transparent;color:#92909c;cursor:pointer}.memory-empty{padding:24px;text-align:center;color:#96939f;font-size:12px}.panel-input{width:100%;border:1px solid #ffffff18;background:#ffffff06;color:#eee;border-radius:12px;padding:11px;outline:none}.panel-input:focus{border-color:#aabaff55}.panel-footer{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.conversation-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.message-tools{display:flex;gap:6px;margin-top:8px}.message-tools button{border:1px solid #ffffff10;background:#ffffff04;color:#8f8c99;border-radius:8px;padding:4px 8px;font-size:10px;cursor:pointer}.message-tools button:hover{color:#d8d6e0;background:#ffffff0a}.recent.active{color:#e6e3ed}.welcome-logo{box-shadow:0 0 55px #a4baff18,0 12px 45px #9a9cff17}.brandmark{position:relative;overflow:hidden}.brandmark:after{content:"";position:absolute;inset:-40%;background:conic-gradient(transparent,rgba(255,255,255,.32),transparent 40%);animation:spin 8s linear infinite}.brandmark{isolation:isolate}.brandmark:after{z-index:-1}
+
+
+.message-content{line-height:1.68}.message-content h1,.message-content h2,.message-content h3{margin:12px 0 7px;line-height:1.3;font-weight:600}.message-content h1{font-size:20px}.message-content h2{font-size:17px}.message-content h3{font-size:15px}.message-content ul{padding-left:22px;margin:6px 0}.message-content li{margin:4px 0}.message-content a{color:#a9c5ff;text-decoration:underline;text-underline-offset:3px}.inlinecode{font-family:ui-monospace,monospace;background:#ffffff0b;padding:2px 5px;border-radius:5px;color:#c5c6ff}.codeblock{margin:10px 0 2px;background:#0b0c11;border:1px solid #ffffff12;border-radius:12px;overflow:hidden;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;white-space:pre-wrap}.codeblock code{display:block;padding:12px;overflow:auto;max-height:300px}.codehead{padding:7px 10px;background:#ffffff06;color:#92909d;font-size:10px;display:flex;justify-content:space-between;align-items:center}.codecopy{background:#ffffff08;border:1px solid #ffffff12;color:#b9b7c2;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:10px}
 </style>
 </head>
 
@@ -37,7 +42,7 @@ body.thinking .welcome-logo:before,body.thinking .brandmark{animation:spin 2s li
   <div class="navlabel">Espace</div>
   <button class="navitem selected" id="homeButton"><span class="ico">⌂</span>Accueil</button>
   <button class="navitem" id="memoryNav"><span class="ico">✧</span>Mémoire JARVIS</button>
-  <div class="navlabel" style="margin-top:14px">Récent</div>
+  <div class="navlabel" style="margin-top:14px">Conversations</div><input id="historySearch" class="history-search" placeholder="⌕  Rechercher un chat…" aria-label="Rechercher une conversation">
   <div class="recentlist" id="recentList"><div class="recent active">Nouvelle conversation</div></div>
   <div class="sidebottom"><div class="memory-pill"><span class="dot"></span><span id="memoryLabel">Mémoire connectée</span></div><button class="navitem" id="aboutButton"><span class="ico">⚙</span>Assistant vocal & paramètres</button></div>
  </aside>
@@ -67,6 +72,8 @@ body.thinking .welcome-logo:before,body.thinking .brandmark{animation:spin 2s li
   </main>
  </section>
 </div>
+
+<div class="overlay" id="panelOverlay" aria-hidden="true"><section class="panel-card" id="panelCard" role="dialog" aria-modal="true"><header class="panel-head"><div><div class="panel-kicker">J.A.R.V.I.S. / CONTROL</div><h2 id="panelTitle">Paramètres</h2></div><button class="iconbtn" id="panelClose" aria-label="Fermer">×</button></header><div class="panel-body" id="panelBody"></div></section></div>
 <script>
 const chatBox = document.getElementById("chatBox");
 const welcome = document.getElementById("welcome");
@@ -100,7 +107,8 @@ let endPlayback = null;
 
 function setVoiceLabel(mode){
  const labels = {
-  browser: "🔊 VOIX JARVIS",
+  browser: "🔊 VOIX DE SECOURS",
+  henri: "🔊 HENRI NEURAL",
   off: "🔇 VOIX COUPÉE"
  };
  voiceState.textContent = labels[mode] || "";
@@ -334,15 +342,32 @@ function waitQueueEnd(){
 
 let currentVoiceUrl = null;
 
+const VOICE_FETCH_TIMEOUT_MS = 17000;
 async function speak(text){
- if(!voiceEnabled) return;
+ if(!voiceEnabled || localStorage.getItem("jarvis_auto_read")==="0") return;
  stopVoicePlayback();
  const token = ++speakToken;
  const clean = cleanForSpeech(text);
  if(!clean) return;
- // JARVIS utilise directement la voix masculine choisie dans le navigateur.
- // Aucun appel à Henri /api/tts : plus de message « Henri indisponible ».
- speakWithBrowser(clean,token);
+ setVoiceLabel("henri");
+ const chunks = buildNaturalVoiceChunks(clean,300);
+ try{
+  for(const chunk of chunks){
+   if(token !== speakToken) return;
+   const audioBlob = await fetchVoiceChunk(chunk);
+   if(token !== speakToken) return;
+   const ok = await scheduleChunk(audioBlob);
+   if(!ok) throw new Error("Audio non pris en charge");
+  }
+  if(token === speakToken) await waitQueueEnd();
+ }catch(err){
+  if(token !== speakToken) return;
+  console.warn("Henri Neural indisponible, voix de secours activée",err);
+  stopVoicePlayback();
+  const fallbackToken = ++speakToken;
+  setVoiceLabel("browser");
+  speakWithBrowser(clean,fallbackToken);
+ }
 }
 
 function stopVoicePlayback(){
@@ -363,167 +388,33 @@ function stopVoicePlayback(){
  if("speechSynthesis" in window) speechSynthesis.cancel();
 }
 
-voiceButton.addEventListener("click",()=>{
- voiceEnabled = !voiceEnabled;
- voiceButton.textContent = voiceEnabled ? "🔊 Voix activée" : "🔇 Voix désactivée";
- voiceButton.classList.toggle("active",voiceEnabled);
- if(!voiceEnabled){ stopVoicePlayback(); setVoiceLabel("off"); }
- else setVoiceLabel("browser");
-});
-
-stopVoiceButton.addEventListener("click",()=>{
- stopVoicePlayback();
- if(recognition) recognition.stop();
-});
-
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if(SpeechRecognition){
- recognition = new SpeechRecognition();
- recognition.lang = "fr-FR";
- recognition.interimResults = false;
- recognition.continuous = false;
- recognition.onstart = ()=>{micButton.textContent="🎙️ Écoute...";micButton.classList.add("active");};
- recognition.onend = ()=>{micButton.textContent="🎙️ Parler";micButton.classList.remove("active");};
- recognition.onerror = (event)=>{addMessage("jarvis","Micro : "+event.error+". Vérifie l'autorisation du microphone.");};
- recognition.onresult = (event)=>{
-  const spoken = event.results[0][0].transcript;
-  input.value = spoken;
-  sendMessage(spoken);
- };
- micButton.addEventListener("click",()=>{
-  stopVoicePlayback();
-  try{recognition.start();}catch(e){recognition.stop();}
- });
-}else{
- micButton.disabled = true;
- micButton.textContent="Micro non disponible";
-}
-
-rememberButton.addEventListener("click",async()=>{
- const content = window.prompt("Que veux-tu que JARVIS retienne ?");
- if(!content || !content.trim()) return;
- try{
-  const response=await fetch("/api/memory",{method:"POST",credentials:"same-origin",
-   headers:{"Content-Type":"application/json"},body:JSON.stringify({content:content.trim()})});
-  const data=await response.json();
-  if(!response.ok) throw new Error(data.error || "Enregistrement impossible");
-  await loadMemory();
-  addMessage("jarvis","C'est enregistré. Je le garderai en mémoire.");
-  speak("C'est enregistré. Je le garderai en mémoire.");
- }catch(error){addMessage("jarvis","Je n'ai pas pu enregistrer ce souvenir : "+error.message);}
-});
-
-function clock(){
- document.getElementById("clock").textContent =
- new Date().toLocaleString("fr-FR");
-}
-setInterval(clock,1000);
-clock();
-
-function addMessage(role,text){
- const div = document.createElement("div");
- div.className = "message " + role;
-
- const label = document.createElement("span");
- label.className = "message-label";
- label.textContent = role === "user" ? "TOI" : "JARVIS";
-
- const content = document.createElement("div");
- content.textContent = text;
-
- div.append(label,content);
- messagesElement.appendChild(div);
- messagesElement.scrollTop = messagesElement.scrollHeight;
-}
-
-async function loadMemory(){
- const response = await fetch("/api/memory", {
-  method:"GET",
-  credentials:"same-origin"
- });
-
- if(!response.ok){
-  throw new Error("Impossible de charger la mémoire.");
- }
-
- const data = await response.json();
- const count = Array.isArray(data.memories) ? data.memories.length : 0;
-
- memoryLabel.textContent = "Mémoire connectée · " + count + " souvenirs";
-}
-
-function showChat(){ /* conversation appears when the first message is sent */ }
+function showChat(){welcome.classList.add("hidden");chatBox.classList.add("active");}
 async function checkSession(){ try{ await loadMemory(); }catch(error){ console.warn("Mémoire non disponible",error); memoryLabel.textContent="Mémoire indisponible"; } }
+function setThinking(value){busy=value;button.disabled=value;input.disabled=value;document.body.classList.toggle("thinking",value);state.textContent=value?"● JARVIS ANALYSE…":"● EN ATTENTE";}
 
-function setThinking(value){
- busy = value;
- button.disabled = value;
- input.disabled = value;
- document.body.classList.toggle("thinking",value);
- state.textContent = value ? "● RÉFLEXION..." : "● PRÊT";
-}
-
-async function sendMessage(text){
- if(busy || !text.trim())return;
-
- addMessage("user",text);
- welcome.classList.add("hidden");
- chatBox.classList.add("active");
- history.push({role:"user",content:text});
- const title=text.length>34?text.slice(0,34)+"…":text;
- recentList.innerHTML=""; const recent=document.createElement("div"); recent.className="recent active"; recent.textContent=title; recentList.appendChild(recent);
-
- input.value = "";
- setThinking(true);
-
- const typing = document.createElement("div");
- typing.className = "typing";
- typing.textContent = "JARVIS réfléchit...";
- messagesElement.appendChild(typing);
- messagesElement.scrollTop = messagesElement.scrollHeight;
-
- try{
-  const response = await fetch("/api/chat",{
-   method:"POST",
-   credentials:"same-origin",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:history.slice(-30)})
-  });
-
-  const data = await response.json();
-
-  if(!response.ok)throw new Error(data.error || "Erreur serveur");
-  if(typeof data.reply !== "string")throw new Error("Réponse invalide");
-
-  history.push({role:"assistant",content:data.reply});
-  addMessage("jarvis",data.reply);
-  speak(data.reply);
-
-  await loadMemory();
-
- }catch(error){
-  if(history.length && history[history.length-1].role === "user"){
-   history.pop();
-  }
-  addMessage("jarvis","Je rencontre un problème : "+error.message);
- }finally{
-  typing.remove();
-  setThinking(false);
-  input.focus();
- }
-}
-
-form.addEventListener("submit",event=>{
- event.preventDefault();
- sendMessage(input.value);
-});
-
-document.querySelectorAll(".suggestion").forEach(card=>card.addEventListener("click",()=>{input.value=card.dataset.prompt||"";input.focus();}));
-newChatButton.addEventListener("click",()=>{history.length=0;messagesElement.innerHTML="";chatBox.classList.remove("active");welcome.classList.remove("hidden");recentList.innerHTML='<div class="recent active">Nouvelle conversation</div>';stopVoicePlayback();input.value="";input.focus();document.body.classList.remove("sidebar-open");});
-sidebarToggle.addEventListener("click",()=>document.body.classList.toggle("sidebar-open"));
-document.getElementById("homeButton").addEventListener("click",()=>{welcome.classList.remove("hidden");chatBox.classList.remove("active");document.body.classList.remove("sidebar-open");});
-document.getElementById("memoryNav").addEventListener("click",()=>{addMessage("jarvis","La mémoire est active. Utilise le bouton ✧ Mémoriser pour enregistrer un souvenir, ou demande-moi directement de m'en souvenir.");welcome.classList.add("hidden");chatBox.classList.add("active");document.body.classList.remove("sidebar-open");});
-document.getElementById("aboutButton").addEventListener("click",()=>{addMessage("jarvis","Paramètres vocaux : micro français, synthèse vocale JARVIS avec voix Henri Neural si disponible et repli sur la voix française du navigateur. Tu peux activer/désactiver la voix ou l'arrêter depuis la barre de saisie.");welcome.classList.add("hidden");chatBox.classList.add("active");document.body.classList.remove("sidebar-open");});
+const panelOverlay=document.getElementById("panelOverlay"),panelTitle=document.getElementById("panelTitle"),panelBody=document.getElementById("panelBody");
+const STORE_KEY="jarvis_conversations_v2";let conversations=[];let activeId=null;
+function saveConversations(){try{localStorage.setItem(STORE_KEY,JSON.stringify(conversations.slice(0,40)));}catch(e){console.warn("Historique local indisponible",e);}}
+function loadConversations(){try{const saved=JSON.parse(localStorage.getItem(STORE_KEY)||"[]");if(Array.isArray(saved))conversations=saved.filter(c=>c&&Array.isArray(c.messages)).slice(0,40);}catch{conversations=[];}renderRecent();}
+function makeConversation(){const c={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:"Nouvelle conversation",messages:[],updated:Date.now()};conversations.unshift(c);activeId=c.id;history.length=0;messagesElement.innerHTML="";welcome.classList.remove("hidden");chatBox.classList.remove("active");saveConversations();renderRecent();input.value="";input.focus();document.body.classList.remove("sidebar-open");stopVoicePlayback();}
+function getActive(){let c=conversations.find(x=>x.id===activeId);if(!c){c={id:Date.now().toString(36),title:"Nouvelle conversation",messages:[],updated:Date.now()};conversations.unshift(c);activeId=c.id;}return c;}
+function renderRecent(filter="") {recentList.innerHTML="";const list=conversations.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>b.updated-a.updated);if(!list.length){const empty=document.createElement("div");empty.className="recent";empty.textContent=filter?"Aucun résultat":"Tes chats apparaîtront ici";recentList.appendChild(empty);return;}list.forEach(c=>{const item=document.createElement("div");item.className="recent"+(c.id===activeId?" active":"");item.title=c.title;const title=document.createElement("span");title.className="recent-title";title.textContent=c.title;title.onclick=()=>openConversation(c.id);const del=document.createElement("button");del.className="recent-delete";del.title="Supprimer cette conversation";del.textContent="×";del.onclick=e=>{e.stopPropagation();if(confirm("Supprimer cette conversation de l'historique ?")){conversations=conversations.filter(x=>x.id!==c.id);if(activeId===c.id)makeConversation();saveConversations();renderRecent(document.getElementById("historySearch").value);}};item.append(title,del);item.onclick=()=>openConversation(c.id);recentList.appendChild(item);});}
+function openConversation(id){const c=conversations.find(x=>x.id===id);if(!c)return;activeId=id;history.length=0;history.push(...c.messages);messagesElement.innerHTML="";c.messages.forEach(m=>addMessage(m.role==="user"?"user":"jarvis",m.content,false));showChat();renderRecent(document.getElementById("historySearch").value);document.body.classList.remove("sidebar-open");input.focus();}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));}
+function renderMarkdown(raw){let text=escapeHtml(raw);text=text.replace(/```([\w+-]*)\n([\s\S]*?)```/g,(m,lang,code)=>`<pre class="codeblock"><div class="codehead">${lang||"CODE"}<button class="codecopy" type="button">Copier le code</button></div><code>${code.replace(/\n$/,'')}</code></pre>`);text=text.replace(/`([^`]+)`/g,'<code class="inlinecode">$1</code>');text=text.replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>');text=text.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');text=text.replace(/^[-*] (.+)$/gm,'<li>$1</li>').replace(/(<li>[\s\S]*?<\/li>)/g,'<ul>$1</ul>');text=text.replace(/\n/g,'<br>');text=text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');return text;}
+function addMessage(role,text,save=true){const div=document.createElement("div");div.className="message "+role;const label=document.createElement("span");label.className="message-label";label.textContent=role==="user"?"TOI":"JARVIS";const content=document.createElement("div");content.className="message-content";content.innerHTML=renderMarkdown(text);div.append(label,content);content.querySelectorAll(".codecopy").forEach(btn=>{btn.onclick=()=>{const code=btn.parentElement.nextElementSibling?.textContent||"";navigator.clipboard?.writeText(code).then(()=>btn.textContent="Copié ✓").catch(()=>{});};});if(role==="jarvis"){const tools=document.createElement("div");tools.className="message-tools";const copy=document.createElement("button");copy.textContent="Copier";copy.onclick=()=>navigator.clipboard?.writeText(text).then(()=>copy.textContent="Copié ✓").catch(()=>{});const read=document.createElement("button");read.textContent="Lire";read.onclick=()=>speak(text);tools.append(copy,read);div.append(tools);}messagesElement.appendChild(div);messagesElement.scrollTop=messagesElement.scrollHeight;if(save){const c=getActive();c.messages.push({role:role==="user"?"user":"assistant",content:text});c.updated=Date.now();if(c.title==="Nouvelle conversation"&&role==="user")c.title=text.slice(0,42)+(text.length>42?"…":"");saveConversations();renderRecent(document.getElementById("historySearch").value);}}
+async function sendMessage(text){text=text.trim();if(busy||!text)return;if(!activeId)getActive();addMessage("user",text);showChat();history.push({role:"user",content:text});input.value="";setThinking(true);const typing=document.createElement("div");typing.className="typing";typing.textContent="JARVIS analyse la demande";messagesElement.appendChild(typing);messagesElement.scrollTop=messagesElement.scrollHeight;try{const response=await fetch("/api/chat",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-30)})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Erreur serveur");if(typeof data.reply!=="string")throw new Error("Réponse invalide");history.push({role:"assistant",content:data.reply});addMessage("jarvis",data.reply);speak(data.reply);await loadMemory();}catch(error){if(history.at(-1)?.role==="user")history.pop();addMessage("jarvis","Une difficulté est survenue : "+error.message);}finally{typing.remove();setThinking(false);input.focus();}}
+form.addEventListener("submit",e=>{e.preventDefault();sendMessage(input.value);});document.querySelectorAll(".suggestion").forEach(card=>card.addEventListener("click",()=>{input.value=card.dataset.prompt||"";input.focus();}));
+newChatButton.addEventListener("click",makeConversation);sidebarToggle.addEventListener("click",()=>document.body.classList.toggle("sidebar-open"));document.getElementById("homeButton").addEventListener("click",()=>{welcome.classList.remove("hidden");chatBox.classList.remove("active");document.body.classList.remove("sidebar-open");});
+document.getElementById("historySearch").addEventListener("input",e=>renderRecent(e.target.value));
+function openPanel(title,content){panelTitle.textContent=title;panelBody.innerHTML=content;panelOverlay.classList.add("open");panelOverlay.setAttribute("aria-hidden","false");}function closePanel(){panelOverlay.classList.remove("open");panelOverlay.setAttribute("aria-hidden","true");}document.getElementById("panelClose").onclick=closePanel;panelOverlay.addEventListener("click",e=>{if(e.target===panelOverlay)closePanel();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();});
+async function showMemories(){openPanel("Mémoire de JARVIS",'<div id="memoryCards"><div class="memory-empty">Chargement des souvenirs…</div></div><div class="panel-footer"><input id="newMemory" class="panel-input" placeholder="Ajouter un souvenir à JARVIS…"><button class="panel-action" id="saveMemory">Enregistrer</button></div>');const cards=document.getElementById("memoryCards");try{const r=await fetch("/api/memory");const d=await r.json();const arr=d.memories||[];cards.innerHTML="";if(!arr.length)cards.innerHTML='<div class="memory-empty">Aucun souvenir sauvegardé. Ajoute ici une préférence, une info utile ou un objectif.</div>';arr.forEach(m=>{const card=document.createElement("div");card.className="memory-card";const p=document.createElement("p");p.textContent=m.content;const del=document.createElement("button");del.textContent="Supprimer";del.title="Supprimer ce souvenir";del.onclick=async()=>{if(!confirm("Effacer ce souvenir ?"))return;const resp=await fetch("/api/memory",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:m.id})});if(resp.ok)showMemories();};card.append(p,del);cards.appendChild(card);});document.getElementById("saveMemory").onclick=async()=>{const v=document.getElementById("newMemory").value.trim();if(!v)return;const resp=await fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({content:v})});if(resp.ok)showMemories();else alert("Impossible d'enregistrer ce souvenir.");};await loadMemory();}catch(e){cards.innerHTML='<div class="memory-empty">Mémoire inaccessible pour le moment. Vérifie le déploiement et la base Cloudflare.</div>';}}
+document.getElementById("memoryNav").onclick=showMemories;
+function showSettings(){openPanel("Paramètres & systèmes",'<div class="setting-row"><div><div class="setting-title">Voix de JARVIS</div><div class="setting-desc">Henri Neural en priorité, voix française de secours si le service est indisponible.</div></div><input type="checkbox" class="toggle" id="settingVoice" '+(voiceEnabled?'checked':'')+'></div><div class="setting-row"><div><div class="setting-title">Lecture automatique</div><div class="setting-desc">JARVIS lit ses réponses dès qu’il a terminé.</div></div><input type="checkbox" class="toggle" id="settingAutoRead" checked></div><div class="setting-row"><div><div class="setting-title">Microphone</div><div class="setting-desc">Reconnaissance vocale française du navigateur.</div></div><button class="panel-action" id="testMic">Tester le micro</button></div><div class="setting-row"><div><div class="setting-title">Test de la voix</div><div class="setting-desc">Écoute un court test de la voix JARVIS.</div></div><button class="panel-action" id="testVoice">▶ Tester</button></div><div class="setting-row"><div><div class="setting-title">Historique local</div><div class="setting-desc">Les conversations sont stockées dans ce navigateur.</div></div><button class="panel-action" id="exportChats">Exporter JSON</button></div><div class="setting-row"><div><div class="setting-title">Effacer l’historique</div><div class="setting-desc">Supprime les chats enregistrés sur cet appareil.</div></div><button class="panel-action" id="clearChats">Effacer</button></div><div class="setting-row"><div><div class="setting-title">État des services</div><div class="setting-desc">API conversation, mémoire et voix.</div></div><button class="panel-action" id="checkServices">Diagnostiquer</button></div><div id="diagnostic" class="setting-desc"></div>');document.getElementById("settingAutoRead").checked=localStorage.getItem("jarvis_auto_read")!=="0";document.getElementById("settingVoice").onchange=e=>{voiceEnabled=e.target.checked;voiceButton.textContent=voiceEnabled?"◖ Voix activée":"◖ Voix désactivée";voiceButton.classList.toggle("active",voiceEnabled);if(!voiceEnabled)stopVoicePlayback();};document.getElementById("settingAutoRead").onchange=e=>{localStorage.setItem("jarvis_auto_read",e.target.checked?"1":"0");};document.getElementById("testMic").onclick=()=>{if(recognition){try{recognition.start();}catch{recognition.stop();}}else alert("Reconnaissance vocale non prise en charge par ce navigateur.");};document.getElementById("testVoice").onclick=()=>speak("Bonjour. Je suis JARVIS. Tous les systèmes sont opérationnels.");document.getElementById("exportChats").onclick=()=>{const blob=new Blob([JSON.stringify(conversations,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="jarvis-historique.json";a.click();URL.revokeObjectURL(url);};document.getElementById("clearChats").onclick=()=>{if(confirm("Effacer tout l’historique local ?")){conversations=[];activeId=null;saveConversations();renderRecent();makeConversation();closePanel();}};document.getElementById("checkServices").onclick=async()=>{const out=document.getElementById("diagnostic");out.textContent="Diagnostic en cours…";try{const [health,mem,tts]=await Promise.all([fetch("/api/health"),fetch("/api/memory"),fetch("/api/tts")]);out.textContent=`API : ${health.ok?"OK":"Erreur"} · Mémoire : ${mem.ok?"OK":"Erreur"} · Voix : ${tts.ok?"Endpoint accessible":"Endpoint présent (GET diagnostic)"}`;}catch{out.textContent="Diagnostic impossible : vérifie la connexion.";}};}
+document.getElementById("aboutButton").onclick=showSettings;rememberButton.addEventListener("click",()=>{showMemories();setTimeout(()=>document.getElementById("newMemory")?.focus(),100);});
+voiceButton.addEventListener("click",()=>{voiceEnabled=!voiceEnabled;voiceButton.textContent=voiceEnabled?"◖ Voix activée":"◖ Voix désactivée";voiceButton.classList.toggle("active",voiceEnabled);if(!voiceEnabled){stopVoicePlayback();setVoiceLabel("off");}else setVoiceLabel("henri");});stopVoiceButton.addEventListener("click",()=>{stopVoicePlayback();if(recognition)recognition.stop();setVoiceLabel(voiceEnabled?"browser":"off");});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang="fr-FR";recognition.interimResults=false;recognition.continuous=false;recognition.onstart=()=>{micButton.textContent="🎙 Écoute…";micButton.classList.add("active");};recognition.onend=()=>{micButton.textContent="♩ Parler";micButton.classList.remove("active");};recognition.onerror=e=>addMessage("jarvis","Micro : "+e.error+". Vérifie l’autorisation du microphone.");recognition.onresult=e=>{const spoken=e.results[0][0].transcript;input.value=spoken;sendMessage(spoken);};micButton.onclick=()=>{stopVoicePlayback();try{recognition.start();}catch{recognition.stop();}};}else{micButton.disabled=true;micButton.textContent="Micro indisponible";}
+loadConversations();if(!conversations.length)makeConversation();else{activeId=null;renderRecent();}
 checkSession();
 </script>
 
