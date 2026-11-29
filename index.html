@@ -1,87 +1,212 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050b14">
-<title>JARVIS — Personal AI</title>
+<meta name="theme-color" content="#111318">
+<title>JARVIS — Assistant personnel</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-:root{color-scheme:dark;--bg:#090b11;--panel:#11141d;--panel2:#171b26;--line:rgba(255,255,255,.085);--text:#f3f5fb;--muted:#9299aa;--blue:#8ca9ff;--violet:#b28aff;--cyan:#76e4f8;--green:#73e0ad;--grad:linear-gradient(115deg,#80a9ff 0%,#a58bff 42%,#77e4f5 100%)}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif}body{overflow-x:hidden;background:radial-gradient(ellipse at 68% -12%,rgba(103,91,197,.16),transparent 38%),radial-gradient(ellipse at 10% 100%,rgba(35,119,164,.09),transparent 35%),#090b11}button,input{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.48;cursor:wait}.hidden{display:none!important}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 70%);z-index:0}
-.app-shell{min-height:100vh;display:flex;position:relative;z-index:1}.sidebar{width:274px;flex:0 0 274px;padding:20px 15px 16px;background:rgba(13,15,22,.86);border-right:1px solid var(--line);backdrop-filter:blur(24px);display:flex;flex-direction:column;min-height:100vh;transition:width .25s,transform .25s}.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 24px}.brand-orb{width:39px;height:39px;border-radius:14px;position:relative;display:grid;place-items:center;background:linear-gradient(140deg,rgba(124,159,255,.18),rgba(126,235,246,.1));border:1px solid rgba(157,181,255,.35);box-shadow:0 0 28px rgba(125,149,255,.16);overflow:hidden}.brand-orb:before{content:"";width:19px;height:19px;border:1.5px solid #a6b8ff;border-radius:50%;box-shadow:inset 0 0 8px #8b9cff,0 0 11px #8b9cff;animation:brandspin 8s linear infinite}.brand-orb:after{content:"";position:absolute;width:5px;height:5px;background:#d9f7ff;border-radius:50%;box-shadow:0 0 12px #9cf;animation:brandpulse 2s infinite}.brand-name{font-family:'Space Grotesk';font-weight:600;letter-spacing:1.7px;font-size:16px}.brand-name small{display:block;color:#777f92;font-size:9px;letter-spacing:2.5px;font-weight:500;margin-top:3px}.new-chat{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid rgba(155,172,255,.2);border-radius:13px;background:linear-gradient(120deg,rgba(113,140,255,.13),rgba(121,225,244,.06));font-weight:600;font-size:13px;transition:.2s}.new-chat:hover{border-color:rgba(163,180,255,.48);background:linear-gradient(120deg,rgba(113,140,255,.22),rgba(121,225,244,.12));transform:translateY(-1px)}.plus{font-size:19px;font-weight:400;color:#b9c9ff}.nav-label{margin:26px 10px 10px;color:#72798b;font-size:10px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase}.nav-item{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;color:#aab1c1;font-size:13px;text-decoration:none;transition:.18s;border:1px solid transparent}.nav-item:hover,.nav-item.selected{background:rgba(255,255,255,.045);color:#e8ebf5}.nav-item.selected{border-color:rgba(255,255,255,.055)}.nav-icon{width:18px;text-align:center;color:#929dbb;font-size:15px}.history-list{display:flex;flex-direction:column;gap:3px;overflow:auto;max-height:40vh}.history-empty{padding:10px 12px;font-size:12px;line-height:1.55;color:#6e7485}.sidebar-spacer{flex:1}.sidebar-bottom{border-top:1px solid var(--line);padding-top:13px}.profile{display:flex;align-items:center;gap:10px;padding:9px 7px}.avatar{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#596baf,#835fba);font-family:'Space Grotesk';font-size:12px;font-weight:700}.profile-text{font-size:12px;font-weight:600}.profile-text small{display:block;color:#7c8395;font-size:10px;margin-top:3px;font-weight:400}.system-pill{display:flex;align-items:center;gap:7px;color:#8f98a9;font-size:10px;padding:7px 8px}.status-dot{width:7px;height:7px;border-radius:50%;background:#65dca9;box-shadow:0 0 10px rgba(101,220,169,.45)}
-.main-area{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}.topbar{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,48px);border-bottom:1px solid rgba(255,255,255,.055);background:rgba(9,11,17,.42);backdrop-filter:blur(20px)}.top-left{display:flex;align-items:center;gap:14px}.menu-button{border:1px solid var(--line);background:rgba(255,255,255,.035);width:35px;height:35px;border-radius:10px;color:#a9b0c1;font-size:16px}.page-title{font-size:13px;font-weight:600;color:#cbd0de}.model-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:#aeb5c6;font-size:11px;background:rgba(255,255,255,.025)}.chip-dot{width:6px;height:6px;border-radius:50%;background:#9eafff;box-shadow:0 0 8px #9eafff}.top-actions{display:flex;align-items:center;gap:10px}.top-icon{border:1px solid var(--line);background:rgba(255,255,255,.025);color:#9ea6b8;width:34px;height:34px;border-radius:10px}.content{width:min(980px,100%);margin:0 auto;padding:36px clamp(16px,4vw,44px) 25px;flex:1;display:flex;flex-direction:column}.hero{padding:clamp(28px,7vh,75px) 0 30px;text-align:center;transition:.35s}.hero h1{font-family:'Space Grotesk';font-size:clamp(31px,5vw,47px);font-weight:500;letter-spacing:-1.9px;margin:0 0 13px;background:linear-gradient(100deg,#f1f3ff 15%,#bdc9ff 52%,#94e9f4 90%);-webkit-background-clip:text;background-clip:text;color:transparent}.hero-subtitle{color:#969eaf;font-size:14px;letter-spacing:.1px}.orb-stage{height:130px;width:150px;margin:23px auto 13px;display:grid;place-items:center;position:relative}.orb-stage:before,.orb-stage:after{content:"";position:absolute;border-radius:50%;inset:12px;border:1px solid rgba(153,170,255,.21);animation:orbit 12s linear infinite}.orb-stage:after{inset:1px 21px;border-color:rgba(111,225,242,.23);animation:orbit 8s linear infinite reverse;transform:rotateX(65deg)}.orb{width:65px;height:65px;border-radius:50%;position:relative;background:radial-gradient(circle at 30% 25%,#e4faff 0%,#a3d8ff 12%,#929cff 35%,#5a59bd 62%,#24254d 82%);box-shadow:0 0 22px rgba(132,151,255,.62),0 0 55px rgba(115,120,255,.28),0 0 90px rgba(96,210,239,.12);animation:orbfloat 3.5s ease-in-out infinite}.orb:before{content:"";position:absolute;inset:-8px;border:1px solid rgba(143,177,255,.35);border-radius:50%;filter:blur(.2px)}.orb:after{content:"";position:absolute;width:15px;height:15px;left:8px;top:8px;border-radius:50%;background:rgba(234,255,255,.55);filter:blur(6px)}body.thinking .orb{animation:orbfloat .7s ease-in-out infinite;filter:brightness(1.3)}body.thinking .orb-stage:before,body.thinking .orb-stage:after{animation-duration:2s}.hero-kicker{color:#717b91;font-size:10px;letter-spacing:2.3px;text-transform:uppercase}.suggestions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 24px}.suggestion{padding:14px 14px 13px;text-align:left;min-height:86px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018));border-radius:15px;transition:.2s;color:#b7bfd0;font-size:12px;line-height:1.45}.suggestion:hover{transform:translateY(-2px);border-color:rgba(153,174,255,.24);background:linear-gradient(145deg,rgba(126,145,255,.09),rgba(116,226,240,.04))}.suggestion span{display:block;font-size:17px;margin-bottom:9px;color:#a8b7ff}.suggestion strong{font-weight:500;color:#e0e4ef;display:block;margin-bottom:4px}.chat{width:100%;margin:0;display:flex;flex-direction:column;flex:1;min-height:260px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}.chat-header{display:flex;justify-content:space-between;align-items:center;padding:0 0 12px;border-bottom:1px solid var(--line);font-size:11px;color:#8992a4}.chat-title{color:#c3cada;font-weight:600;font-size:12px;letter-spacing:.2px}.chat-state{color:#86dcb6;font-size:10px}.messages{height:auto;min-height:250px;max-height:min(56vh,620px);overflow-y:auto;padding:20px 3px 24px;display:flex;flex-direction:column;gap:20px;scrollbar-width:thin;scrollbar-color:#313748 transparent}.message{max-width:90%;padding:0;line-height:1.72;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;animation:fadeup .25s ease}.message.jarvis{align-self:flex-start;color:#dfe3ed;background:transparent;border:0}.message.user{align-self:flex-end;color:#f2f4ff;background:linear-gradient(130deg,rgba(94,117,202,.22),rgba(114,102,181,.18));border:1px solid rgba(145,157,255,.14);padding:13px 17px;border-radius:18px 18px 5px 18px;max-width:82%}.message-label{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.6px;color:#9daeff;margin-bottom:7px;font-weight:700}.message.jarvis .message-label:before{content:"";width:18px;height:18px;border-radius:7px;background:linear-gradient(135deg,rgba(123,158,255,.4),rgba(112,226,244,.22));border:1px solid rgba(156,182,255,.22)}.message.user .message-label{color:#b9c4ff}.typing{display:flex;align-items:center;gap:9px;color:#a5b1ca;font-size:12px;padding:9px 0}.typing:before{content:"";width:18px;height:18px;border-radius:50%;border:1px solid #899cff;border-right-color:transparent;animation:orbit .8s linear infinite}.voice-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 2px 12px!important}.voice-controls button{font-size:11px;padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:#9ca6bb;transition:.2s}.voice-controls button:hover{border-color:rgba(152,176,255,.3);color:#d5dcf2}.voice-controls button.active{border-color:rgba(115,223,174,.3);background:rgba(62,157,120,.1);color:#91e7bd}.input-wrap{position:relative;padding:1px;border-radius:22px;background:linear-gradient(110deg,rgba(122,160,255,.44),rgba(174,130,255,.3),rgba(102,222,239,.35));box-shadow:0 0 28px rgba(105,131,255,.07);transition:.25s}.input-wrap:focus-within{background:linear-gradient(110deg,#83a6ff,#b38aff,#70e5f4);box-shadow:0 0 0 3px rgba(132,151,255,.07),0 0 35px rgba(122,142,255,.14)}.input-area{min-height:68px;padding:12px 12px 11px 18px;border:0;border-radius:21px;background:linear-gradient(180deg,#151923,#11141c);display:flex;align-items:center;gap:10px}.input-area input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f0f3fb;padding:8px 2px;font-size:14px}.input-area input::placeholder{color:#777f91}.input-area input:focus{border:0}.send-button{height:42px;width:43px;flex:0 0 43px;border:0;border-radius:14px;background:linear-gradient(135deg,#819eff,#a78bff 60%,#74dbe9);color:#111522;font-size:17px;font-weight:700;box-shadow:0 5px 17px rgba(128,142,255,.23);transition:.2s}.send-button:hover{filter:brightness(1.1);transform:translateY(-1px)}.composer-tools{display:flex;gap:5px}.composer-tool{width:34px;height:34px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);border-radius:11px;color:#9199aa}.composer-hint{display:flex;justify-content:space-between;align-items:center;color:#626a7b;font-size:10px;padding:9px 6px 0}.memory-status{display:flex;align-items:center;justify-content:center;gap:7px;color:#737d91;font-size:10px;letter-spacing:.3px;margin:11px 0}.memory-status:before{content:"";width:6px;height:6px;background:#7edab0;border-radius:50%}.footer{padding:10px 0 14px;text-align:center;color:#545c6c;font-size:9px;letter-spacing:1.3px}.login-box{max-width:410px;margin:35px auto;padding:28px;border:1px solid rgba(155,172,255,.14);border-radius:22px;background:linear-gradient(145deg,rgba(26,30,43,.86),rgba(16,18,26,.94));box-shadow:0 25px 80px rgba(0,0,0,.25);text-align:left}.login-box h2{font-family:'Space Grotesk';font-size:21px;font-weight:500;letter-spacing:-.4px;margin:0 0 8px;color:#e9ecfa}.login-box p{color:#939bad;font-size:13px;line-height:1.6;margin:0 0 18px}.login-box input{width:100%;padding:13px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#0c0f17;color:white;outline:none;margin:0 0 12px}.login-box input:focus{border-color:#879eff;box-shadow:0 0 0 3px rgba(135,158,255,.08)}.login-box button{width:100%;padding:13px;border:0;border-radius:12px;color:#111522;font-weight:700;background:linear-gradient(115deg,#88a6ff,#b18bff,#7de0ed)}.error{color:#ff929c;font-size:12px;min-height:18px;margin-top:11px}.login-box .login-mark{display:flex;align-items:center;gap:9px;margin-bottom:18px;color:#8c9aff;font-size:10px;letter-spacing:1.8px;font-weight:700}.login-mark .brand-orb{width:27px;height:27px;border-radius:9px}.login-mark .brand-orb:before{width:12px;height:12px}.login-box .login-foot{margin-top:14px;color:#70798d;font-size:10px}.mobile-overlay{display:none}
-@keyframes brandspin{to{transform:rotate(360deg)}}@keyframes brandpulse{50%{transform:scale(1.4);opacity:.65}}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes orbfloat{50%{transform:translateY(-4px) scale(1.04)}}@keyframes fadeup{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:900px){.sidebar{width:245px;flex-basis:245px}.suggestions{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.sidebar{position:fixed;z-index:5;inset:0 auto 0 0;width:275px;transform:translateX(-102%);box-shadow:25px 0 80px #0008}.sidebar.open{transform:translateX(0)}.mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:4}.main-area{width:100%}.topbar{height:58px;padding:0 16px}.content{padding:22px 15px 17px}.hero{padding:34px 0 22px}.orb-stage{height:112px;margin:18px auto 12px}.suggestions{gap:8px}.suggestion{min-height:78px;padding:12px}.messages{max-height:52vh;padding:16px 1px}.message{font-size:13px;max-width:95%}.message.user{max-width:90%}.input-area{min-height:61px;padding:9px 9px 9px 13px}.input-area input{font-size:13px}.send-button{width:39px;flex-basis:39px;height:39px;border-radius:13px}.composer-tool{width:31px;height:31px}.voice-controls{padding-top:5px!important}.voice-controls button{font-size:10px;padding:7px 9px}.model-chip{font-size:10px;padding:6px 8px}.top-actions{gap:6px}.footer{font-size:8px}.login-box{margin:22px auto}}@media(max-width:390px){.suggestions{grid-template-columns:1fr 1fr}.suggestion{font-size:11px}.hero h1{font-size:32px}.hero-subtitle{font-size:12px}.composer-hint{font-size:9px}}
-
-/* ── AURORA / GEMINI-INSPIRED LAYOUT PASS: viewport-first, no page scroll ── */
-:root{--bg:#101116;--panel:#181820;--panel2:#22222b;--line:rgba(255,255,255,.075);--text:#f2f1f7;--muted:#a2a0ad;--blue:#9ab7ff;--violet:#c3a2ff;--cyan:#92e5ef;--grad:linear-gradient(115deg,#89b7ff,#c2a0ff 48%,#8ce2e9)}
-html,body{height:100%;min-height:0;overflow:hidden!important;background:#101116}
-body{background:radial-gradient(ellipse at 68% 0%,rgba(107,83,179,.16),transparent 40%),radial-gradient(ellipse at 0% 100%,rgba(66,126,167,.09),transparent 38%),#101116}
-body:before{opacity:.07;background-size:60px 60px;mask-image:linear-gradient(to bottom,black,transparent 58%)}
-.app-shell{height:100dvh;min-height:0;overflow:hidden}
-.sidebar{width:260px;flex-basis:260px;height:100dvh;min-height:0;padding:20px 14px 14px;background:#17171e;border-right:1px solid rgba(255,255,255,.045);backdrop-filter:blur(26px)}
-.brand{padding:4px 8px 26px;gap:11px}.brand-orb{width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,rgba(132,171,255,.2),rgba(174,142,255,.13));border:1px solid rgba(175,190,255,.26);box-shadow:0 0 23px rgba(139,145,255,.13)}.brand-name{letter-spacing:1.35px;font-size:15px}.brand-name small{letter-spacing:2px;color:#8a8997}
-.new-chat{border:0;border-radius:14px;background:#292831;color:#e3e1ec;padding:12px 14px;font-weight:600;box-shadow:inset 0 1px rgba(255,255,255,.04)}.new-chat:hover{background:#34333e;transform:none}.plus{font-size:20px;color:#c5b4ff}
-.nav-label{margin:23px 10px 9px;color:#777583;letter-spacing:1.35px;font-size:10px}.nav-item{border-radius:11px;padding:10px 11px;color:#a6a4b1}.nav-item.selected{background:#292831;border:0;color:#e9e7f1}.nav-icon{color:#aaa4d0}.history-list{max-height:none;min-height:0;flex:0 1 auto}.history-empty{color:#777583;padding:9px 10px}.sidebar-spacer{min-height:16px}.sidebar-bottom{border-top:1px solid rgba(255,255,255,.065);padding-top:12px}.system-pill{color:#aaa8b5}.status-dot{background:#83d7ad;box-shadow:0 0 8px #83d7ad55}.profile{padding:9px 7px}.avatar{background:linear-gradient(135deg,#6579b6,#9a79c8);border-radius:50%}
-.main-area{height:100dvh;min-height:0;overflow:hidden}.topbar{height:58px;flex:0 0 58px;padding:0 28px;background:rgba(17,17,23,.68);border-bottom:1px solid rgba(255,255,255,.045)}.menu-button{border:0;background:transparent;color:#aaa9b7;width:34px;height:34px}.page-title{font-size:13px;color:#c9c7d2}.model-chip{background:#222129;border:1px solid rgba(255,255,255,.05);padding:7px 12px;color:#b9b7c4}.chip-dot{background:#b4a0ff;box-shadow:0 0 8px #b4a0ff}.top-icon{border:0;background:#25242d;color:#d2c9f3;border-radius:50%;font-size:20px}
-.content{height:calc(100dvh - 58px);min-height:0;width:min(1040px,100%);padding:18px 30px 12px;overflow:hidden;display:flex;flex-direction:column;gap:0}
-.hero{flex:0 0 auto;padding:clamp(8px,2.4vh,24px) 0 8px;text-align:center}.orb-stage{height:clamp(70px,10vh,100px);width:128px;margin:5px auto 8px}.orb-stage:before{inset:10px}.orb-stage:after{inset:0 18px}.orb{width:51px;height:51px;box-shadow:0 0 18px rgba(132,151,255,.5),0 0 43px rgba(115,120,255,.24),0 0 80px rgba(96,210,239,.1)}.hero h1{font-size:clamp(28px,3vw,39px);letter-spacing:-1.6px;margin:0 0 8px;background:linear-gradient(100deg,#eeeefa 12%,#c6c0f5 50%,#a1e2e8 90%);-webkit-background-clip:text;color:transparent}.hero-subtitle{font-size:13px;color:#9694a3}.hero-kicker{display:none!important}
-.suggestions{flex:0 0 auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:15px auto 17px;width:min(820px,100%)}.suggestion{min-height:90px;padding:14px 15px;border-radius:17px;border:1px solid rgba(255,255,255,.065);background:linear-gradient(145deg,#22212a,#1b1b22);color:#aaa8b5;font-size:11px;line-height:1.5}.suggestion:hover{transform:translateY(-2px);border-color:rgba(178,162,255,.3);background:linear-gradient(145deg,#2b2936,#20232b)}.suggestion span{font-size:17px;margin-bottom:8px;color:#c3aaff}.suggestion strong{font-size:12px;color:#e2e0ea;margin-bottom:3px}
-/* Unauthenticated state: only a compact login card, centered on screen */
-.content:has(#loginBox:not(.hidden)) #hero,.content:has(#loginBox:not(.hidden)) #suggestions{display:none!important}.login-box{width:min(390px,100%);margin:auto;padding:28px 30px;border-radius:24px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(145deg,#23222c,#1a1a21);box-shadow:0 28px 90px rgba(0,0,0,.24)}.login-box h2{font-size:24px}.login-box p{color:#aaa8b5}.login-box input{background:#13131a;border-color:rgba(255,255,255,.075);border-radius:13px}.login-box button{background:linear-gradient(110deg,#a4bcff,#c4a4ff 55%,#94e1e9);border-radius:13px}.login-mark{color:#b9a7ff!important}.login-box .login-foot{color:#858391}
-.chat{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:0}.chat-header{flex:0 0 auto;border:0;padding:3px 4px 10px;color:#858391}.chat-title{color:#d0ceda;font-size:12px}.chat-state{color:#92dcb8}.messages{flex:1;min-height:0;height:auto;max-height:none;overflow-y:auto;padding:16px 8px 20px;gap:18px;scrollbar-width:thin}.message{font-size:14px;line-height:1.75;max-width:84%}.message.jarvis{padding:4px 0;color:#e3e1ea}.message.user{max-width:75%;border:1px solid rgba(178,162,255,.13);background:linear-gradient(130deg,rgba(120,116,174,.22),rgba(100,136,157,.14));padding:12px 16px;border-radius:18px 18px 5px 18px}.message-label{color:#b8a8ff;font-size:10px}.message.jarvis .message-label:before{border-radius:50%;width:17px;height:17px;background:linear-gradient(135deg,#a4baff,#c4a2ff,#8ce2e9);border:0;box-shadow:0 0 12px rgba(171,156,255,.22)}
-.voice-controls{flex:0 0 auto;gap:7px;padding:5px 4px 9px!important}.voice-controls button{border:0;background:#24232c;color:#aaa8b6;border-radius:99px;padding:8px 12px;font-size:11px}.voice-controls button:hover{background:#302e39;color:#e4e1ee}.voice-controls button.active{background:rgba(103,173,140,.13);color:#a1e2c2}
-.input-wrap{flex:0 0 auto;border-radius:27px;padding:1px;background:linear-gradient(105deg,rgba(137,180,255,.7),rgba(188,151,255,.62),rgba(126,224,234,.62));box-shadow:0 5px 32px rgba(137,152,255,.08)}.input-wrap:focus-within{box-shadow:0 0 0 3px rgba(159,153,255,.08),0 8px 38px rgba(144,155,255,.14)}.input-area{min-height:66px;border-radius:26px;padding:10px 11px 10px 17px;background:#1c1b23;gap:10px}.composer-tool{width:37px;height:37px;border:0;border-radius:50%;background:#2b2933;color:#b6b0c7;font-size:19px}.input-area input{font-size:14px;color:#eeeaf5}.input-area input::placeholder{color:#898795}.send-button{width:42px;height:42px;flex-basis:42px;border-radius:50%;background:linear-gradient(135deg,#a6bbff,#c1a0ff,#8ce1e9);color:#17161d;box-shadow:none}.composer-hint{padding:7px 8px 0;color:#777583;font-size:10px}.memory-status{flex:0 0 auto;margin:7px 0 2px;color:#8d8b99;font-size:9px}.footer{display:none}
-/* Screen-fit behavior on common desktop and laptop resolutions */
-@media(min-width:701px){.app-shell,.main-area,.sidebar{height:100dvh;min-height:0}.content{height:calc(100dvh - 58px)}.chat .messages{max-height:none}.sidebar .history-list{overflow-y:auto}}
-@media(max-height:850px) and (min-width:701px){.content{padding-top:10px;padding-bottom:8px}.hero{padding-top:4px}.orb-stage{height:72px;margin:0 auto 5px}.orb{width:46px;height:46px}.hero h1{font-size:30px}.suggestions{margin:10px auto 12px}.suggestion{min-height:76px;padding:11px 13px}.voice-controls{padding-bottom:6px!important}.input-area{min-height:59px}.memory-status{margin:4px 0}}
-@media(max-width:700px){html,body{overflow:auto!important;height:auto;min-height:100%}.app-shell{height:auto;min-height:100dvh;overflow:visible}.sidebar{height:100dvh;min-height:100dvh}.main-area{height:auto;min-height:100dvh;overflow:visible}.content{height:auto;min-height:calc(100dvh - 58px);overflow:visible;padding:17px 15px 15px}.hero{padding:20px 0 12px}.orb-stage{height:100px;margin:8px auto}.hero h1{font-size:31px}.suggestions{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 15px;gap:8px}.suggestion{min-height:78px}.chat{min-height:52vh}.messages{min-height:180px;max-height:52vh}.voice-controls{padding-bottom:8px!important}.login-box{margin:auto}.content:has(#loginBox:not(.hidden)){min-height:calc(100dvh - 58px)}.content:has(#loginBox:not(.hidden)) .login-box{margin:auto}}
-@media(max-width:390px){.topbar{padding:0 12px}.model-chip{max-width:145px;overflow:hidden;white-space:nowrap}.content{padding-left:12px;padding-right:12px}.hero h1{font-size:28px}.suggestion{padding:11px;font-size:10px}.voice-controls button{padding:7px 9px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
+:root{
+ --bg:#111318;--surface:#191b22;--surface2:#20232b;--surface3:#292d36;
+ --text:#e9eaf0;--muted:#9a9eaa;--line:#343741;
+ --accent:#8b7bff;--accent2:#56b8ff;--cyan:#7be8ff;--green:#57d9a2;
+ --grad:linear-gradient(115deg,#9c7cff 0%,#69a9ff 48%,#63e2e0 100%);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
+.hidden{display:none!important}
+.app{height:100dvh;width:100vw;display:grid;grid-template-columns:270px minmax(0,1fr);background:
+ radial-gradient(ellipse at 75% -15%,rgba(83,111,214,.15),transparent 40%),
+ radial-gradient(ellipse at 20% 100%,rgba(88,65,161,.08),transparent 35%),var(--bg)}
+.sidebar{height:100%;background:rgba(20,21,27,.88);border-right:1px solid rgba(255,255,255,.055);padding:17px 13px 14px;display:flex;flex-direction:column;gap:14px}
+.brand{height:48px;display:flex;align-items:center;gap:11px;padding:0 10px}
+.brand-orb{width:34px;height:34px;border-radius:12px;background:var(--grad);position:relative;box-shadow:0 0 24px #8b7bff35;display:grid;place-items:center}
+.brand-orb:before{content:"";width:15px;height:15px;border:2px solid #fff;border-radius:50%;box-shadow:inset 0 0 5px #fff;opacity:.92}
+.brand-orb:after{content:"";position:absolute;width:4px;height:4px;background:white;border-radius:50%;box-shadow:0 0 9px white}
+.brand-name{font-weight:650;font-size:15px;letter-spacing:1.6px}
+.brand-sub{font-size:9px;color:#8f93a0;letter-spacing:2px;margin-top:3px}
+.new-chat{height:44px;width:100%;display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid #353842;background:#24262e;border-radius:14px;color:#e8e8f1;font-size:13px;transition:.18s}
+.new-chat:hover{background:#2c2f38;border-color:#6256a5}
+.new-chat .plus{font-size:21px;font-weight:300;color:#c5b8ff}
+.side-section{padding:7px 9px 0}
+.side-heading{font-size:10px;color:#858995;letter-spacing:1.6px;text-transform:uppercase;padding:0 7px 9px}
+.nav-item{height:37px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:10px;color:#c6c8d0;font-size:12px}
+.nav-item.active{background:#2b2d36;color:#f0efff}
+.nav-item .glyph{width:17px;text-align:center;color:#aaa6c9;font-size:15px}
+.history-list{display:flex;flex-direction:column;gap:3px}
+.history-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:34px;display:flex;align-items:center;padding:0 11px;border-radius:9px;font-size:12px;color:#a8abb5}
+.history-item.current{background:#272a32;color:#e5e5ee}
+.sidebar-spacer{flex:1}
+.side-bottom{border-top:1px solid rgba(255,255,255,.06);padding-top:10px}
+.profile{display:flex;align-items:center;gap:10px;padding:9px 8px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(140deg,#8b7bff,#4fa8ed);display:grid;place-items:center;font-size:12px;font-weight:700;color:white}
+.profile-name{font-size:12px;color:#d9dbe3}
+.profile-caption{font-size:10px;color:#888c97;margin-top:3px}
+.main{min-width:0;height:100%;display:flex;flex-direction:column;position:relative}
+.topbar{height:61px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:1px solid rgba(255,255,255,.045)}
+.top-left{display:flex;align-items:center;gap:12px}
+.page-title{font-size:14px;font-weight:550;letter-spacing:.1px}
+.model-pill{font-size:10px;color:#a8a2c9;background:#292831;border:1px solid #3b3948;border-radius:20px;padding:5px 9px}
+.system-pill{display:flex;align-items:center;gap:7px;font-size:10px;color:#9da3ad;background:#24262d;border:1px solid #343741;border-radius:20px;padding:6px 10px}
+.system-dot{width:6px;height:6px;background:#51d5a2;border-radius:50%;box-shadow:0 0 8px #51d5a2}
+.workarea{min-height:0;flex:1;display:flex;flex-direction:column;align-items:center;position:relative;padding:0 22px}
+.home{width:min(810px,100%);margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:15px 0 22px;transition:opacity .25s,transform .25s}
+.home-mark{width:76px;height:76px;position:relative;margin:0 auto 21px;display:grid;place-items:center}
+.home-mark .ring{position:absolute;border-radius:50%;inset:0;border:1px solid #8e81ff6a;animation:orbit 18s linear infinite}
+.home-mark .ring:nth-child(2){inset:8px;border-color:#6bc8ff65;animation-direction:reverse;animation-duration:12s}
+.home-mark .ring:nth-child(3){inset:18px;border:1px solid #9a8bff70}
+.home-mark .glow{width:33px;height:33px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#b5a5ff 20%,#8176ff 50%,#4589e9 85%);box-shadow:0 0 18px #9b8cff,0 0 38px #618aff66;animation:corepulse 3s ease-in-out infinite}
+.home-mark:after{content:"";position:absolute;width:4px;height:4px;background:#fff;border-radius:50%;top:3px;left:36px;box-shadow:0 0 9px #fff}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes corepulse{50%{transform:scale(1.13);filter:brightness(1.25)}}
+body.thinking .home-mark .glow{animation:corepulse .65s infinite}
+.home h1{font-size:clamp(28px,3vw,38px);font-weight:540;letter-spacing:-1.3px;margin:0 0 9px}
+.home .intro{font-size:14px;color:#a9acb8;margin:0 0 28px}
+.prompt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(670px,100%)}
+.suggestion{border:1px solid #363943;background:#20222a;border-radius:15px;text-align:left;padding:14px 15px;min-height:68px;transition:transform .15s,border .15s,background .15s}
+.suggestion:hover{transform:translateY(-2px);border-color:#66618d;background:#252832}
+.suggestion strong{display:block;font-size:12px;font-weight:500;color:#e2e3eb;margin-bottom:5px}
+.suggestion span{font-size:11px;color:#9296a2;line-height:1.4}
+.chat{width:min(900px,100%);min-height:0;flex:1;display:flex;flex-direction:column;margin:0 auto;overflow:hidden;border:0;background:transparent}.chat #messages{display:none}.chat.has-messages #messages{display:flex}.chat.has-messages #homePanel{display:none}
+.chat-header{display:none}
+.messages{flex:1;min-height:0;overflow-y:auto;padding:20px 10px 24px;display:flex;flex-direction:column;gap:18px;scrollbar-width:thin;scrollbar-color:#434650 transparent}
+.message{max-width:min(760px,88%);font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 17px;border-radius:18px}
+.message.jarvis{align-self:flex-start;background:transparent;border:0;padding:7px 2px;color:#e2e3eb;max-width:100%}
+.message.user{align-self:flex-end;background:#2c303a;border:1px solid #3b3e49;color:#f0f0f5;border-radius:19px 19px 5px 19px}
+.message-label{display:block;font-size:10px;color:#a69bda;letter-spacing:1px;font-weight:600;margin-bottom:7px}
+.message.jarvis .message-label{display:flex;align-items:center;gap:8px;color:#b9b3dc}
+.message.jarvis .message-label:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad);box-shadow:0 0 10px #8c82ff}
+.typing{font-size:12px;color:#a9a2d8;padding:8px 4px;animation:fade 1.2s ease-in-out infinite}
+@keyframes fade{50%{opacity:.45}}
+.composer-wrap{width:min(900px,100%);padding:12px 0 10px;flex-shrink:0}
+.composer{position:relative;padding:1px;border-radius:25px;background:linear-gradient(120deg,#8877ff55,#4d9dff65,#66d7cf45);box-shadow:0 8px 34px #0003;transition:.2s}
+.composer:focus-within{background:linear-gradient(120deg,#9b88ff,#60a9ff,#76e6d6);box-shadow:0 0 0 1px #8d7cff33,0 8px 38px #7564ff15}
+.input-area{min-height:62px;border-radius:24px;background:#20222a;padding:9px 10px 9px 17px;display:flex;align-items:center;gap:9px;border:0}
+.input-area input{flex:1;width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f0f0f5;padding:12px 4px;font-size:14px}
+input::placeholder{color:#858995}
+.input-area button{border:0;display:grid;place-items:center;transition:.18s}
+.send-button{height:42px;width:42px;border-radius:50%;background:var(--grad);color:#fff;font-size:18px;box-shadow:0 2px 14px #8877ff35}
+.send-button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.send-button:disabled{opacity:.4}
+.composer-tools{display:flex;align-items:center;gap:6px}
+.tool-btn{width:38px;height:38px;border-radius:50%;background:transparent;color:#a7aab5;border:1px solid transparent;font-size:15px}
+.tool-btn:hover{background:#30333c;border-color:#444752;color:#eee}
+.tool-btn.active{background:#292c35;border-color:#7b70c2;color:#c9c0ff;box-shadow:0 0 14px #8d7aff20}
+.voice-controls{display:flex!important;align-items:center;gap:5px!important;padding:0 4px 11px!important;flex-wrap:wrap}
+.voice-controls button{border:1px solid #373a44;background:#252730;color:#aeb1bd;font-size:10px;padding:7px 10px;border-radius:18px;transition:.2s}
+.voice-controls button:hover{border-color:#65617f;color:#e6e3f2}
+.voice-controls button.active{background:#302d43;border-color:#8174c5;color:#d2caff}
+#micButton.active{background:#3a2937;border-color:#ce74ac;color:#ffd2ed}
+.chat-footer{height:27px;display:flex;justify-content:center;align-items:center;gap:12px;color:#777b86;font-size:9px;letter-spacing:.2px}
+.memory-status{font-size:10px;color:#9694b8;letter-spacing:.3px}
+.footer{display:none}
+.login-box{width:min(400px,100%);margin:auto;border:1px solid #393b46;border-radius:22px;padding:28px;background:#20222a;box-shadow:0 25px 80px #0004;text-align:center}
+.login-box h2{font-size:13px;letter-spacing:2px;color:#c5baff;font-weight:600;margin:0 0 10px}
+.login-box p{font-size:12px;color:#9b9eaa;line-height:1.6;margin:0 0 16px}
+.login-box input{width:100%;border:1px solid #41444f;border-radius:14px;background:#171920;color:white;padding:13px 14px;outline:0;margin:0 0 11px}
+.login-box input:focus{border-color:#8b7bff}
+.login-box button{width:100%;border:0;border-radius:13px;padding:12px;background:var(--grad);color:white;font-weight:600;font-size:13px}
+.error{min-height:17px;margin-top:10px;color:#ff8b9b;font-size:12px}
+.memory-status.hidden{display:none}
+@media(min-height:800px){.messages{padding-top:28px}.home{padding:20px 0}}
+@media(max-width:850px){.app{grid-template-columns:225px 1fr}.sidebar{padding:14px 10px}.topbar{padding:0 17px}.workarea{padding:0 14px}.composer-wrap{padding-bottom:8px}}
+@media(max-width:650px){
+ html,body{overflow:hidden}.app{grid-template-columns:1fr}
+ .sidebar{display:none}.topbar{height:52px;padding:0 14px}.system-pill{font-size:9px}
+ .workarea{padding:0 12px}.home{padding:9px 0 15px}.home-mark{width:58px;height:58px;margin-bottom:13px}.home-mark .glow{width:26px;height:26px}
+ .home h1{font-size:27px}.home .intro{font-size:12px;margin-bottom:19px}
+ .prompt-grid{grid-template-columns:1fr;gap:7px}.suggestion{min-height:54px;padding:11px 13px}
+ .chat{width:100%}.messages{padding:12px 3px}.message{font-size:13px;max-width:95%}
+ .composer-wrap{padding:7px 0 5px}.input-area{min-height:57px;padding:6px 8px 6px 13px}.input-area input{font-size:13px}
+ .tool-btn{width:33px;height:33px}.send-button{width:38px;height:38px}
+ .voice-controls{padding-bottom:6px!important}.voice-controls button{font-size:9px;padding:6px 8px}
+ .chat-footer{height:22px;font-size:8px}.login-box{margin:auto;padding:22px}
+}
+@media(max-height:700px) and (min-width:651px){
+ .home{padding:7px 0}.home-mark{width:54px;height:54px;margin-bottom:10px}.home-mark .glow{width:24px;height:24px}
+ .home h1{font-size:26px}.home .intro{margin-bottom:13px}.suggestion{min-height:56px;padding:10px 12px}
+ .messages{padding-top:10px;padding-bottom:12px}.composer-wrap{padding:6px 0}.input-area{min-height:55px}
+}
 </style>
 
 </head>
-
 <body>
-
-<div class="app-shell">
- <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-orb"></div><div class="brand-name">J.A.R.V.I.S.<small>PERSONAL INTELLIGENCE</small></div></div>
-  <button class="new-chat" id="newChat"><span class="plus">＋</span> Nouvelle conversation</button>
-  <div class="nav-label">Espace</div>
-  <div class="nav-item selected"><span class="nav-icon">◈</span> Assistant</div>
-  <div class="nav-item" id="memoryNav"><span class="nav-icon">✧</span> Mémoire personnelle</div>
-  <div class="nav-label">Conversations récentes</div>
-  <div class="history-list" id="historyList"><div class="history-empty">Tes échanges apparaîtront ici au fil de cette session.</div></div>
-  <div class="sidebar-spacer"></div>
-  <div class="sidebar-bottom"><div class="system-pill"><span class="status-dot"></span> Services opérationnels</div><div class="profile"><div class="avatar">J</div><div class="profile-text">JARVIS Assistant<small>Version personnelle · Cloud</small></div></div></div>
- </aside>
- <div class="mobile-overlay" id="mobileOverlay"></div>
- <main class="main-area">
-  <header class="topbar"><div class="top-left"><button class="menu-button" id="menuButton" aria-label="Menu">☰</button><span class="page-title">Assistant</span></div><div class="top-actions"><div class="model-chip"><span class="chip-dot"></span> JARVIS · IA personnelle</div><button class="top-icon" id="topNewChat" title="Nouvelle conversation">＋</button></div></header>
-  <div class="content">
-   <section class="hero" id="hero"><div class="orb-stage"><div class="orb"></div></div><h1>Bonjour, que puis-je faire ?</h1><div class="hero-subtitle">Je suis là pour réfléchir, créer et t'aider au quotidien.</div><div class="hero-kicker" style="margin-top:18px">Ton assistant, prêt à t'écouter</div><div class="hero-kicker" id="clock" style="margin-top:8px;letter-spacing:.3px"></div></section>
-   <div class="suggestions" id="suggestions">
-    <button class="suggestion" data-prompt="Aide-moi à trouver des idées originales pour un projet"><span>✦</span><strong>Brainstorming</strong>Faire émerger de nouvelles idées</button>
-    <button class="suggestion" data-prompt="Explique-moi un sujet compliqué simplement, avec des exemples"><span>⌘</span><strong>Apprendre</strong>Comprendre quelque chose de nouveau</button>
-    <button class="suggestion" data-prompt="Aide-moi à organiser mes tâches et priorités"><span>◷</span><strong>M'organiser</strong>Structurer mes prochaines étapes</button>
-    <button class="suggestion" data-prompt="Écris-moi un texte créatif et surprenant"><span>✧</span><strong>Créer</strong>Écrire ou imaginer quelque chose</button>
-   </div>
-   <section class="login-box" id="loginBox"><div class="login-mark"><div class="brand-orb"></div> ACCÈS PRIVÉ JARVIS</div><h2>Content de te revoir.</h2><p>Connecte-toi pour retrouver ton assistant et sa mémoire personnelle.</p><form id="loginForm"><input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password" required><button id="loginButton" type="submit">Déverrouiller JARVIS&nbsp; →</button></form><div class="error" id="loginError"></div><div class="login-foot">Connexion sécurisée · Session personnelle</div></section>
-   <section class="chat hidden" id="chatBox"><div class="chat-header"><div class="chat-title">Conversation</div><div class="chat-state"><span id="voiceState" title="Voix utilisée"></span> <span id="chatState">● PRÊT</span></div></div><div class="messages" id="messages"><div class="message jarvis"><span class="message-label">JARVIS</span>Bonjour ! Je suis JARVIS, ton assistant personnel. Comment puis-je t'aider aujourd'hui ?</div></div>
-    <div class="voice-controls"><button type="button" id="micButton" aria-label="Activer le micro">🎙️ Parler</button><button type="button" id="voiceButton" aria-pressed="true">🔊 Voix activée</button><button type="button" id="stopVoiceButton">■ Arrêter la voix</button><button type="button" id="rememberButton">✧ Mémoriser</button></div>
-    <div class="input-wrap"><form class="input-area" id="chatForm"><div class="composer-tools"><button type="button" class="composer-tool" title="Options" id="composerOptions">＋</button></div><input id="message" type="text" placeholder="Écris à JARVIS…" autocomplete="off" maxlength="4000" required><button id="sendButton" class="send-button" type="submit" title="Envoyer">↑</button></form></div><div class="composer-hint"><span>Entrée pour envoyer · Parle naturellement</span><span>JARVIS AI</span></div>
-   </section>
-   <div class="memory-status hidden" id="memoryStatus">MÉMOIRE JARVIS CONNECTÉE</div><div class="footer">JARVIS · PERSONAL AI SYSTEM</div>
+<div class="app">
+ <aside class="sidebar">
+  <div class="brand">
+   <div class="brand-orb"></div>
+   <div><div class="brand-name">J.A.R.V.I.S.</div><div class="brand-sub">PERSONAL AI</div></div>
   </div>
- </main>
+  <button class="new-chat" id="newChatButton"><span class="plus">＋</span> Nouveau chat</button>
+  <div class="side-section">
+   <div class="side-heading">Espace</div>
+   <div class="nav-item active"><span class="glyph">✧</span> Assistant</div>
+   <div class="nav-item" id="memoryNav"><span class="glyph">◈</span> Mémoire</div>
+  </div>
+  <div class="side-section">
+   <div class="side-heading">Récent</div>
+   <div class="history-list"><div class="history-item current" id="currentConversation">✦ &nbsp; Nouvelle conversation</div></div>
+  </div>
+  <div class="sidebar-spacer"></div>
+  <div class="side-bottom">
+   <div class="nav-item"><span class="glyph">⚙</span> Paramètres</div>
+   <div class="profile"><div class="avatar">J</div><div><div class="profile-name">JARVIS</div><div class="profile-caption">Assistant personnel · En ligne</div></div></div>
+  </div>
+ </aside>
+ <section class="main">
+  <header class="topbar">
+   <div class="top-left"><div class="page-title">Assistant</div><span class="model-pill">JARVIS AI</span></div>
+   <div class="system-pill"><i class="system-dot"></i><span>Système opérationnel</span></div>
+  </header>
+  <main class="workarea">
+   <section class="chat hidden" id="chatBox">
+    <section class="home" id="homePanel">
+    <div class="home-mark"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="glow"></div></div>
+    <h1>Bonjour, que puis-je faire ?</h1>
+    <p class="intro">Je suis JARVIS, prêt à t'aider, réfléchir et créer avec toi.</p>
+    <div class="prompt-grid">
+     <button class="suggestion" data-prompt="Aide-moi à trouver une idée de projet original."><strong>✦ &nbsp; Trouver une idée</strong><span>Explorer un projet ou une nouvelle inspiration</span></button>
+     <button class="suggestion" data-prompt="Explique-moi quelque chose de compliqué simplement."><strong>⌘ &nbsp; M'expliquer un sujet</strong><span>Comprendre, apprendre et aller plus loin</span></button>
+     <button class="suggestion" data-prompt="Aide-moi à organiser ma journée et mes priorités."><strong>◷ &nbsp; Organiser ma journée</strong><span>Planifier et rendre les choses plus simples</span></button>
+     <button class="suggestion" data-prompt="Donne-moi une idée créative et surprenante."><strong>✧ &nbsp; Être créatif</strong><span>Créer quelque chose d'inattendu</span></button>
+    </div>
+    </section>
+    <div class="chat-header"><div class="chat-title">CONVERSATION</div><div class="chat-state"><span id="voiceState"></span> <span id="chatState">● PRÊT</span></div></div>
+    <div class="messages" id="messages">
+     <div class="message jarvis"><span class="message-label">JARVIS</span><div>Bonjour ! Je suis JARVIS, ton assistant personnel. Comment puis-je t'aider aujourd'hui ?</div></div>
+    </div>
+    <div class="composer-wrap">
+     <div class="voice-controls">
+      <button type="button" id="micButton" aria-label="Activer le micro">🎙 Parler</button>
+      <button type="button" id="voiceButton" aria-pressed="true" class="active">🔊 Voix activée</button>
+      <button type="button" id="stopVoiceButton">■ Arrêter</button>
+      <button type="button" id="rememberButton">🧠 Mémoriser</button>
+     </div>
+     <div class="composer">
+      <form class="input-area" id="chatForm">
+       <div class="composer-tools"><button type="button" class="tool-btn" id="micShortcut" title="Micro">＋</button></div>
+       <input id="message" type="text" placeholder="Écris à JARVIS..." autocomplete="off" maxlength="4000" required>
+       <button class="send-button" id="sendButton" type="submit" title="Envoyer">↑</button>
+      </form>
+     </div>
+     <div class="chat-footer"><span id="memoryStatus" class="memory-status hidden">Mémoire connectée</span><span>JARVIS peut parfois se tromper · Vérifie les informations importantes</span></div>
+    </div>
+   </section>
+   <section class="login-box" id="loginBox">
+    <div class="home-mark" style="margin-bottom:16px"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="glow"></div></div>
+    <h2>ACCÈS À JARVIS</h2><p>Connecte-toi pour retrouver ton assistant personnel.</p>
+    <form id="loginForm"><input id="password" type="password" placeholder="Mot de passe JARVIS" autocomplete="current-password" required><button id="loginButton" type="submit">Se connecter</button></form>
+    <div class="error" id="loginError"></div>
+   </section>
+  </main>
+ </section>
 </div>
 <script>
+
 const loginBox = document.getElementById("loginBox");
 const chatBox = document.getElementById("chatBox");
 const loginForm = document.getElementById("loginForm");
@@ -594,23 +719,43 @@ form.addEventListener("submit",event=>{
 });
 
 checkSession();
-</script>
 
-<script>
-(()=>{
- const sidebar=document.getElementById('sidebar'), overlay=document.getElementById('mobileOverlay');
- const menu=document.getElementById('menuButton');
- const toggle=()=>{sidebar.classList.toggle('open');overlay.classList.toggle('show')};
- menu.addEventListener('click',toggle);overlay.addEventListener('click',toggle);
- const fresh=()=>{if(!document.getElementById('chatBox').classList.contains('hidden')){if(typeof history!=='undefined')history.splice(0,history.length);const m=document.getElementById('messages');m.innerHTML='<div class="message jarvis"><span class="message-label">JARVIS</span>Nouvelle conversation. Je suis prêt, que veux-tu faire ?</div>';document.getElementById('hero').classList.remove('hidden');document.getElementById('suggestions').classList.remove('hidden');}document.getElementById('message').focus();document.getElementById('sidebar').classList.remove('open');overlay.classList.remove('show');};
- document.getElementById('newChat').addEventListener('click',fresh);document.getElementById('topNewChat').addEventListener('click',fresh);
- document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{const inp=document.getElementById('message');inp.value=b.dataset.prompt;if(!document.getElementById('chatBox').classList.contains('hidden')){inp.focus();document.getElementById('chatForm').requestSubmit();}}));
- document.getElementById('memoryNav').addEventListener('click',()=>{if(!document.getElementById('chatBox').classList.contains('hidden'))document.getElementById('rememberButton').click();sidebar.classList.remove('open');overlay.classList.remove('show')});
- document.getElementById('composerOptions').addEventListener('click',()=>document.getElementById('rememberButton').click());
- const hero=document.getElementById('hero'),suggestions=document.getElementById('suggestions');
- const observer=new MutationObserver(()=>{if(!document.getElementById('messages').querySelector('.message.user'))return;hero.classList.add('hidden');suggestions.classList.add('hidden')});observer.observe(document.getElementById('messages'),{childList:true});
-})();
+// UI helpers only — voice/chat engine from the original upload is preserved.
+const homePanel = document.getElementById("homePanel");
+const newChatButton = document.getElementById("newChatButton");
+const currentConversation = document.getElementById("currentConversation");
+const micShortcut = document.getElementById("micShortcut");
+newChatButton?.addEventListener("click",()=>{
+ history.length=0;
+ messagesElement.innerHTML="";
+ chatBox.classList.remove("hidden");
+ chatBox.classList.remove("has-messages");
+ homePanel.classList.remove("hidden");
+ currentConversation.textContent="✦  Nouvelle conversation";
+ input.value="";
+ input.focus();
+});
+micShortcut?.addEventListener("click",()=>micButton.click());
+document.querySelectorAll(".suggestion").forEach(s=>{
+ s.addEventListener("click",()=>{
+  chatBox.classList.remove("hidden");
+  sendMessage(s.dataset.prompt || s.textContent.trim());
+ });
+});
+const originalSendMessage = sendMessage;
+sendMessage = function(text){
+ if(text && text.trim()){ chatBox.classList.add("has-messages"); homePanel.classList.add("hidden"); }
+ return originalSendMessage(text);
+};
+const originalShowChat = showChat;
+showChat = function(){
+ loginBox.classList.add("hidden");
+ homePanel.classList.remove("hidden");
+ chatBox.classList.remove("hidden");
+ chatBox.classList.remove("has-messages");
+ memoryStatus.classList.remove("hidden");
+ input.focus();
+};
 </script>
-
 </body>
 </html>
