@@ -356,7 +356,7 @@ button:disabled{opacity:.5;cursor:wait}
 
  <div class="chat-header">
   <div class="chat-title">CONVERSATION</div>
-  <div class="chat-state" id="chatState">● PRÊT</div>
+  <div class="chat-state"><span id="voiceState" title="Voix utilisée"></span> <span id="chatState">● PRÊT</span></div>
  </div>
 
  <div class="messages" id="messages">
@@ -421,17 +421,103 @@ const voiceButton = document.getElementById("voiceButton");
 const stopVoiceButton = document.getElementById("stopVoiceButton");
 const rememberButton = document.getElementById("rememberButton");
 
-let currentVoiceAudio = null;
-let currentVoiceUrl = null;
+// ───────────── Voix : Henri (serveur) → repli voix du navigateur → texte seul ─────────────
+const VOICE_COOLDOWN_MS = 60000;      // après un échec serveur, on utilise la voix du navigateur pendant 1 min
+const VOICE_FETCH_TIMEOUT_MS = 20000;
+const voiceState = document.getElementById("voiceState");
+const voiceAudio = new Audio();       // un seul élément audio, « déverrouillé » une fois par un geste (iOS/Chrome)
+voiceAudio.preload = "auto";
+let audioUnlocked = false;
+let speakToken = 0;
+let serverVoiceDownUntil = 0;
+let fallbackNoticeShown = false;
+let endPlayback = null;
 
-async function speak(text){
- if(!voiceEnabled) return;
- stopVoicePlayback();
+function setVoiceLabel(mode){
+ const labels = {
+  henri: "🔊 HENRI",
+  browser: "🔊 VOIX NAVIGATEUR",
+  off: "🔇 VOIX COUPÉE"
+ };
+ voiceState.textContent = labels[mode] || "";
+}
+setVoiceLabel("henri");
+
+let audioCtx = null;
+let webAudioSources = [];
+let nextStartTime = 0;
+
+function getAudioContext(){
+ if(audioCtx) return audioCtx;
+ const Ctx = window.AudioContext || window.webkitAudioContext;
+ if(!Ctx) return null;
+ try{ audioCtx = new Ctx(); }catch(e){ audioCtx = null; }
+ return audioCtx;
+}
+
+function unlockAudio(){
+ const ctx = getAudioContext();
+ if(ctx && ctx.state !== "running") ctx.resume().catch(()=>{});
+ if(audioUnlocked) return;
+ audioUnlocked = true;
+ try{
+  voiceAudio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+  const p = voiceAudio.play();
+  if(p && p.catch) p.catch(()=>{});
+ }catch(e){}
+}
+["pointerdown","touchend","keydown"].forEach(name=>
+ document.addEventListener(name,unlockAudio,{passive:true})
+);
+
+// Nettoie le texte pour la voix : pas de Markdown, de liens, de code ni d'emojis lus à voix haute.
+function cleanForSpeech(text){
+ return String(text)
+  .replace(/```[\s\S]*?```/g," ")
+  .replace(/`([^`]*)`/g,"$1")
+  .replace(/!?\[([^\]]*)\]\([^)]*\)/g,"$1")
+  .replace(/https?:\/\/\S+/g," ")
+  .replace(/^\s{0,3}#{1,6}\s*/gm,"")
+  .replace(/^\s*[-*•]\s+/gm,"")
+  .replace(/^\s*>\s?/gm,"")
+  .replace(/[*_~|]+/g,"")
+  .replace(/[\p{Extended_Pictographic}️‍]/gu,"")
+  .replace(/([^.!?…:;,\s])[ \t]*\n+/g,"$1. ")
+  .replace(/\s+/g," ")
+  .trim();
+}
+
+// Découpe en phrases : un premier morceau court (démarrage rapide), puis des morceaux plus longs.
+function splitForSpeech(text,firstMax,restMax,maxChunks){
+ const sentences = text.match(/[^.!?…]+[.!?…]*\s*/g) || [text];
+ const chunks = [];
+ let current = "";
+ const limit = ()=> chunks.length === 0 ? firstMax : restMax;
+ const push = ()=>{ if(current.trim()) chunks.push(current.trim()); current = ""; };
+ for(let sentence of sentences){
+  while(sentence.length > limit()){
+   let cut = sentence.lastIndexOf(",",limit());
+   if(cut < limit()/2) cut = sentence.lastIndexOf(" ",limit());
+   if(cut <= 0) cut = limit();
+   if(current) push();
+   chunks.push(sentence.slice(0,cut).trim());
+   sentence = sentence.slice(cut+1);
+  }
+  if((current + sentence).length > limit()) push();
+  current += sentence;
+ }
+ push();
+ return chunks.filter(Boolean).slice(0,maxChunks);
+}
+
+async function fetchVoiceChunk(text){
+ const controller = new AbortController();
+ const timer = setTimeout(()=>controller.abort(),VOICE_FETCH_TIMEOUT_MS);
  try{
   const response = await fetch("/api/tts",{
-   method:"POST", credentials:"same-origin",
+   method:"POST", credentials:"same-origin", signal:controller.signal,
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({text:String(text).slice(0,1200)})
+   body:JSON.stringify({text:text.slice(0,1200)})
   });
   if(!response.ok){
    const problem = await response.json().catch(()=>({}));
@@ -439,33 +525,197 @@ async function speak(text){
   }
   const blob = await response.blob();
   if(!blob.size) throw new Error("Audio vide reçu.");
-  currentVoiceUrl = URL.createObjectURL(blob);
-  currentVoiceAudio = new Audio(currentVoiceUrl);
-  currentVoiceAudio.playbackRate = 1.0;
-  currentVoiceAudio.onended = stopVoicePlayback;
-  await currentVoiceAudio.play();
+  return blob;
  }catch(error){
-  addMessage("jarvis","La voix Henri est indisponible pour le moment. " + error.message);
+  if(error.name === "AbortError") throw new Error("Service vocal trop lent.");
+  throw error;
+ }finally{
+  clearTimeout(timer);
  }
 }
 
-function stopVoicePlayback(){
- if(currentVoiceAudio){
-  currentVoiceAudio.pause();
-  currentVoiceAudio.src = "";
-  currentVoiceAudio = null;
+function playUrl(url){
+ return new Promise((resolve,reject)=>{
+  endPlayback = resolve;
+  voiceAudio.onended = ()=>resolve();
+  voiceAudio.onerror = ()=>reject(new Error("Lecture audio impossible."));
+  voiceAudio.src = url;
+  voiceAudio.playbackRate = 1.0;
+  const p = voiceAudio.play();
+  if(p && p.catch) p.catch(reject);
+ });
+}
+
+// ── Repli : meilleure voix française masculine disponible dans le navigateur ──
+function pickBrowserVoice(){
+ if(!("speechSynthesis" in window)) return null;
+ const french = speechSynthesis.getVoices().filter(v=>/^fr/i.test((v.lang||"").replace("_","-")));
+ if(!french.length) return null;
+ const score = v=>{
+  const name = v.name.toLowerCase();
+  let points = 0;
+  if(/^fr[-_]fr/i.test(v.lang)) points += 2;
+  if(/henri/.test(name)) points += 100;
+  if(/(paul|thomas|claude|antoine|remy|rémy|hugo|mathieu|nicolas|julien|pierre|guillaume|louis|male|homme|masculin|frb|frd)/.test(name)) points += 50;
+  if(/(natural|online|neural)/.test(name)) points += 10;
+  if(/(denise|eloise|éloise|julie|hortense|amelie|amélie|audrey|marie|female|femme|fra\b|frc)/.test(name)) points -= 50;
+  return points;
+ };
+ return french.sort((a,b)=>score(b)-score(a))[0];
+}
+
+function speakWithBrowser(text,token){
+ if(!("speechSynthesis" in window)) return;
+ const chunks = splitForSpeech(text,200,200,12);
+ if(!chunks.length) return;
+ setVoiceLabel("browser");
+ speechSynthesis.cancel();
+ const voice = pickBrowserVoice();
+ const isMale = voice && /(henri|paul|thomas|claude|antoine|remy|rémy|hugo|mathieu|nicolas|julien|pierre|guillaume|louis|male|homme|masculin|frb|frd)/i.test(voice.name);
+ let index = 0;
+ const next = ()=>{
+  if(token !== speakToken || index >= chunks.length) return;
+  const utterance = new SpeechSynthesisUtterance(chunks[index++]);
+  utterance.lang = "fr-FR";
+  if(voice) utterance.voice = voice;
+  utterance.rate = 1.0;
+  utterance.pitch = isMale ? 1.0 : 0.8;   // sans voix masculine identifiée : on abaisse légèrement la hauteur
+  utterance.onend = next;
+  utterance.onerror = next;
+  speechSynthesis.speak(utterance);
+ };
+ next();
+}
+
+function decodeAudio(ctx,arrayBuffer){
+ return new Promise((resolve,reject)=>{
+  const p = ctx.decodeAudioData(arrayBuffer,resolve,reject);   // forme callback (Safari ancien) + promesse
+  if(p && p.catch) p.catch(reject);
+ });
+}
+
+// Planifie un morceau MP3 à la suite des précédents : enchaînement à l'échantillon près, sans silence ajouté.
+async function scheduleChunk(blob){
+ const ctx = getAudioContext();
+ if(!ctx || ctx.state === "closed") return false;
+ if(ctx.state !== "running"){
+  try{ await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,600))]); }catch(e){}
+  if(ctx.state !== "running") return false;
  }
+ let buffer;
+ try{ buffer = await decodeAudio(ctx,await blob.arrayBuffer()); }
+ catch(e){ console.warn("Décodage audio impossible :",e); return false; }
+ const source = ctx.createBufferSource();
+ source.buffer = buffer;
+ source.connect(ctx.destination);
+ const startAt = Math.max(ctx.currentTime + 0.05,nextStartTime);
+ source.start(startAt);
+ nextStartTime = startAt + buffer.duration;
+ webAudioSources.push(source);
+ source.onended = ()=>{
+  webAudioSources = webAudioSources.filter(x=>x !== source);
+  if(!webAudioSources.length && endPlayback){ const done = endPlayback; endPlayback = null; done(); }
+ };
+ return true;
+}
+
+function waitQueueEnd(){
+ return new Promise(resolve=>{
+  if(!webAudioSources.length) return resolve();
+  endPlayback = resolve;
+ });
+}
+
+let currentVoiceUrl = null;
+
+async function speak(text){
+ if(!voiceEnabled) return;
+ stopVoicePlayback();
+ const token = ++speakToken;
+ const clean = cleanForSpeech(text);
+ if(!clean) return;
+
+ if(Date.now() < serverVoiceDownUntil){
+  speakWithBrowser(clean,token);
+  return;
+ }
+
+ const chunks = splitForSpeech(clean,300,800,6);
+ if(!chunks.length) return;
+ let pending = fetchVoiceChunk(chunks[0]);
+ for(let i=0;i<chunks.length;i++){
+  let blob;
+  try{
+   blob = await pending;
+  }catch(error){
+   if(token !== speakToken) return;
+   console.warn("Voix Henri indisponible :",error.message);
+   serverVoiceDownUntil = Date.now() + VOICE_COOLDOWN_MS;
+   if(!fallbackNoticeShown){
+    fallbackNoticeShown = true;
+    addMessage("jarvis","La voix Henri est momentanément indisponible : j'utilise la voix de ton navigateur. Le texte reste disponible.");
+   }
+   await waitQueueEnd();            // laisse finir ce qui est déjà planifié, sans chevauchement
+   if(token !== speakToken) return;
+   speakWithBrowser(chunks.slice(i).join(" "),token);
+   return;
+  }
+  if(token !== speakToken) return;
+  if(i + 1 < chunks.length){
+   pending = fetchVoiceChunk(chunks[i+1]);   // préchargement du morceau suivant pendant la lecture
+   pending.catch(()=>{});                    // l'erreur éventuelle est traitée au tour suivant
+  }
+  setVoiceLabel("henri");
+  if(await scheduleChunk(blob)){
+   if(token !== speakToken) return;
+   continue;
+  }
+  if(token !== speakToken) return;
+  await waitQueueEnd();
+  if(token !== speakToken) return;
+  // Repli : lecture par l'élément <audio>
+  const url = URL.createObjectURL(blob);
+  currentVoiceUrl = url;
+  try{
+   await playUrl(url);
+  }catch(error){
+   URL.revokeObjectURL(url);
+   if(currentVoiceUrl === url) currentVoiceUrl = null;
+   if(token !== speakToken) return;
+   console.warn("Lecture audio refusée :",error.message);
+   return;   // lecture bloquée par le navigateur : le texte reste affiché
+  }
+  URL.revokeObjectURL(url);
+  if(currentVoiceUrl === url) currentVoiceUrl = null;
+  if(token !== speakToken) return;
+ }
+ await waitQueueEnd();
+}
+
+function stopVoicePlayback(){
+ speakToken++;
+ webAudioSources.forEach(source=>{
+  source.onended = null;
+  try{ source.stop(); }catch(e){}
+  try{ source.disconnect(); }catch(e){}
+ });
+ webAudioSources = [];
+ nextStartTime = 0;
+ try{ voiceAudio.pause(); }catch(e){}
+ if(endPlayback){ const done = endPlayback; endPlayback = null; done(); }
  if(currentVoiceUrl){
   URL.revokeObjectURL(currentVoiceUrl);
   currentVoiceUrl = null;
  }
+ if("speechSynthesis" in window) speechSynthesis.cancel();
 }
 
 voiceButton.addEventListener("click",()=>{
  voiceEnabled = !voiceEnabled;
  voiceButton.textContent = voiceEnabled ? "🔊 Voix activée" : "🔇 Voix désactivée";
  voiceButton.classList.toggle("active",voiceEnabled);
- if(!voiceEnabled) stopVoicePlayback();
+ if(!voiceEnabled){ stopVoicePlayback(); setVoiceLabel("off"); }
+ else setVoiceLabel(Date.now() < serverVoiceDownUntil ? "browser" : "henri");
 });
 
 stopVoiceButton.addEventListener("click",()=>{
@@ -488,6 +738,7 @@ if(SpeechRecognition){
   sendMessage(spoken);
  };
  micButton.addEventListener("click",()=>{
+  stopVoicePlayback();
   try{recognition.start();}catch(e){recognition.stop();}
  });
 }else{
@@ -643,7 +894,7 @@ async function sendMessage(text){
    method:"POST",
    credentials:"same-origin",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:history})
+   body:JSON.stringify({messages:history.slice(-30)})
   });
 
   const data = await response.json();

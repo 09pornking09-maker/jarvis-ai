@@ -54,7 +54,7 @@ async function handleChat(request, env) {
   if (!await verifySession(request, env.JARVIS_PASSWORD)) return json({ error: "Connexion requise." }, 401);
   if (!env.GROQ_API_KEY || !env.DB) return json({ error: "Configuration serveur incomplète : vérifie GROQ_API_KEY et le binding DB." }, 500);
   const body = await readJson(request);
-  if (!body || !Array.isArray(body.messages) || body.messages.length > 30) return json({ error: "Messages invalides." }, 400);
+  if (!body || !Array.isArray(body.messages) || body.messages.length > 200) return json({ error: "Messages invalides." }, 400);
   const conversation = body.messages.filter(m => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string").slice(-30);
   if (!conversation.length) return json({ error: "Conversation vide." }, 400);
 
@@ -107,22 +107,217 @@ async function handleMemory(request, env) {
   } catch { return json({ error: "Erreur de mémoire." }, 500); }
 }
 
+// ───────────────────────── Voix : Henri (fr-FR-HenriNeural) ─────────────────────────
+// Service « Lecture à voix haute » de Microsoft Edge, appelé directement depuis ce Worker
+// (aucun intermédiaire communautaire, aucune clé API, aucune carte bancaire).
+// ATTENTION : ce service n'est pas une API officielle documentée. Microsoft peut changer le
+// protocole (cela est déjà arrivé). Si la voix tombe, le texte et le repli « voix du
+// navigateur » continuent de fonctionner. Voir README.md > « Si Henri ne répond plus ».
+const EDGE_TTS = {
+  url: "https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1",
+  token: "6A5AA1D4EAFF4E9FB37E23D68491D6F4",
+  chromium: "155.0.4283.45",           // version Edge annoncée au service (modifiable via la variable EDGE_TTS_CHROMIUM)
+  origin: "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold",
+  voiceLong: "Microsoft Server Speech Text to Speech Voice (fr-FR, HenriNeural)",
+  lang: "fr-FR",
+  format: "audio-24khz-48kbitrate-mono-mp3",
+  timeoutMs: 15000
+};
+const TTS_MAX_CHARS = 1200;
+const TTS_MAX_AUDIO_BYTES = 8 * 1024 * 1024;
+
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function edgeTimestamp() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return `${DAYS[d.getUTCDay()]} ${MONTHS[d.getUTCMonth()]} ${p(d.getUTCDate())} ${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())} GMT+0000 (Coordinated Universal Time)`;
+}
+
+function randomHex(bytes) {
+  return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Jeton Sec-MS-GEC : SHA-256 de « ticks Windows arrondis à 5 min » + jeton, en hexadécimal majuscule.
+// Les ticks dépassent 2^53 : on concatène « secondes » + « 0000000 » au lieu de multiplier.
+async function edgeSecMsGec(skewSeconds) {
+  let seconds = Math.floor(Date.now() / 1000 + skewSeconds) + 11644473600;
+  seconds -= seconds % 300;
+  const data = new TextEncoder().encode(`${seconds}0000000${EDGE_TTS.token}`);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+function escapeSsml(text) {
+  return text
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+
+function newTrace() {
+  return { attempts: [], binaryType: null, textFrames: 0, binaryFrames: 0, binaryKinds: {}, audioBytes: 0 };
+}
+
+// Ouvre la WebSocket sortante (fetch + « Upgrade: websocket », méthode documentée par Cloudflare).
+// Renvoie { ws } ou { status, serverDate } si le handshake est refusé.
+async function edgeOpen(chromium, gecPrefix, skewSeconds, trace) {
+  const major = chromium.split(".")[0];
+  const gec = await edgeSecMsGec(skewSeconds);
+  const url = `${EDGE_TTS.url}?TrustedClientToken=${EDGE_TTS.token}&ConnectionId=${randomHex(16)}&Sec-MS-GEC=${gec}&Sec-MS-GEC-Version=${gecPrefix}${chromium}`;
+  const response = await fetch(url, {
+    headers: {
+      Upgrade: "websocket",
+      Pragma: "no-cache",
+      "Cache-Control": "no-cache",
+      Origin: EDGE_TTS.origin,
+      "Accept-Language": "en-US,en;q=0.9",
+      "User-Agent": `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36 Edg/${major}.0.0.0`,
+      Cookie: `muid=${randomHex(16).toUpperCase()};`
+    }
+  });
+  trace.attempts.push({ gecPrefix, skewSeconds: Math.round(skewSeconds), status: response.status, websocket: Boolean(response.webSocket) });
+  if (!response.webSocket) return { status: response.status, serverDate: response.headers.get("Date") };
+  const ws = response.webSocket;
+  // Cloudflare : depuis la date de compatibilité 2026-03-17, les trames binaires arrivent en Blob par défaut.
+  // On demande explicitement des ArrayBuffer AVANT accept() ; le code ci-dessous accepte de toute façon les deux.
+  try { ws.binaryType = "arraybuffer"; } catch {}
+  trace.binaryType = ws.binaryType || null;
+  ws.accept();
+  return { ws };
+}
+
+// Convertit n'importe quel type de trame binaire (ArrayBuffer, vue typée, Blob) en Uint8Array.
+async function frameToBytes(data) {
+  if (data instanceof ArrayBuffer || Object.prototype.toString.call(data) === "[object ArrayBuffer]") return { bytes: new Uint8Array(data), kind: "ArrayBuffer" };
+  if (ArrayBuffer.isView(data)) return { bytes: new Uint8Array(data.buffer, data.byteOffset, data.byteLength), kind: "TypedArray" };
+  if (data && typeof data.arrayBuffer === "function") return { bytes: new Uint8Array(await data.arrayBuffer()), kind: "Blob" };
+  return { bytes: null, kind: typeof data };
+}
+
+// Envoie la configuration + le SSML et rassemble les trames audio MP3 jusqu'à « turn.end ».
+// Les trames sont traitées dans l'ordre (file de promesses) car la lecture d'un Blob est asynchrone.
+function edgeStream(ws, text, trace, timeoutMs = EDGE_TTS.timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const parts = [];
+    let total = 0, ended = false, settled = false, chain = Promise.resolve();
+    const decoder = new TextDecoder();
+    const finish = error => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { ws.close(1000, "fin"); } catch {}
+      if (error) return reject(error);
+      const audio = new Uint8Array(total);
+      let offset = 0;
+      for (const part of parts) { audio.set(part, offset); offset += part.length; }
+      trace.audioBytes = total;
+      resolve(audio);
+    };
+    const timer = setTimeout(() => finish(new Error("Délai dépassé (service vocal trop lent).")), timeoutMs);
+
+    const handle = async event => {
+      const data = event.data;
+      if (typeof data === "string") {
+        trace.textFrames++;
+        if (data.includes("Path:turn.end")) { ended = true; finish(null); }
+        return;
+      }
+      trace.binaryFrames++;
+      const { bytes, kind } = await frameToBytes(data);
+      trace.binaryKinds[kind] = (trace.binaryKinds[kind] || 0) + 1;
+      if (!bytes || bytes.length < 2) return;
+      const headerLength = (bytes[0] << 8) | bytes[1];
+      if (2 + headerLength > bytes.length) return;
+      const headers = decoder.decode(bytes.subarray(2, 2 + headerLength));
+      if (!headers.includes("Path:audio")) return;
+      const payload = bytes.subarray(2 + headerLength);
+      if (!payload.length) return;
+      total += payload.length;
+      if (total > TTS_MAX_AUDIO_BYTES) return finish(new Error("Audio trop volumineux."));
+      parts.push(payload);
+    };
+    ws.addEventListener("message", event => { chain = chain.then(() => handle(event)).catch(finish); });
+    ws.addEventListener("error", () => finish(new Error("Erreur de connexion au service vocal.")));
+    ws.addEventListener("close", () => { chain = chain.then(() => finish(ended ? null : new Error("Connexion vocale fermée avant la fin de l'audio."))); });
+
+    const config = `X-Timestamp:${edgeTimestamp()}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n` +
+      `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"${EDGE_TTS.format}"}}}}`;
+    const ssml = `X-RequestId:${randomHex(16)}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${edgeTimestamp()}Z\r\nPath:ssml\r\n\r\n` +
+      `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${EDGE_TTS.lang}'><voice name='${EDGE_TTS.voiceLong}'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>${escapeSsml(text)}</prosody></voice></speak>`;
+    try { ws.send(config); ws.send(ssml); } catch (error) { finish(error); }
+  });
+}
+
+function looksLikeMp3(audio) {
+  if (audio.length < 256) return false;
+  const id3 = audio[0] === 0x49 && audio[1] === 0x44 && audio[2] === 0x33;
+  const frame = audio[0] === 0xFF && (audio[1] & 0xE0) === 0xE0;
+  return id3 || frame;
+}
+
+// Tentatives successives (3 maximum) : la 403 est la réponse classique à une horloge décalée
+// ou à une version Edge trop ancienne ; on corrige l'horloge d'après l'en-tête Date du service,
+// puis on essaie l'ancien format de version « 1- ».
+async function edgeSynthesize(text, env, trace = newTrace()) {
+  const chromium = (env && env.EDGE_TTS_CHROMIUM) || EDGE_TTS.chromium;
+  let gecPrefix = "2-", skew = 0, skewApplied = false, triedPrefix1 = false, lastStatus = 0;
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const opened = await edgeOpen(chromium, gecPrefix, skew, trace);
+      if (opened.ws) {
+        const audio = await edgeStream(opened.ws, text, trace, Number(env && env.EDGE_TTS_TIMEOUT_MS) || EDGE_TTS.timeoutMs);
+        if (!looksLikeMp3(audio)) throw new Error(`Audio invalide reçu du service vocal (${audio.length} octets, trames binaires : ${JSON.stringify(trace.binaryKinds)}).`);
+        return audio;
+      }
+      lastStatus = opened.status;
+      if (opened.status !== 403) break;
+      const serverTime = opened.serverDate ? Date.parse(opened.serverDate) : NaN;
+      if (!skewApplied && Number.isFinite(serverTime)) {
+        skew = (serverTime - Date.now()) / 1000;
+        skewApplied = true;
+      } else if (!triedPrefix1) {
+        gecPrefix = "1-";
+        triedPrefix1 = true;
+      } else break;
+    }
+    const error = new Error(`Le service vocal a refusé la connexion (HTTP ${lastStatus || "?"}).`);
+    error.status = lastStatus;
+    throw error;
+  } catch (error) {
+    error.trace = trace;
+    throw error;
+  }
+}
+
 async function handleTts(request, env) {
-  if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "POST" });
   if (!await verifySession(request, env.JARVIS_PASSWORD)) return json({ error: "Connexion requise." }, 401);
+
+  // GET = diagnostic (connecté uniquement) : https://TON-SITE/api/tts
+  if (request.method === "GET") {
+    const started = Date.now();
+    const trace = newTrace();
+    const base = { provider: "edge-readaloud", voice: "fr-FR-HenriNeural", chromium: env.EDGE_TTS_CHROMIUM || EDGE_TTS.chromium };
+    try {
+      const audio = await edgeSynthesize("Bonjour, je suis Jarvis.", env, trace);
+      return json({ ok: true, ...base, bytes: audio.length, ms: Date.now() - started, trace });
+    } catch (error) {
+      return json({ ok: false, ...base, error: error.message, status: error.status || null, ms: Date.now() - started, trace }, 502);
+    }
+  }
+  if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "GET, POST" });
+
   const body = await readJson(request);
   const text = typeof body?.text === "string" ? body.text.trim() : "";
-  if (!text || text.length > 1200) return json({ error: "Texte invalide (1200 caractères maximum)." }, 400);
+  if (!text || text.length > TTS_MAX_CHARS) return json({ error: `Texte invalide (${TTS_MAX_CHARS} caractères maximum).` }, 400);
   try {
-    const upstream = await fetch("https://oopstts.vercel.app/azure/tts", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice: "fr-FR-HenriNeural" })
-    });
-    if (!upstream.ok) return json({ error: `Service vocal indisponible (${upstream.status}).` }, 502);
-    const audio = await upstream.arrayBuffer();
-    if (!audio.byteLength || audio.byteLength > 8 * 1024 * 1024) return json({ error: "Audio invalide reçu du service vocal." }, 502);
-    return new Response(audio, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
-  } catch { return json({ error: "Impossible de joindre le service vocal Henri." }, 502); }
+    const audio = await edgeSynthesize(text, env);
+    return new Response(audio, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Jarvis-Voice": "fr-FR-HenriNeural" } });
+  } catch (error) {
+    console.error("TTS Henri indisponible :", error && error.message, JSON.stringify(error && error.trace));
+    return json({ error: (error && error.message) || "Service vocal indisponible.", fallback: "browser" }, 502);
+  }
 }
 
 export default {
