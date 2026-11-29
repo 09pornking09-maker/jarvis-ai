@@ -36,7 +36,7 @@ Date de compatibilité Pages : aucun changement requis. Depuis le 2026-03-17, Cl
 Le texte s'affiche toujours, quoi qu'il arrive. Le protocole Edge Read Aloud n'est pas une API Microsoft officiellement documentée et peut évoluer ; le Worker conserve donc un diagnostic connecté sur `GET /api/tts` et un repli automatique côté navigateur.
 
 1. **Henri (`fr-FR-HenriNeural`)** : le Worker ouvre une WebSocket sortante (`fetch` + `Upgrade: websocket`) vers `api.msedgeservices.com`. Il utilise le paramètre `Ocp-Apim-Subscription-Key` et le jeton d'authentification `Sec-MS-GEC v2` (format CS64 + SHA-256), devenu nécessaire depuis octobre 2026. Aucune clé, aucun compte, aucune carte bancaire, aucun intermédiaire ; rien n'est exposé au navigateur. Les réponses longues sont découpées par phrases (1er morceau court pour démarrer vite), puis lues **bout à bout sans silence** grâce à Web Audio. La prosodie est réglée à +12 % et utilise un style « cheerful » très léger pour éviter un rendu trop lent et monotone.
-2. **Voix du navigateur** (repli automatique) : meilleure voix française masculine installée (Henri/Paul/Thomas…). Sans voix masculine identifiée, la hauteur est abaissée (sur Chromebook, la voix système est souvent féminine). Après un échec, JARVIS reste sur ce repli 1 minute avant de réessayer Henri. Le libellé en haut du chat indique la voix utilisée.
+2. **Voix du navigateur** (repli automatique) : sélection prioritaire de la voix française n°16 testée par l'utilisateur (`fr-FR x-frb-network`), avec repli sur la meilleure voix française disponible si elle manque. Vitesse `1.12`, hauteur normale `1.0` (aucun effet grave). Après un échec, JARVIS reste sur ce repli 1 minute avant de réessayer Henri. Le libellé en haut du chat indique la voix utilisée.
 3. **Texte seul** si aucune voix n'est possible.
 
 ## Ce qui est démontré, et ce qui ne l'est pas
@@ -60,7 +60,3 @@ Remplacer les fichiers du dépôt par ceux de l'archive (uniquement `index.html`
 ### V5 — gestion des refus HTTP 429
 
 Le Worker attend avant de réessayer une connexion Edge refusée avec HTTP 429 (jusqu’à deux nouvelles tentatives), en respectant `Retry-After` lorsqu’il est fourni. Cela réduit les échecs lors des rafales, mais ne peut pas garantir l’accès si Microsoft maintient une limitation globale sur l’adresse de sortie Cloudflare.
-
-
-## Version voix navigateur
-La synthèse vocale du navigateur est utilisée directement, sans appeler le service Henri. Réglages : vitesse 1.12 et hauteur 0.80. Le reste de l'application et le Worker sont conservés.
