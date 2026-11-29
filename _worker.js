@@ -305,7 +305,7 @@ function edgeStream(ws, text, trace, timeoutMs = EDGE_TTS.timeoutMs) {
     const config = `X-Timestamp:${edgeTimestamp()}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n` +
       `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"${EDGE_TTS.format}"}}}}`;
     const ssml = `X-RequestId:${randomHex(16)}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${edgeTimestamp()}Z\r\nPath:ssml\r\n\r\n` +
-      `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${EDGE_TTS.lang}'><voice name='${EDGE_TTS.voiceLong}'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>${escapeSsml(text)}</prosody></voice></speak>`;
+      `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='http://www.w3.org/2001/mstts' xml:lang='${EDGE_TTS.lang}'><voice name='${EDGE_TTS.voiceLong}'><mstts:express-as style='cheerful' styledegree='0.35'><prosody pitch='+0Hz' rate='+12%' volume='+0%'>${escapeSsml(text)}</prosody></mstts:express-as></voice></speak>`;
     try { ws.send(config); ws.send(ssml); } catch (error) { finish(error); }
   });
 }
