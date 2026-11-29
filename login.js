@@ -1,4 +1,3 @@
-
 function toBase64Url(bytes) {
   return btoa(String.fromCharCode(...new Uint8Array(bytes)))
     .replace(/\+/g, "-")
@@ -26,29 +25,38 @@ async function sign(value, password) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    const { password } = await request.json();
-
-    if (!env.JARVIS_PASSWORD || password !== env.JARVIS_PASSWORD) {
-      return Response.json({ error: "Mot de passe incorrect." }, {
-        status: 401
-      });
+    if (!env.JARVIS_PASSWORD) {
+      return Response.json(
+        { error: "Mot de passe serveur non configuré." },
+        { status: 500 }
+      );
     }
 
-    const expires = Date.now() + 7 * 24 * 60 * 60 * 1000;
-    const value = String(expires);
-    const signature = await sign(value, env.JARVIS_PASSWORD);
+    const body = await request.json();
+    const password = body?.password;
+
+    if (password !== env.JARVIS_PASSWORD) {
+      return Response.json(
+        { error: "Mot de passe incorrect." },
+        { status: 401 }
+      );
+    }
+
+    const expires = String(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const signature = await sign(expires, env.JARVIS_PASSWORD);
 
     return Response.json(
       { success: true },
       {
         headers: {
-          "Set-Cookie": `jarvis_session=${value}.${signature}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800`
+          "Set-Cookie": `jarvis_session=${expires}.${signature}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800`
         }
       }
     );
-  } catch {
-    return Response.json({ error: "Erreur de connexion." }, {
-      status: 500
-    });
+  } catch (error) {
+    return Response.json(
+      { error: "Erreur de connexion au serveur." },
+      { status: 500 }
+    );
   }
 }
