@@ -22,9 +22,7 @@
 
 body{
  margin:0;
- background:
- radial-gradient(ellipse at 50% 30%,#10304b 0%,transparent 55%),
- #050b14;
+ background:radial-gradient(ellipse at 50% 30%,#10304b 0%,transparent 55%),#050b14;
  color:var(--text);
  font-family:Inter,Arial,sans-serif;
  min-height:100vh;
@@ -143,13 +141,13 @@ body.thinking .core{
  font-size:13px;
 }
 
-.chat{
+.chat,.login-box{
  width:min(760px,100%);
  margin:38px auto 0;
  border:1px solid var(--border);
  border-radius:16px;
  overflow:hidden;
- background:rgba(8,22,36,.88);
+ background:rgba(8,22,36,.92);
  box-shadow:0 15px 60px #0005;
 }
 
@@ -225,7 +223,7 @@ body.thinking .core{
 }
 
 input{
- flex:1;
+ width:100%;
  min-width:0;
  padding:15px;
  border:1px solid #1b5270;
@@ -242,13 +240,54 @@ button{
  border:1px solid #32caff;
  background:#087bb0;
  color:white;
- padding:0 22px;
+ padding:13px 22px;
  border-radius:9px;
  transition:.2s;
 }
 
 button:hover{background:#099bdc}
 button:disabled{opacity:.5;cursor:wait}
+
+.login-box{
+ padding:30px;
+ text-align:center;
+ max-width:430px;
+}
+
+.login-box h2{
+ color:var(--cyan);
+ font-weight:400;
+ letter-spacing:4px;
+}
+
+.login-box p{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.6;
+}
+
+.login-box input{
+ margin:15px 0;
+}
+
+.login-box button{
+ width:100%;
+}
+
+.error{
+ color:#ff8585;
+ font-size:13px;
+ margin-top:12px;
+ min-height:18px;
+}
+
+.memory-status{
+ text-align:center;
+ color:var(--muted);
+ font-size:10px;
+ letter-spacing:2px;
+ margin-top:14px;
+}
 
 .footer{
  text-align:center;
@@ -258,6 +297,8 @@ button:disabled{opacity:.5;cursor:wait}
  letter-spacing:3px;
 }
 
+.hidden{display:none!important}
+
 @media(max-width:600px){
  header{padding:0 17px}
  .logo{font-size:17px;letter-spacing:4px}
@@ -265,6 +306,7 @@ button:disabled{opacity:.5;cursor:wait}
  .input-area{padding:10px}
  .input-area button{padding:0 13px}
  h1{letter-spacing:8px}
+ .login-box{padding:22px}
 }
 </style>
 </head>
@@ -278,58 +320,89 @@ button:disabled{opacity:.5;cursor:wait}
 
 <main>
 
- <section class="hero">
-  <h1>JARVIS</h1>
-  <div class="subtitle">PERSONAL ARTIFICIAL INTELLIGENCE</div>
+<section class="hero">
+ <h1>JARVIS</h1>
+ <div class="subtitle">PERSONAL ARTIFICIAL INTELLIGENCE</div>
 
-  <div class="reactor">
-   <div class="core"></div>
-  </div>
-
-  <div class="system-info">ASSISTANT PERSONNEL</div>
-  <div class="clock" id="clock"></div>
- </section>
-
- <section class="chat">
-
-  <div class="chat-header">
-   <div class="chat-title">CONVERSATION</div>
-   <div class="chat-state" id="chatState">● PRÊT</div>
-  </div>
-
-  <div class="messages" id="messages">
-   <div class="message jarvis">
-    <span class="message-label">JARVIS</span>
-    Bonjour ! Je suis JARVIS, ton assistant personnel.
-    Comment puis-je t'aider aujourd'hui ?
-   </div>
-  </div>
-
-  <form class="input-area" id="chatForm">
-   <input
-    id="message"
-    type="text"
-    placeholder="Écris ton message à JARVIS..."
-    autocomplete="off"
-    maxlength="4000"
-   >
-   <button id="sendButton" type="submit">Envoyer</button>
-  </form>
-
- </section>
-
- <div class="footer">
-  JARVIS PERSONAL AI SYSTEM · POWERED BY GROQ
+ <div class="reactor">
+  <div class="core"></div>
  </div>
+
+ <div class="system-info">ASSISTANT PERSONNEL</div>
+ <div class="clock" id="clock"></div>
+</section>
+
+<section class="login-box" id="loginBox">
+ <h2>AUTHENTIFICATION</h2>
+ <p>Entre ton mot de passe pour accéder à ton assistant personnel.</p>
+
+ <form id="loginForm">
+  <input
+   id="password"
+   type="password"
+   placeholder="Mot de passe JARVIS"
+   autocomplete="current-password"
+   required
+  >
+  <button id="loginButton" type="submit">Se connecter</button>
+ </form>
+
+ <div class="error" id="loginError"></div>
+</section>
+
+<section class="chat hidden" id="chatBox">
+
+ <div class="chat-header">
+  <div class="chat-title">CONVERSATION</div>
+  <div class="chat-state" id="chatState">● PRÊT</div>
+ </div>
+
+ <div class="messages" id="messages">
+  <div class="message jarvis">
+   <span class="message-label">JARVIS</span>
+   Bonjour ! Je suis JARVIS, ton assistant personnel.
+   Comment puis-je t'aider aujourd'hui ?
+  </div>
+ </div>
+
+ <form class="input-area" id="chatForm">
+  <input
+   id="message"
+   type="text"
+   placeholder="Écris ton message à JARVIS..."
+   autocomplete="off"
+   maxlength="4000"
+   required
+  >
+  <button id="sendButton" type="submit">Envoyer</button>
+ </form>
+
+</section>
+
+<div class="memory-status hidden" id="memoryStatus">
+ MÉMOIRE JARVIS CONNECTÉE
+</div>
+
+<div class="footer">
+ JARVIS PERSONAL AI SYSTEM · POWERED BY GROQ
+</div>
 
 </main>
 
 <script>
+const loginBox = document.getElementById("loginBox");
+const chatBox = document.getElementById("chatBox");
+const loginForm = document.getElementById("loginForm");
+const passwordInput = document.getElementById("password");
+const loginButton = document.getElementById("loginButton");
+const loginError = document.getElementById("loginError");
+
 const messagesElement = document.getElementById("messages");
 const input = document.getElementById("message");
 const form = document.getElementById("chatForm");
 const button = document.getElementById("sendButton");
 const state = document.getElementById("chatState");
+const memoryStatus = document.getElementById("memoryStatus");
 
 const history = [];
 let busy = false;
@@ -357,6 +430,89 @@ function addMessage(role,text){
  messagesElement.scrollTop = messagesElement.scrollHeight;
 }
 
+async function loadMemory(){
+ const response = await fetch("/api/memory", {
+  method:"GET",
+  credentials:"same-origin"
+ });
+
+ if(!response.ok){
+  throw new Error("Impossible de charger la mémoire.");
+ }
+
+ const data = await response.json();
+ const count = Array.isArray(data.memories) ? data.memories.length : 0;
+
+ memoryStatus.textContent =
+  "MÉMOIRE JARVIS CONNECTÉE · " + count + " SOUVENIRS RÉCENTS";
+ memoryStatus.classList.remove("hidden");
+}
+
+function showChat(){
+ loginBox.classList.add("hidden");
+ chatBox.classList.remove("hidden");
+ memoryStatus.classList.remove("hidden");
+ input.focus();
+}
+
+async function checkSession(){
+ try{
+  const response = await fetch("/api/memory", {
+   method:"GET",
+   credentials:"same-origin"
+  });
+
+  if(response.ok){
+   const data = await response.json();
+   const count = Array.isArray(data.memories) ? data.memories.length : 0;
+
+   memoryStatus.textContent =
+    "MÉMOIRE JARVIS CONNECTÉE · " + count + " SOUVENIRS RÉCENTS";
+
+   showChat();
+  }
+ }catch(error){
+  console.error("Vérification de session impossible.",error);
+ }
+}
+
+loginForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ const password = passwordInput.value;
+ if(!password)return;
+
+ loginButton.disabled = true;
+ loginButton.textContent = "Connexion...";
+ loginError.textContent = "";
+
+ try{
+  const response = await fetch("/api/login",{
+   method:"POST",
+   credentials:"same-origin",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({password})
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "Connexion refusée.");
+  }
+
+  passwordInput.value = "";
+
+  await loadMemory();
+  showChat();
+
+ }catch(error){
+  loginError.textContent = error.message;
+ }finally{
+  loginButton.disabled = false;
+  loginButton.textContent = "Se connecter";
+ }
+});
+
 function setThinking(value){
  busy = value;
  button.disabled = value;
@@ -383,6 +539,7 @@ async function sendMessage(text){
  try{
   const response = await fetch("/api/chat",{
    method:"POST",
+   credentials:"same-origin",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({messages:history})
   });
@@ -395,9 +552,13 @@ async function sendMessage(text){
   history.push({role:"assistant",content:data.reply});
   addMessage("jarvis",data.reply);
 
+  await loadMemory();
+
  }catch(error){
-  history.pop();
-  addMessage("jarvis","Je rencontre un problème de connexion : "+error.message);
+  if(history.length && history[history.length-1].role === "user"){
+   history.pop();
+  }
+  addMessage("jarvis","Je rencontre un problème : "+error.message);
  }finally{
   typing.remove();
   setThinking(false);
@@ -409,6 +570,8 @@ form.addEventListener("submit",event=>{
  event.preventDefault();
  sendMessage(input.value);
 });
+
+checkSession();
 </script>
 
 </body>
