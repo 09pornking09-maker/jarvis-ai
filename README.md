@@ -17,7 +17,7 @@ Variables **optionnelles** (Settings > Variables and Secrets, type « Texte ») 
 
 | Variable | Quand l'utiliser | Exemple |
 |---|---|---|
-| `EDGE_TTS_CHROMIUM` | Henri répond HTTP 403 : Microsoft a relevé la version Edge exigée | `155.0.4283.45` |
+| `EDGE_TTS_CHROMIUM` | Version Chromium annoncée au service Edge TTS (valeur par défaut déjà définie) | `155.0.4283.45` |
 | `EDGE_TTS_TIMEOUT_MS` | Voix trop lente et coupée par le délai (défaut 15000) | `25000` |
 
 Date de compatibilité Pages : aucun changement requis. Depuis le 2026-03-17, Cloudflare livre les trames WebSocket binaires en `Blob` ; le Worker demande des `ArrayBuffer` **et** sait lire les deux formats.
@@ -33,9 +33,9 @@ Date de compatibilité Pages : aucun changement requis. Depuis le 2026-03-17, Cl
 | `/api/tts` | GET | diagnostic de la voix Henri avec trace détaillée (connecté uniquement) |
 
 ## Voix : trois niveaux
-Le texte s'affiche toujours, quoi qu'il arrive.
+Le texte s'affiche toujours, quoi qu'il arrive. Le protocole Edge Read Aloud n'est pas une API Microsoft officiellement documentée et peut évoluer ; le Worker conserve donc un diagnostic connecté sur `GET /api/tts` et un repli automatique côté navigateur.
 
-1. **Henri (`fr-FR-HenriNeural`)** : le Worker ouvre une WebSocket sortante (`fetch` + `Upgrade: websocket`) vers le service « Lecture à voix haute » de Microsoft Edge. Aucune clé, aucun compte, aucune carte bancaire, aucun intermédiaire ; rien n'est exposé au navigateur. Les réponses longues sont découpées par phrases (1er morceau court pour démarrer vite), puis lues **bout à bout sans silence** grâce à Web Audio.
+1. **Henri (`fr-FR-HenriNeural`)** : le Worker ouvre une WebSocket sortante (`fetch` + `Upgrade: websocket`) vers `api.msedgeservices.com`. Il utilise le paramètre `Ocp-Apim-Subscription-Key` et le jeton d'authentification `Sec-MS-GEC v2` (format CS64 + SHA-256), devenu nécessaire depuis octobre 2026. Aucune clé, aucun compte, aucune carte bancaire, aucun intermédiaire ; rien n'est exposé au navigateur. Les réponses longues sont découpées par phrases (1er morceau court pour démarrer vite), puis lues **bout à bout sans silence** grâce à Web Audio.
 2. **Voix du navigateur** (repli automatique) : meilleure voix française masculine installée (Henri/Paul/Thomas…). Sans voix masculine identifiée, la hauteur est abaissée (sur Chromebook, la voix système est souvent féminine). Après un échec, JARVIS reste sur ce repli 1 minute avant de réessayer Henri. Le libellé en haut du chat indique la voix utilisée.
 3. **Texte seul** si aucune voix n'est possible.
 
@@ -49,8 +49,9 @@ Le texte s'affiche toujours, quoi qu'il arrive.
 - Limites Cloudflare (plan gratuit) : 10 ms de CPU par requête (l'attente réseau ne compte pas), 50 sous-requêtes ; JARVIS en utilise au plus 3 par synthèse. Le CPU réel sur workerd n'a pas pu être mesuré ; les morceaux courts côté interface limitent le risque.
 
 ## Si Henri ne répond plus
-1. Ouvre `/api/tts` : si `status` vaut 403, mets à jour `EDGE_TTS_CHROMIUM` (version Edge stable actuelle, visible sur `edge://version`), puis redéploie. Le code tente déjà une correction d'horloge et l'ancien format de version avant d'abandonner.
-2. Si `error` mentionne une connexion refusée dès la 1re tentative (`attempts` vide ou statut ≠ 403), Cloudflare ou Microsoft bloque la connexion : le repli navigateur reste actif.
+1. Ouvre `/api/tts` après connexion. Le Worker utilise déjà le jeton v2 et le nouvel endpoint ; aucun changement de variable n'est normalement nécessaire.
+2. Si `status` vaut 403, vérifie la trace : un vrai décalage d'horloge déclenche une seule correction automatique. Si `attempts` est vide, la connexion DNS/réseau a échoué avant même le handshake.
+3. Si Microsoft ou Cloudflare refuse toujours la connexion, le repli navigateur reste actif et le texte de JARVIS continue de fonctionner.
 
 ## Déploiement
 Remplacer les fichiers du dépôt par ceux de l'archive (uniquement `index.html`, `_worker.js`, `README.md` à la racine, plus les fichiers cachés propres à GitHub). Supprimer l'ancien dossier `functions/` et le fichier parasite `gdohjgkegj` s'ils existent. Commit, attendre le déploiement, tester `/api/tts`.

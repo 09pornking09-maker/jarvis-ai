@@ -114,7 +114,7 @@ async function handleMemory(request, env) {
 // protocole (cela est déjà arrivé). Si la voix tombe, le texte et le repli « voix du
 // navigateur » continuent de fonctionner. Voir README.md > « Si Henri ne répond plus ».
 const EDGE_TTS = {
-  url: "https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1",
+  url: "https://api.msedgeservices.com/tts/cognitiveservices/websocket/v1",
   token: "6A5AA1D4EAFF4E9FB37E23D68491D6F4",
   chromium: "155.0.4283.45",           // version Edge annoncée au service (modifiable via la variable EDGE_TTS_CHROMIUM)
   origin: "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold",
@@ -139,14 +139,68 @@ function randomHex(bytes) {
   return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), b => b.toString(16).padStart(2, "0")).join("");
 }
 
-// Jeton Sec-MS-GEC : SHA-256 de « ticks Windows arrondis à 5 min » + jeton, en hexadécimal majuscule.
-// Les ticks dépassent 2^53 : on concatène « secondes » + « 0000000 » au lieu de multiplier.
-async function edgeSecMsGec(skewSeconds) {
-  let seconds = Math.floor(Date.now() / 1000 + skewSeconds) + 11644473600;
-  seconds -= seconds % 300;
-  const data = new TextEncoder().encode(`${seconds}0000000${EDGE_TTS.token}`);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+// Jeton Sec-MS-GEC v2 (CS64 + SHA-256), requis par Microsoft depuis octobre 2026.
+// Port JavaScript de l'algorithme vérifié dans rany2/edge-tts#492 et readest/readest.
+const GEC_PREFIX_WORDS = [
+  0x79706f43, 0x68676972, 0x43282074, 0x694d2029, 0x736f7263, 0x2074666f, 0x70726f43, 0x7461726f,
+  0x2e6e6f69, 0x6c6c4120, 0x67697220, 0x20737468, 0x65736572, 0x64657672, 0x0000002e
+];
+const GEC_PREFIX_LENGTH = 57;
+const rol16 = x => ((x << 16) | (x >>> 16)) >>> 0;
+const toHex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+function gecWords(bytes) {
+  const padded = new Uint8Array(Math.ceil(bytes.length / 8) * 8);
+  padded.set(bytes);
+  const view = new DataView(padded.buffer);
+  return Array.from({ length: padded.length / 4 }, (_, i) => view.getUint32(i * 4, true));
+}
+function cs64WordSwap(words, a, b) {
+  let acc = 0, last = 0;
+  for (let i = 0; i < words.length; i += 2) {
+    const x = words[i], y = words[i + 1];
+    let t = rol16((Math.imul(rol16(x), 0xef0569fb) + Math.imul(x, a)) >>> 0);
+    let q = Math.imul(t, 0x76f50f34) >>> 0;
+    acc = (acc + Math.imul(rol16(q), 0xc3efea97) + q) >>> 0;
+    t = rol16((Math.imul(rol16(y), 0xc31713db) + Math.imul(y, b)) >>> 0);
+    q = Math.imul(t, 0x1881ce3c) >>> 0;
+    last = (Math.imul(rol16(q), 0x35bd1ec9) + q) >>> 0;
+    acc = (acc + last) >>> 0;
+  }
+  return [last, acc];
+}
+function cs64Reversible(words, a, b) {
+  let state = 0, acc = 0;
+  for (let i = 0; i < words.length; i += 2) {
+    state = Math.imul(state + words[i], a) >>> 0;
+    for (const c of [0xcf98b111, 0x87085b9f, 0x12ceb96d, 0x257e1d83]) state = Math.imul(rol16(state), c) >>> 0;
+    let t = Math.imul(words[i + 1] + state, b) >>> 0;
+    t = Math.imul(rol16(t), 0xa27416f5) >>> 0;
+    t = rol16(Math.imul(rol16(t), 0xd38396ff) >>> 0);
+    acc = (acc + state) >>> 0;
+    state = Math.imul(rol16(Math.imul(t, 0x7c932b89) >>> 0), 0xbfa49f69) >>> 0;
+    acc = (acc + state) >>> 0;
+  }
+  return [state, acc];
+}
+export async function edgeSecMsGecV2(skewSeconds = 0, nowMs = Date.now()) {
+  let ticks = Math.floor(nowMs / 1000) + skewSeconds + 11644473600;
+  ticks -= ticks % 300;
+  ticks *= 1000000000 / 100;
+  const suffix = new TextEncoder().encode(`${ticks.toFixed(0)}${EDGE_TTS.token}`);
+  const data = new Uint8Array(GEC_PREFIX_LENGTH + suffix.length);
+  const view = new DataView(data.buffer);
+  GEC_PREFIX_WORDS.forEach((word, i) => view.setUint32(i * 4, word, true));
+  data.set(suffix, GEC_PREFIX_LENGTH);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+  const words = gecWords(data);
+  const [key0, key1] = gecWords(digest);
+  const a = (key0 | 1) >>> 0, b = (key1 | 1) >>> 0;
+  const [s0, s1] = cs64WordSwap(words, a, b);
+  const [r0, r1] = cs64Reversible(words, a, b);
+  const cs64 = new DataView(new ArrayBuffer(8));
+  cs64.setUint32(0, s0 ^ r0, true);
+  cs64.setUint32(4, s1 ^ r1, true);
+  return `${toHex(new Uint8Array(cs64.buffer))}-${toHex(digest)}`;
 }
 
 function escapeSsml(text) {
@@ -164,8 +218,14 @@ function newTrace() {
 // Renvoie { ws } ou { status, serverDate } si le handshake est refusé.
 async function edgeOpen(chromium, gecPrefix, skewSeconds, trace) {
   const major = chromium.split(".")[0];
-  const gec = await edgeSecMsGec(skewSeconds);
-  const url = `${EDGE_TTS.url}?TrustedClientToken=${EDGE_TTS.token}&ConnectionId=${randomHex(16)}&Sec-MS-GEC=${gec}&Sec-MS-GEC-Version=${gecPrefix}${chromium}`;
+  const gec = await edgeSecMsGecV2(skewSeconds);
+  const params = new URLSearchParams({
+    "Ocp-Apim-Subscription-Key": EDGE_TTS.token,
+    "ConnectionId": randomHex(16),
+    "Sec-MS-GEC": gec,
+    "Sec-MS-GEC-Version": `2-${chromium}`
+  });
+  const url = `${EDGE_TTS.url}?${params.toString()}`;
   const response = await fetch(url, {
     headers: {
       Upgrade: "websocket",
@@ -257,15 +317,14 @@ function looksLikeMp3(audio) {
   return id3 || frame;
 }
 
-// Tentatives successives (3 maximum) : la 403 est la réponse classique à une horloge décalée
-// ou à une version Edge trop ancienne ; on corrige l'horloge d'après l'en-tête Date du service,
-// puis on essaie l'ancien format de version « 1- ».
+// En cas de 403, une seule nouvelle tentative est utile si l'en-tête Date révèle
+// un vrai décalage d'horloge. Le jeton et le préfixe restent toujours au format v2.
 async function edgeSynthesize(text, env, trace = newTrace()) {
   const chromium = (env && env.EDGE_TTS_CHROMIUM) || EDGE_TTS.chromium;
-  let gecPrefix = "2-", skew = 0, skewApplied = false, triedPrefix1 = false, lastStatus = 0;
+  let skew = 0, skewApplied = false, lastStatus = 0;
   try {
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const opened = await edgeOpen(chromium, gecPrefix, skew, trace);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const opened = await edgeOpen(chromium, "2-", skew, trace);
       if (opened.ws) {
         const audio = await edgeStream(opened.ws, text, trace, Number(env && env.EDGE_TTS_TIMEOUT_MS) || EDGE_TTS.timeoutMs);
         if (!looksLikeMp3(audio)) throw new Error(`Audio invalide reçu du service vocal (${audio.length} octets, trames binaires : ${JSON.stringify(trace.binaryKinds)}).`);
@@ -275,12 +334,14 @@ async function edgeSynthesize(text, env, trace = newTrace()) {
       if (opened.status !== 403) break;
       const serverTime = opened.serverDate ? Date.parse(opened.serverDate) : NaN;
       if (!skewApplied && Number.isFinite(serverTime)) {
-        skew = (serverTime - Date.now()) / 1000;
-        skewApplied = true;
-      } else if (!triedPrefix1) {
-        gecPrefix = "1-";
-        triedPrefix1 = true;
-      } else break;
+        const correction = (serverTime - Date.now()) / 1000;
+        if (Math.abs(correction) >= 2) {
+          skew = correction;
+          skewApplied = true;
+          continue;
+        }
+      }
+      break;
     }
     const error = new Error(`Le service vocal a refusé la connexion (HTTP ${lastStatus || "?"}).`);
     error.status = lastStatus;
@@ -298,7 +359,7 @@ async function handleTts(request, env) {
   if (request.method === "GET") {
     const started = Date.now();
     const trace = newTrace();
-    const base = { provider: "edge-readaloud", voice: "fr-FR-HenriNeural", chromium: env.EDGE_TTS_CHROMIUM || EDGE_TTS.chromium };
+    const base = { provider: "edge-readaloud", endpoint: "api.msedgeservices.com", protocol: "Sec-MS-GEC v2", voice: "fr-FR-HenriNeural", chromium: env.EDGE_TTS_CHROMIUM || EDGE_TTS.chromium };
     try {
       const audio = await edgeSynthesize("Bonjour, je suis Jarvis.", env, trace);
       return json({ ok: true, ...base, bytes: audio.length, ms: Date.now() - started, trace });
