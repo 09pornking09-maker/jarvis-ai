@@ -55,3 +55,12 @@ Le texte s'affiche toujours, quoi qu'il arrive. Le protocole Edge Read Aloud n'e
 
 ## Déploiement
 Remplacer les fichiers du dépôt par ceux de l'archive (uniquement `index.html`, `_worker.js`, `README.md` à la racine, plus les fichiers cachés propres à GitHub). Supprimer l'ancien dossier `functions/` et le fichier parasite `gdohjgkegj` s'ils existent. Commit, attendre le déploiement, tester `/api/tts`.
+
+
+### V5 — gestion des refus HTTP 429
+
+Le Worker attend avant de réessayer une connexion Edge refusée avec HTTP 429 (jusqu’à deux nouvelles tentatives), en respectant `Retry-After` lorsqu’il est fourni. Cela réduit les échecs lors des rafales, mais ne peut pas garantir l’accès si Microsoft maintient une limitation globale sur l’adresse de sortie Cloudflare.
+
+
+## Version voix navigateur
+La synthèse vocale du navigateur est utilisée directement, sans appeler le service Henri. Réglages : vitesse 1.12 et hauteur 0.80. Le reste de l'application et le Worker sont conservés.

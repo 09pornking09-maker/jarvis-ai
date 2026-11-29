@@ -578,8 +578,8 @@ function speakWithBrowser(text,token){
   const utterance = new SpeechSynthesisUtterance(chunks[index++]);
   utterance.lang = "fr-FR";
   if(voice) utterance.voice = voice;
-  utterance.rate = 1.0;
-  utterance.pitch = isMale ? 1.0 : 0.8;   // sans voix masculine identifiée : on abaisse légèrement la hauteur
+  utterance.rate = 1.12;
+  utterance.pitch = 0.80;
   utterance.onend = next;
   utterance.onerror = next;
   speechSynthesis.speak(utterance);
@@ -628,68 +628,15 @@ function waitQueueEnd(){
 
 let currentVoiceUrl = null;
 
-async function speak(text){
+function speak(text){
  if(!voiceEnabled) return;
  stopVoicePlayback();
  const token = ++speakToken;
  const clean = cleanForSpeech(text);
  if(!clean) return;
-
- if(Date.now() < serverVoiceDownUntil){
-  speakWithBrowser(clean,token);
-  return;
- }
-
- const chunks = splitForSpeech(clean,300,800,6);
- if(!chunks.length) return;
- let pending = fetchVoiceChunk(chunks[0]);
- for(let i=0;i<chunks.length;i++){
-  let blob;
-  try{
-   blob = await pending;
-  }catch(error){
-   if(token !== speakToken) return;
-   console.warn("Voix Henri indisponible :",error.message);
-   serverVoiceDownUntil = Date.now() + VOICE_COOLDOWN_MS;
-   if(!fallbackNoticeShown){
-    fallbackNoticeShown = true;
-    addMessage("jarvis","La voix Henri est momentanément indisponible : j'utilise la voix de ton navigateur. Le texte reste disponible.");
-   }
-   await waitQueueEnd();            // laisse finir ce qui est déjà planifié, sans chevauchement
-   if(token !== speakToken) return;
-   speakWithBrowser(chunks.slice(i).join(" "),token);
-   return;
-  }
-  if(token !== speakToken) return;
-  if(i + 1 < chunks.length){
-   pending = fetchVoiceChunk(chunks[i+1]);   // préchargement du morceau suivant pendant la lecture
-   pending.catch(()=>{});                    // l'erreur éventuelle est traitée au tour suivant
-  }
-  setVoiceLabel("henri");
-  if(await scheduleChunk(blob)){
-   if(token !== speakToken) return;
-   continue;
-  }
-  if(token !== speakToken) return;
-  await waitQueueEnd();
-  if(token !== speakToken) return;
-  // Repli : lecture par l'élément <audio>
-  const url = URL.createObjectURL(blob);
-  currentVoiceUrl = url;
-  try{
-   await playUrl(url);
-  }catch(error){
-   URL.revokeObjectURL(url);
-   if(currentVoiceUrl === url) currentVoiceUrl = null;
-   if(token !== speakToken) return;
-   console.warn("Lecture audio refusée :",error.message);
-   return;   // lecture bloquée par le navigateur : le texte reste affiché
-  }
-  URL.revokeObjectURL(url);
-  if(currentVoiceUrl === url) currentVoiceUrl = null;
-  if(token !== speakToken) return;
- }
- await waitQueueEnd();
+ // Voix du navigateur uniquement : vitesse 1.12 et hauteur 0.80.
+ // Aucun appel au service Henri tant qu'il renvoie HTTP 429.
+ speakWithBrowser(clean,token);
 }
 
 function stopVoicePlayback(){
