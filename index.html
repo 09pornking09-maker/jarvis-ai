@@ -16,6 +16,105 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
 @media(max-width:900px){.sidebar{width:240px}.content{padding:0 20px}.welcome-reactor{width:120px;height:120px}.core{width:48px;height:48px}}
 @media(max-width:700px){.sidebar{position:absolute;left:0;top:0;bottom:0;transform:translateX(-100%);width:280px;box-shadow:20px 0 40px #0005}.sidebar.open{transform:translateX(0)}.menu-btn{display:block}.topbar{padding:0 14px;height:55px}.content{padding:0 13px}.welcome-reactor{width:105px;height:105px;margin-bottom:15px}.welcome h1{font-size:26px}.welcome-sub{font-size:12px;margin-bottom:17px}.suggestions{grid-template-columns:1fr;gap:8px}.suggestion{min-height:52px;padding:10px 12px}.suggestion small{display:none}.conversation{padding:15px 2px}.msgrow{gap:8px;margin-bottom:17px}.avatar{width:27px;height:27px}.assistant-text{font-size:13px}.composer{min-height:84px;padding:10px}.toolbtn{padding:7px 8px}.composer textarea{font-size:13px}.composer-note{font-size:9px}.footerline{display:none}.statuspill{font-size:9px}.top-actions .iconbtn:nth-child(2){display:none}}
 @media(max-height:760px) and (min-width:701px){.welcome-reactor{width:110px;height:110px;margin-bottom:13px}.welcome-sub{margin-bottom:15px}.suggestion{min-height:57px;padding:10px 13px}.composer{min-height:82px}.composer-zone{padding-bottom:8px}.footerline{padding-bottom:5px}}
+
+/* AURORA PALETTE — polished JARVIS, restrained holographic colors */
+:root{
+ --bg:#080b11;--panel:#111722;--panel2:#151d29;--line:#263648;
+ --text:#edf3fb;--muted:#91a0b3;--cyan:#83e5ff;--blue:#61a9ff;
+ --violet:#8d82ff;--gold:#ffb36a;--red:#f47767;--green:#73e0b0;
+ --glow:rgba(90,183,255,.2);
+}
+body{
+ background:
+  radial-gradient(ellipse at 18% 0%,rgba(54,116,188,.18),transparent 38%),
+  radial-gradient(ellipse at 92% 16%,rgba(108,79,190,.13),transparent 34%),
+  radial-gradient(ellipse at 60% 100%,rgba(29,113,139,.10),transparent 42%),#080b11;
+}
+body:after{
+ background:
+  radial-gradient(ellipse at 15% 28%,rgba(65,150,225,.19),transparent 30%),
+  radial-gradient(ellipse at 77% 52%,rgba(105,90,212,.13),transparent 27%),
+  radial-gradient(ellipse at 58% 90%,rgba(34,159,186,.12),transparent 28%);
+ filter:blur(58px);animation:auroraDrift 24s ease-in-out infinite alternate;
+}
+body:before{opacity:.075;background-size:54px 54px}
+.sidebar{background:linear-gradient(180deg,rgba(13,17,25,.95),rgba(12,16,24,.87));border-right-color:rgba(112,163,205,.14)}
+.brand-name{letter-spacing:2.4px}
+.mini-reactor{border-color:rgba(124,225,255,.75);box-shadow:0 0 20px rgba(68,177,255,.22),inset 0 0 12px rgba(76,187,255,.16)}
+.mini-reactor:before{border-color:rgba(140,224,255,.65)}
+.mini-reactor:after{background:#d7faff;box-shadow:0 0 10px #67ddff,0 0 23px #39aaff}
+.newchat{background:linear-gradient(120deg,rgba(24,36,52,.9),rgba(19,26,38,.85));border-color:rgba(103,173,218,.22)}
+.newchat:hover{border-color:#65cfff;box-shadow:0 0 20px rgba(49,169,255,.15)}
+.history-item:hover,.history-item.active{background:linear-gradient(110deg,rgba(42,72,102,.32),rgba(34,39,66,.24))}
+.navbtn:hover{background:linear-gradient(110deg,rgba(39,70,98,.3),rgba(42,39,73,.24))}
+.topbar{background:rgba(8,11,17,.42);border-bottom-color:rgba(113,163,204,.12)}
+.statuspill{border-color:rgba(84,193,151,.24);background:rgba(20,46,38,.56);color:#89e5bb}
+.welcome-reactor .ring{border-color:rgba(106,202,255,.35);box-shadow:0 0 28px rgba(64,177,255,.10)}
+.welcome-reactor .ring.r2{border-color:rgba(153,137,255,.38)}
+.welcome-reactor .ring.r3{border-color:rgba(95,177,255,.18)}
+.welcome-reactor .arc{border-top-color:#78e3ff;border-right-color:#8f83ff;filter:drop-shadow(0 0 6px rgba(93,201,255,.65))}
+.core{background:radial-gradient(circle at 34% 26%,#fff 0 5%,#d4f9ff 16%,#75dfff 36%,#398df4 58%,#18376c 78%,#091727 100%);box-shadow:0 0 18px rgba(100,220,255,.8),0 0 46px rgba(54,147,255,.45),0 0 92px rgba(81,102,255,.22)}
+.welcome h1 span{background:linear-gradient(100deg,#eaf5ff 0%,#89e4ff 35%,#9a9bff 72%,#d7e8ff 100%);background-clip:text;color:transparent}
+.suggestion{background:linear-gradient(145deg,rgba(24,34,48,.85),rgba(16,21,30,.78));border-color:rgba(110,157,194,.17);box-shadow:inset 0 1px rgba(255,255,255,.025)}
+.suggestion:hover{border-color:rgba(112,207,255,.4);background:linear-gradient(145deg,rgba(32,48,68,.88),rgba(23,26,43,.86));box-shadow:0 10px 24px rgba(20,70,120,.12)}
+.sicon{color:#8edfff}
+.msgrow.user .bubble{background:linear-gradient(145deg,#1c2633,#19212c);border-color:rgba(120,174,213,.19)}
+.avatar.jarvis{border-color:rgba(114,214,255,.35);background:linear-gradient(135deg,#18334b,#171c2d);color:#9cecff}
+.composer-shell{padding:1.5px;background:linear-gradient(115deg,#4eb9ff,#7c83ff 42%,#53e1e9 74%,#b5a2ff);background-size:230% 230%;animation:composerFlow 12s ease infinite;box-shadow:0 12px 40px rgba(0,0,0,.24),0 0 24px rgba(62,157,255,.08)}
+.composer-shell:focus-within{box-shadow:0 0 32px rgba(75,181,255,.16),0 12px 45px rgba(0,0,0,.3)}
+.composer{background:linear-gradient(150deg,rgba(14,19,28,.98),rgba(13,17,25,.98));}
+.toolbtn{background:rgba(23,31,43,.86);border-color:rgba(114,153,190,.15)}
+.toolbtn:hover{border-color:rgba(113,207,255,.42);background:rgba(31,43,59,.92)}
+.toolbtn.on{color:#9aeaff;border-color:rgba(107,211,255,.4);background:rgba(20,49,66,.65)}
+.sendbtn{background:linear-gradient(135deg,#71dfff,#6d91ff 70%,#a7a1ff);color:#08121b;box-shadow:0 0 18px rgba(80,169,255,.19)}
+.primary{background:linear-gradient(120deg,#298fc5,#6578df);border-color:rgba(117,210,255,.42)}
+.modal{background:linear-gradient(145deg,#141b26,#10151d);border-color:rgba(112,163,205,.18)}
+.toast{background:rgba(20,29,42,.96);border-color:rgba(110,189,233,.28)}
+body.thinking .arc{border-top-color:#8ceaff;border-right-color:#9b8cff}
+body.listening .core{box-shadow:0 0 20px #8ceaff,0 0 65px rgba(90,170,255,.6)}
+@keyframes auroraDrift{0%{transform:translate3d(-1.5%,1%,0) rotate(-1deg) scale(.96)}100%{transform:translate3d(2%,-2%,0) rotate(1deg) scale(1.07)}}
+@keyframes composerFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+/* iPhone-like floating music bubble */
+.music-float{position:fixed;right:26px;bottom:108px;z-index:18;width:min(330px,calc(100vw - 28px));display:none;isolation:isolate}
+.music-float.visible{display:block;animation:musicPop .45s cubic-bezier(.2,.8,.2,1)}
+.music-card{position:relative;overflow:hidden;border:1px solid rgba(172,198,255,.22);border-radius:24px;padding:12px;background:linear-gradient(135deg,rgba(26,35,52,.84),rgba(15,21,33,.88));backdrop-filter:blur(28px) saturate(1.35);box-shadow:0 18px 48px rgba(0,0,0,.36),0 0 30px rgba(92,126,255,.12)}
+.music-card:before{content:"";position:absolute;inset:-70%;z-index:-1;background:conic-gradient(from 20deg,transparent,rgba(70,170,255,.15),rgba(153,116,255,.15),rgba(67,216,221,.12),transparent);animation:musicGlow 15s linear infinite}
+.music-bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:.62}
+.music-bubbles i{position:absolute;border-radius:50%;border:1px solid rgba(186,221,255,.2);background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.2),rgba(100,150,255,.04) 60%,rgba(89,124,255,.12));box-shadow:inset 0 0 15px rgba(141,185,255,.07);animation:bubbleDrift 8s ease-in-out infinite}
+.music-bubbles i:nth-child(1){width:44px;height:44px;right:22px;top:-13px;animation-delay:-2s}
+.music-bubbles i:nth-child(2){width:22px;height:22px;right:90px;bottom:-6px;animation-delay:-4s}
+.music-bubbles i:nth-child(3){width:14px;height:14px;left:42%;top:9px;animation-delay:-1s}
+.music-bubbles i:nth-child(4){width:34px;height:34px;right:65px;bottom:10px;animation-delay:-5s}
+.music-topline{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:9px;letter-spacing:1.5px;color:#a8bbd8;text-transform:uppercase}
+.music-live{width:6px;height:6px;border-radius:50%;background:#76e3ff;box-shadow:0 0 10px #76e3ff;animation:livePulse 1.5s infinite}
+.music-info{display:flex;gap:11px;align-items:center;position:relative}
+.music-cover{width:50px;height:50px;flex:none;border-radius:15px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 35% 25%,#d8fbff 0%,#64bfff 15%,#4263bc 44%,#171d43 72%,#111523 100%);box-shadow:0 0 22px rgba(91,153,255,.26);position:relative}
+.music-cover:before,.music-cover:after{content:"";position:absolute;border:1px solid rgba(223,246,255,.42);border-radius:50%;inset:6px;transform:rotateX(62deg)}
+.music-cover:after{inset:12px;border-color:rgba(255,255,255,.24);transform:rotateY(62deg)}
+.music-cover span{font-size:15px;font-weight:800;letter-spacing:2px;color:#f1fbff;text-shadow:0 0 8px #fff;z-index:1}
+.music-meta{min-width:0;flex:1}
+.music-title{font-size:13px;font-weight:650;color:#f2f7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-artist{font-size:10px;color:#a0aec2;margin-top:2px}
+.music-controls{display:flex;align-items:center;gap:6px}
+.music-control{width:31px;height:31px;border-radius:50%;border:1px solid rgba(179,203,255,.2);background:rgba(255,255,255,.07);color:#d8eaff;display:grid;place-items:center;font-size:12px;transition:.18s}
+.music-control:hover{background:rgba(117,178,255,.17);border-color:rgba(145,207,255,.4)}
+.music-control.main{width:37px;height:37px;background:linear-gradient(140deg,#91e8ff,#8998ff);border:0;color:#101827;font-size:14px;box-shadow:0 0 16px rgba(104,168,255,.22)}
+.music-progress{height:3px;border-radius:5px;background:rgba(255,255,255,.11);margin:10px 0 7px;overflow:hidden;cursor:pointer}
+.music-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#6de1ff,#8e9bff,#a6a4ff);box-shadow:0 0 8px rgba(119,205,255,.45)}
+.music-times{display:flex;justify-content:space-between;font-size:9px;color:#8191a8}
+.music-volume{display:flex;align-items:center;gap:7px;margin-top:8px;color:#8da2bd;font-size:10px}
+.music-volume input{width:85px;height:3px;accent-color:#8ccfff}
+.music-float.playing .music-live{animation-duration:.7s}
+.music-float.playing .music-cover{animation:coverGlow 2.7s ease-in-out infinite}
+.music-float.playing .music-bubbles i{animation-duration:4.5s}
+@keyframes musicPop{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes musicGlow{to{transform:rotate(360deg)}}
+@keyframes bubbleDrift{0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.45}50%{transform:translate3d(-8px,-11px,0) scale(1.08);opacity:.8}}
+@keyframes livePulse{50%{opacity:.35;transform:scale(.75)}}
+@keyframes coverGlow{50%{box-shadow:0 0 30px rgba(113,167,255,.4);filter:saturate(1.2)}}
+@media(max-width:700px){.music-float{right:12px;bottom:112px;width:min(320px,calc(100vw - 24px))}.music-card{padding:10px;border-radius:21px}.music-volume{display:none}}
+@media(prefers-reduced-motion:reduce){body:after,.music-card:before,.music-bubbles i,.music-float.playing .music-cover{animation:none!important}}
+
 </style>
 </head>
 <body><div class="app">
@@ -45,6 +144,22 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:di
   <div class="footerline">J.A.R.V.I.S. · SYSTÈMES PERSONNELS · PROTOCOLE ASSISTANT ACTIF</div>
  </div>
 </main></div>
+
+<div class="music-float" id="musicFloat" aria-label="Lecteur de musique JARVIS">
+ <div class="music-card">
+  <div class="music-bubbles"><i></i><i></i><i></i><i></i></div>
+  <div class="music-topline"><span class="music-live"></span><span id="musicState">LECTEUR JARVIS · PRÊT</span><button class="music-control" id="musicClose" title="Arrêter et fermer" style="margin-left:auto;width:25px;height:25px">×</button></div>
+  <div class="music-info">
+   <div class="music-cover"><span>MV</span></div>
+   <div class="music-meta"><div class="music-title">Metaverse</div><div class="music-artist">Rim’K · Freeze Corleone</div></div>
+   <div class="music-controls"><button class="music-control" id="musicBack" title="Reculer de 10 s">↶</button><button class="music-control main" id="musicPlay" title="Lecture / pause">▶</button><button class="music-control" id="musicForward" title="Avancer de 10 s">↷</button></div>
+  </div>
+  <div class="music-progress" id="musicProgress" title="Position dans le morceau"><div class="music-progress-fill" id="musicProgressFill"></div></div>
+  <div class="music-times"><span id="musicCurrent">0:00</span><span id="musicDuration">3:11</span></div>
+  <div class="music-volume"><span>◖</span><input id="musicVolume" type="range" min="0" max="1" step=".01" value=".78" aria-label="Volume"><span id="musicVolumeLabel">78%</span><span style="margin-left:auto;color:#8398b5">AMBIANCE · IMMERSIVE</span></div>
+ </div>
+</div>
+
 <div class="modal-back" id="modalBack"><section class="modal"><header class="modal-head"><h2 id="modalTitle">Paramètres</h2><button class="modal-close" id="modalClose">✕</button></header><div class="modal-body" id="modalBody"></div><div class="modal-footer" id="modalFooter"></div></section></div><div class="toast" id="toast"></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
@@ -72,7 +187,26 @@ function setBusy(on){busy=on;sendBtn.disabled=on;input.disabled=on;document.body
 function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'}
 input.addEventListener('input',()=>{resizeInput();$('#counter').textContent=input.value.length+'/4000'});
 function startConversation(text){if(!conversationEl.classList.contains('active'))conversationEl.innerHTML='';welcome.classList.add('hidden');conversationEl.classList.add('active');if(!activeId){activeId=uid();conversations.unshift({id:activeId,title:titleFor(text),messages:[],updated:Date.now()})}renderHistory()}
-async function sendMessage(text,regenerate=false){text=(text||'').trim();if(busy||!text)return;if(regenerate){const c=getActive();if(c){const lastAssistant=c.messages.findLastIndex(m=>m.role==='assistant');if(lastAssistant>=0)c.messages.splice(lastAssistant,1);saveConvos();openConversation(c.id)}}else{startConversation(text);addMessage('user',text)}setBusy(true);const typing=document.createElement('div');typing.className='msgrow assistant';typing.innerHTML='<div class="avatar jarvis">J</div><div class="bubble"><div class="typing">JARVIS analyse la demande <i></i><i></i><i></i></div></div>';conversationEl.appendChild(typing);conversationEl.scrollTop=conversationEl.scrollHeight;const c=getActive();const payload=(c?.messages||[]).filter(m=>['user','assistant'].includes(m.role)).slice(-30);try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:payload})});const data=await res.json();if(!res.ok)throw Error(data.error||'Erreur serveur');if(typeof data.reply!=='string')throw Error('Réponse inattendue');typing.remove();addMessage('assistant',data.reply);if(voiceEnabled)speak(data.reply)}catch(err){typing.remove();addMessage('assistant','Je rencontre un problème : '+err.message)}finally{setBusy(false);input.focus()}}
+
+// Commande musicale locale : phrase reconnue par la dictée ou saisie dans le chat.
+const musicAudio=new Audio('metaverse.mp3');musicAudio.preload='metadata';musicAudio.volume=.78;
+let musicShown=false,musicTick=null;
+function normCommand(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').replace(/[.,!?;:]/g,' ').replace(/\s+/g,' ').trim().replace(/^jarvis\s+/,'')}
+function isMusicCommand(s){const n=normCommand(s);return /\b(?:met|mets|lance|joue|demarre|allume|fais tourner)\b/.test(n)&&/\b(?:bonne?\s+)?(?:musique|music|playlist|son|track)\b/.test(n)}
+function fmtTime(sec){if(!Number.isFinite(sec)||sec<0)sec=0;return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0')}
+function showMusic(){musicShown=true;$('#musicFloat').classList.add('visible')}
+function hideMusic(){musicShown=false;musicAudio.pause();musicAudio.currentTime=0;$('#musicFloat').classList.remove('visible','playing');$('#musicPlay').textContent='▶';$('#musicState').textContent='LECTEUR JARVIS · PRÊT';if(musicTick){clearInterval(musicTick);musicTick=null}}
+function updateMusicUI(){const d=musicAudio.duration||190.98,c=musicAudio.currentTime||0;$('#musicProgressFill').style.width=Math.max(0,Math.min(100,c/d*100))+'%';$('#musicCurrent').textContent=fmtTime(c);$('#musicDuration').textContent=fmtTime(d)}
+async function playMusic(){showMusic();try{await musicAudio.play();$('#musicFloat').classList.add('playing');$('#musicPlay').textContent='Ⅱ';$('#musicState').textContent='LECTURE EN COURS · JARVIS';if(!musicTick)musicTick=setInterval(updateMusicUI,250);toast('Metaverse lancé. Profite du son.')}catch(err){$('#musicState').textContent='PRÊT · APPUIE SUR ▶';$('#musicPlay').textContent='▶';toast('La lecture a été bloquée : appuie sur ▶ dans le lecteur.')}updateMusicUI()}
+function toggleMusic(){if(musicAudio.paused)playMusic();else{musicAudio.pause();$('#musicFloat').classList.remove('playing');$('#musicPlay').textContent='▶';$('#musicState').textContent='PAUSE · JARVIS';}}
+$('#musicPlay').addEventListener('click',toggleMusic);$('#musicClose').addEventListener('click',hideMusic);
+$('#musicBack').addEventListener('click',()=>musicAudio.currentTime=Math.max(0,musicAudio.currentTime-10));
+$('#musicForward').addEventListener('click',()=>musicAudio.currentTime=Math.min(musicAudio.duration||191,musicAudio.currentTime+10));
+$('#musicProgress').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();musicAudio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(musicAudio.duration||190.98)});
+$('#musicVolume').addEventListener('input',e=>{musicAudio.volume=Number(e.target.value);$('#musicVolumeLabel').textContent=Math.round(musicAudio.volume*100)+'%'});
+musicAudio.addEventListener('loadedmetadata',updateMusicUI);musicAudio.addEventListener('timeupdate',updateMusicUI);musicAudio.addEventListener('ended',()=>{musicAudio.currentTime=0;$('#musicFloat').classList.remove('playing');$('#musicPlay').textContent='▶';$('#musicState').textContent='TERMINÉ · JARVIS';updateMusicUI});musicAudio.addEventListener('error',()=>{if(musicShown)toast('Fichier musical introuvable. Vérifie metaverse.mp3.')});
+
+async function sendMessage(text,regenerate=false){text=(text||'').trim();if(busy||!text)return;if(!regenerate&&isMusicCommand(text)){startConversation(text);addMessage('user',text);addMessage('assistant','Bien reçu. Je lance Metaverse. Mode ambiance activé.');playMusic();return}if(regenerate){const c=getActive();if(c){const lastAssistant=c.messages.findLastIndex(m=>m.role==='assistant');if(lastAssistant>=0)c.messages.splice(lastAssistant,1);saveConvos();openConversation(c.id)}}else{startConversation(text);addMessage('user',text)}setBusy(true);const typing=document.createElement('div');typing.className='msgrow assistant';typing.innerHTML='<div class="avatar jarvis">J</div><div class="bubble"><div class="typing">JARVIS analyse la demande <i></i><i></i><i></i></div></div>';conversationEl.appendChild(typing);conversationEl.scrollTop=conversationEl.scrollHeight;const c=getActive();const payload=(c?.messages||[]).filter(m=>['user','assistant'].includes(m.role)).slice(-30);try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:payload})});const data=await res.json();if(!res.ok)throw Error(data.error||'Erreur serveur');if(typeof data.reply!=='string')throw Error('Réponse inattendue');typing.remove();addMessage('assistant',data.reply);if(voiceEnabled)speak(data.reply)}catch(err){typing.remove();addMessage('assistant','Je rencontre un problème : '+err.message)}finally{setBusy(false);input.focus()}}
 form.addEventListener('submit',e=>{e.preventDefault();const text=input.value;input.value='';resizeInput();$('#counter').textContent='0/4000';sendMessage(text)});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
 $$('.suggestion').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;form.requestSubmit()}));$('#newChat').addEventListener('click',newChat);$('#searchHistory').addEventListener('input',renderHistory);$('#clearBtn').addEventListener('click',()=>{if(!activeId)return toast('Aucune conversation à effacer');deleteConversation(activeId)});$('#menuBtn').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 // Voix Henri Neural via Worker, avec repli navigateur si la synthèse distante échoue.
