@@ -238,7 +238,7 @@ async function edgeOpen(chromium, gecPrefix, skewSeconds, trace) {
     }
   });
   trace.attempts.push({ gecPrefix, skewSeconds: Math.round(skewSeconds), status: response.status, websocket: Boolean(response.webSocket) });
-  if (!response.webSocket) return { status: response.status, serverDate: response.headers.get("Date") };
+  if (!response.webSocket) return { status: response.status, serverDate: response.headers.get("Date"), retryAfter: response.headers.get("Retry-After") };
   const ws = response.webSocket;
   // Cloudflare : depuis la date de compatibilité 2026-03-17, les trames binaires arrivent en Blob par défaut.
   // On demande explicitement des ArrayBuffer AVANT accept() ; le code ci-dessous accepte de toute façon les deux.
@@ -323,7 +323,9 @@ async function edgeSynthesize(text, env, trace = newTrace()) {
   const chromium = (env && env.EDGE_TTS_CHROMIUM) || EDGE_TTS.chromium;
   let skew = 0, skewApplied = false, lastStatus = 0;
   try {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    // Le nouvel endpoint Edge limite fortement les rafales (HTTP 429).
+    // On attend avant de réessayer, au lieu de relancer immédiatement.
+    for (let attempt = 0; attempt < 3; attempt++) {
       const opened = await edgeOpen(chromium, "2-", skew, trace);
       if (opened.ws) {
         const audio = await edgeStream(opened.ws, text, trace, Number(env && env.EDGE_TTS_TIMEOUT_MS) || EDGE_TTS.timeoutMs);
@@ -331,15 +333,26 @@ async function edgeSynthesize(text, env, trace = newTrace()) {
         return audio;
       }
       lastStatus = opened.status;
-      if (opened.status !== 403) break;
-      const serverTime = opened.serverDate ? Date.parse(opened.serverDate) : NaN;
-      if (!skewApplied && Number.isFinite(serverTime)) {
-        const correction = (serverTime - Date.now()) / 1000;
-        if (Math.abs(correction) >= 2) {
-          skew = correction;
-          skewApplied = true;
-          continue;
+      if (opened.status === 403) {
+        const serverTime = opened.serverDate ? Date.parse(opened.serverDate) : NaN;
+        if (!skewApplied && Number.isFinite(serverTime)) {
+          const correction = (serverTime - Date.now()) / 1000;
+          if (Math.abs(correction) >= 2) {
+            skew = correction;
+            skewApplied = true;
+            continue;
+          }
         }
+        break;
+      }
+      if (opened.status === 429 && attempt < 2) {
+        const headerDelay = Number.parseFloat(opened.retryAfter);
+        const delayMs = Number.isFinite(headerDelay) && headerDelay > 0
+          ? Math.min(15000, Math.max(3000, headerDelay * 1000))
+          : 3500 + Math.floor(Math.random() * 500);
+        trace.attempts[trace.attempts.length - 1].retryDelayMs = delayMs;
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+        continue;
       }
       break;
     }
