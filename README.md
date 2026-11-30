@@ -1,11 +1,17 @@
-# J.A.R.V.I.S. — Metaverse music integration
+# JARVIS — playlist musicale via GitHub Releases
 
-Refonte visuelle : palette graphite/cyan/indigo avec halos dégradés animés, identité JARVIS/Iron Man conservée.
+Tous les MP3 sont hébergés dans la Release publique `music-v1` du dépôt `jarvis-music`.
+Le code de ce dépôt JARVIS n'embarque plus les fichiers audio : aucun dossier assets ni MP3 à pousser ici.
 
-Commande musicale :
-- Dire ou écrire « mets une bonne musique » (ou « met une bonne musique », « lance une musique », « joue une playlist ») lance le fichier fourni `metaverse.mp3`.
-- Le lecteur flottant permet pause/reprise, avancer/reculer de 10 secondes, régler le volume, naviguer dans la piste et arrêter.
-- Si l'autoplay est bloqué par le navigateur, appuyer sur ▶ dans le lecteur.
-- Le lecteur ne contacte pas Spotify : il joue localement le MP3 fourni.
+## Installation
+1. Remplacer `index.html`, `_worker.js` et `README.md` par ces fichiers dans le dépôt JARVIS.
+2. Redéployer sur Cloudflare Pages/Workers.
+3. Vérifier que la Release `music-v1` reste publique et que ses assets sont disponibles.
 
-Déploiement : conserver `index.html`, `_worker.js` et `metaverse.mp3` dans le dépôt, les quatre fichiers doivent être placés à la racine du dépôt, dans le même dossier statiques.
+Commande reconnue : « met de la musique », « mets de la musique », « mets une bonne musique », « lance la musique ».
+La bibliothèque est mélangée aléatoirement sans répétition avant d'avoir fait le tour. Le lecteur flottant permet pause, reprise, précédent, suivant, volume et recherche dans la progression.
+
+Musiques référencées dans la Release :
+Metaverse, Flocko, Fixette, Peur, McFlurry, Match, Salement, COMMENT, Ferrero, Nirvana, Umbrella.
+
+Les fichiers audio restent hébergés dans le dépôt public `09pornking09-maker/jarvis-music`, Release `music-v1`.
