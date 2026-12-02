@@ -27,12 +27,20 @@ Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REA
 - Bug corrigé : une réponse de plus de 1200 caractères était refusée par le serveur et basculait sur la voix du navigateur. La lecture est maintenant découpée en phrases.
 - Lecture dès la première phrase pendant que le reste s'écrit, phrase suivante préchargée (pas de coupure), repli automatique sur la voix du navigateur si Henri échoue, musique baissée pendant que JARVIS parle.
 
-**Divers** : installable comme application (Chrome → « Installer »), touches multimédia / écran verrouillé pour la musique, déconnexion dans Paramètres, deux bugs d'affichage corrigés (virgules dans le diagnostic, parenthèse CSS en trop).
+**Interface**
+- Rendu complet des réponses : titres, listes numérotées, tableaux, citations, liens, code coloré avec bouton Copier (le HTML éventuel est neutralisé).
+- Historique groupé (Épinglées, Aujourd'hui, Hier…), épingler / renommer / supprimer, recherche dans le contenu des conversations, titres générés automatiquement par une petite IA Groq (`llama-3.1-8b-instant`, modifiable via `GROQ_TITLE_MODEL`).
+- Modifier un message envoyé (✎), exporter la conversation en Markdown (⇩), bouton « aller en bas », salutation selon l'heure.
+- Mode **mains libres** (🎧) : JARVIS t'écoute, répond à voix haute, puis se remet à écouter ; la dictée affiche le texte en direct.
+- Paramètres : vitesse de la voix, 4 couleurs d'accent, taille du texte. Raccourcis : Ctrl+K nouvelle conversation, Ctrl+/ saisie, Échap arrête ou ferme.
+- Mémoire : vraie fenêtre de saisie à la place des pop-ups du navigateur.
+- Installable comme application, fonctionne en coquille hors ligne (l'IA, elle, demande Internet), touches multimédia / écran verrouillé pour la musique, accessibilité clavier, animations coupées si le système le demande, déconnexion dans Paramètres.
+- Bugs corrigés : virgules parasites dans le diagnostic, parenthèse CSS en trop, boutons d'historique invisibles sur téléphone.
 
 ## Si Henri ne répond plus
 La voix utilise le service « Lecture à voix haute » d'Edge, **non documenté officiellement** : Microsoft peut changer son protocole. Ouvre Diagnostic système (⌁) ou `https://TON-SITE/api/tts` une fois connecté : `trace.attempts[].status` donne le code renvoyé (403 = jeton/protocole refusé, 429 = trop de requêtes). Pendant ce temps le texte et la voix du navigateur continuent de fonctionner. Une panne durable demande une mise à jour de `EDGE_TTS`/du jeton dans `_worker.js`.
 
 ## Tests (hors dépôt, dossier `jarvis-tests`)
-- `node --test jarvis.test.mjs` : 14 tests **simulés** (Groq et D1 sont de faux objets) — authentification, brute-force, streaming, mémoire, en-têtes.
-- `node ui.test.cjs index.html capture.png` : test **simulé** du frontend dans Chromium (backend factice).
+- `node --test jarvis.test.mjs` : 16 tests **simulés** (Groq et D1 sont de faux objets) — authentification, brute-force, streaming, mémoire, en-têtes.
+- `node ui.test.cjs index.html capture.png` : 20 vérifications **simulées** du frontend dans Chromium (backend factice) : connexion, streaming, voix par phrases, Markdown, sécurité HTML, historique, édition.
 - `JARVIS_URL=https://ton-site JARVIS_PASSWORD=… node live-check.mjs` : **vrais tests réseau** sur le site déployé (Groq, D1, voix Henri). Seul celui-ci prouve que la voix et l'IA fonctionnent réellement.

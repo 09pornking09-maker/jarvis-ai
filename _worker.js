@@ -1,7 +1,7 @@
 // ═════════════════════════════════════════════════════════════════════════════
 // J.A.R.V.I.S. — Worker Cloudflare Pages (mode Worker avancé)
 // Secrets requis : GROQ_API_KEY, JARVIS_PASSWORD · Binding D1 requis : DB
-// Optionnels     : SESSION_SECRET, GROQ_MODEL, GROQ_REASONING, EDGE_TTS_CHROMIUM, EDGE_TTS_TIMEOUT_MS
+// Optionnels     : SESSION_SECRET, GROQ_MODEL, GROQ_TITLE_MODEL, GROQ_REASONING, EDGE_TTS_CHROMIUM, EDGE_TTS_TIMEOUT_MS
 // ═════════════════════════════════════════════════════════════════════════════
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
@@ -239,6 +239,32 @@ async function handleChat(request, env, ctx) {
   return new Response(readable, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
 }
 
+async function handleTitle(request, env) {
+  if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "POST" });
+  if (!env.GROQ_API_KEY) return json({ error: "Configuration serveur incomplète." }, 500);
+  const body = await readJson(request);
+  const text = typeof body?.text === "string" ? body.text.trim().slice(0, 1500) : "";
+  if (!text) return json({ error: "Texte invalide." }, 400);
+  try {
+    const upstream = await fetch(GROQ_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: env.GROQ_TITLE_MODEL || "llama-3.1-8b-instant",
+        messages: [
+          { role: "system", content: "Donne un titre très court (2 à 5 mots, en français, sans guillemets ni point final) pour la conversation suivante. Réponds uniquement par le titre." },
+          { role: "user", content: text }
+        ],
+        temperature: 0.3, max_completion_tokens: 24
+      })
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) return json({ error: data.error?.message || "Erreur Groq." }, upstream.status);
+    const title = String(data.choices?.[0]?.message?.content || "").replace(/["«»\n]/g, " ").replace(/\s+/g, " ").replace(/[.!\s]+$/, "").trim().slice(0, 50);
+    return title ? json({ title }) : json({ error: "Titre vide." }, 502);
+  } catch { return json({ error: "Titre indisponible." }, 502); }
+}
+
 async function handleMemory(request, env) {
   if (!env.DB) return json({ error: "Base de données indisponible." }, 500);
   try {
@@ -414,7 +440,7 @@ async function frameToBytes(data) {
 
 // Envoie la configuration + le SSML et rassemble les trames audio MP3 jusqu'à « turn.end ».
 // Les trames sont traitées dans l'ordre (file de promesses) car la lecture d'un Blob est asynchrone.
-function edgeStream(ws, text, trace, timeoutMs = EDGE_TTS.timeoutMs) {
+function edgeStream(ws, text, trace, timeoutMs = EDGE_TTS.timeoutMs, rate = 12) {
   return new Promise((resolve, reject) => {
     const parts = [];
     let total = 0, ended = false, settled = false, chain = Promise.resolve();
@@ -461,7 +487,7 @@ function edgeStream(ws, text, trace, timeoutMs = EDGE_TTS.timeoutMs) {
     const config = `X-Timestamp:${edgeTimestamp()}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n` +
       `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"${EDGE_TTS.format}"}}}}`;
     const ssml = `X-RequestId:${randomHex(16)}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${edgeTimestamp()}Z\r\nPath:ssml\r\n\r\n` +
-      `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='http://www.w3.org/2001/mstts' xml:lang='${EDGE_TTS.lang}'><voice name='${EDGE_TTS.voiceLong}'><mstts:express-as style='cheerful' styledegree='0.35'><prosody pitch='+0Hz' rate='+12%' volume='+0%'>${escapeSsml(text)}</prosody></mstts:express-as></voice></speak>`;
+      `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='http://www.w3.org/2001/mstts' xml:lang='${EDGE_TTS.lang}'><voice name='${EDGE_TTS.voiceLong}'><mstts:express-as style='cheerful' styledegree='0.35'><prosody pitch='+0Hz' rate='${rate >= 0 ? "+" : ""}${rate}%' volume='+0%'>${escapeSsml(text)}</prosody></mstts:express-as></voice></speak>`;
     try { ws.send(config); ws.send(ssml); } catch (error) { finish(error); }
   });
 }
@@ -475,7 +501,7 @@ function looksLikeMp3(audio) {
 
 // En cas de 403, une seule nouvelle tentative est utile si l'en-tête Date révèle
 // un vrai décalage d'horloge. Le jeton et le préfixe restent toujours au format v2.
-async function edgeSynthesize(text, env, trace = newTrace()) {
+async function edgeSynthesize(text, env, trace = newTrace(), rate = 12) {
   const chromium = (env && env.EDGE_TTS_CHROMIUM) || EDGE_TTS.chromium;
   let skew = 0, skewApplied = false, lastStatus = 0;
   try {
@@ -484,7 +510,7 @@ async function edgeSynthesize(text, env, trace = newTrace()) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const opened = await edgeOpen(chromium, "2-", skew, trace);
       if (opened.ws) {
-        const audio = await edgeStream(opened.ws, text, trace, Number(env && env.EDGE_TTS_TIMEOUT_MS) || EDGE_TTS.timeoutMs);
+        const audio = await edgeStream(opened.ws, text, trace, Number(env && env.EDGE_TTS_TIMEOUT_MS) || EDGE_TTS.timeoutMs, rate);
         if (!looksLikeMp3(audio)) throw new Error(`Audio invalide reçu du service vocal (${audio.length} octets, trames binaires : ${JSON.stringify(trace.binaryKinds)}).`);
         return audio;
       }
@@ -541,7 +567,8 @@ async function handleTts(request, env) {
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   if (!text || text.length > TTS_MAX_CHARS) return json({ error: `Texte invalide (${TTS_MAX_CHARS} caractères maximum).` }, 400);
   try {
-    const audio = await edgeSynthesize(text, env);
+    const rate = Number.isFinite(Number(body?.rate)) ? Math.max(-20, Math.min(50, Math.round(Number(body.rate)))) : 12;
+    const audio = await edgeSynthesize(text, env, newTrace(), rate);
     return new Response(audio, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Jarvis-Voice": "fr-FR-HenriNeural" } });
   } catch (error) {
     console.error("TTS Henri indisponible :", error && error.message, JSON.stringify(error && error.trace));
@@ -553,6 +580,18 @@ async function handleTts(request, env) {
 // Les fichiers à la racine du dépôt restent index.html, _worker.js, README.md : le manifeste et l'icône
 // sont donc générés ici, à la volée.
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="g" cx="35%" cy="28%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#8fe9ff"/><stop offset=".6" stop-color="#3a8df4"/><stop offset="1" stop-color="#14305e"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="#080b11"/><circle cx="256" cy="256" r="170" fill="none" stroke="#6fd3ff" stroke-opacity=".55" stroke-width="6"/><circle cx="256" cy="256" r="136" fill="none" stroke="#9b8cff" stroke-opacity=".6" stroke-width="5" stroke-dasharray="14 12"/><circle cx="256" cy="256" r="70" fill="url(#g)"/></svg>`;
+// Service worker : réseau d'abord (jamais de version périmée après un déploiement), cache en secours hors ligne.
+const SW_JS = `const CACHE = "jarvis-shell-v1";
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k); await self.clients.claim(); })()));
+self.addEventListener("fetch", e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/") || u.pathname === "/sw.js") return;
+  e.respondWith((async () => {
+    try { const res = await fetch(r); if (res.ok) (await caches.open(CACHE)).put(r, res.clone()); return res; }
+    catch { const hit = await caches.match(r) || (r.mode === "navigate" ? await caches.match("/") : null); return hit || new Response("Hors ligne", { status: 503 }); }
+  })());
+});`;
 const MANIFEST = {
   name: "J.A.R.V.I.S.", short_name: "JARVIS", description: "Assistant personnel",
   start_url: "/", scope: "/", display: "standalone", background_color: "#080b11", theme_color: "#090c12", lang: "fr",
@@ -571,7 +610,7 @@ function withSecurityHeaders(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
-const PROTECTED = new Set(["/api/chat", "/api/memory", "/api/tts"]);
+const PROTECTED = new Set(["/api/chat", "/api/memory", "/api/tts", "/api/title"]);
 
 export default {
   async fetch(request, env, ctx) {
@@ -592,11 +631,13 @@ export default {
           if (!(await isAuthenticated(request, env))) return json({ error: "Connexion requise.", login: true }, 401);
           if (path === "/api/chat") return handleChat(request, env, ctx);
           if (path === "/api/memory") return handleMemory(request, env);
+          if (path === "/api/title") return handleTitle(request, env);
           return handleTts(request, env);
         }
         return json({ error: "Route inconnue." }, 404);
       }
       if (path === "/manifest.webmanifest") return new Response(JSON.stringify(MANIFEST), { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" } });
+      if (path === "/sw.js") return new Response(SW_JS, { headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache" } });
       if (path === "/icon.svg") return new Response(ICON_SVG, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" } });
       return withSecurityHeaders(await env.ASSETS.fetch(request));
     } catch (error) {
