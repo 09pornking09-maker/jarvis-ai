@@ -23,11 +23,20 @@ Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REA
 - JARVIS connaît la date et l'heure (Paris) ; si la voix est activée, il répond plus court et plus oral.
 - Si la mémoire (D1) a un souci, le chat continue de marcher. Mémoire : « retiens que… », « rappelle-toi que… ».
 
+**Appel vocal (nouveau)**
+- Bouton **📞 Appeler** (barre du haut, zone de saisie, accueil) : conversation parlée continue, comme ChatGPT ou Gemini. Tu parles, JARVIS répond à voix haute, puis se remet à t'écouter tout seul.
+- **Tu peux le couper** : en touchant le grand cercle ou le bouton ■ (ou **Espace**), ou simplement en te mettant à parler. L'appel garde en mémoire uniquement ce qui a vraiment été dit avant la coupure.
+- Orbe animée selon l'état (j'écoute / je réfléchis / je parle), sous-titres, micro coupable (**M**), durée d'appel, « au revoir » ou « raccroche » pour terminer, **Échap** pour raccrocher. L'écran reste allumé pendant l'appel.
+- En appel, JARVIS adopte un ton chill, tutoie, répond en 1 à 3 phrases sans listes ni symboles. Si tu utilises des haut-parleurs, mets Paramètres → « Couper JARVIS à la voix » sur **Prudente** (le casque est le plus fiable) ; le toucher et Espace coupent toujours.
+- Nécessite Chrome ou Edge (reconnaissance vocale du navigateur) et l'autorisation du micro.
+
 **Voix**
-- Bug corrigé : une réponse de plus de 1200 caractères était refusée par le serveur et basculait sur la voix du navigateur. La lecture est maintenant découpée en phrases.
-- Lecture dès la première phrase pendant que le reste s'écrit, phrase suivante préchargée (pas de coupure), repli automatique sur la voix du navigateur si Henri échoue, musique baissée pendant que JARVIS parle.
+- Nouvelle voix par défaut : **Rémy** (`fr-FR-RemyMultilingualNeural`), plus grave et plus naturelle ; repli automatique sur **Henri** si le service refuse Rémy, puis sur la voix du navigateur. Réglages : voix, tonalité (naturelle / grave / très grave), débit (posé par défaut).
+- Bouton **■ Couper la voix** visible dès que JARVIS parle dans le chat ; Échap coupe aussi.
+- Lecture dès la première phrase (coupée plus tôt à la virgule si elle est longue), phrase suivante préchargée, musique baissée pendant que JARVIS parle.
 
 **Interface**
+- Accueil « tableau de bord » : horloge, compteurs (conversations, messages, souvenirs, voix), raccourcis, 8 idées de départ. Barre d'état vivante (J'ÉCOUTE / RÉFLEXION / JE PARLE), heure et nombre de mots sur chaque réponse, note « 📞 Appel · durée » dans l'historique, réglages regroupés.
 - Rendu complet des réponses : titres, listes numérotées, tableaux, citations, liens, code coloré avec bouton Copier (le HTML éventuel est neutralisé).
 - Historique groupé (Épinglées, Aujourd'hui, Hier…), épingler / renommer / supprimer, recherche dans le contenu des conversations, titres générés automatiquement par une petite IA Groq (`llama-3.1-8b-instant`, modifiable via `GROQ_TITLE_MODEL`).
 - Modifier un message envoyé (✎), exporter la conversation en Markdown (⇩), bouton « aller en bas », salutation selon l'heure.
@@ -37,10 +46,11 @@ Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REA
 - Installable comme application, fonctionne en coquille hors ligne (l'IA, elle, demande Internet), touches multimédia / écran verrouillé pour la musique, accessibilité clavier, animations coupées si le système le demande, déconnexion dans Paramètres.
 - Bugs corrigés : virgules parasites dans le diagnostic, parenthèse CSS en trop, boutons d'historique invisibles sur téléphone.
 
-## Si Henri ne répond plus
-La voix utilise le service « Lecture à voix haute » d'Edge, **non documenté officiellement** : Microsoft peut changer son protocole. Ouvre Diagnostic système (⌁) ou `https://TON-SITE/api/tts` une fois connecté : `trace.attempts[].status` donne le code renvoyé (403 = jeton/protocole refusé, 429 = trop de requêtes). Pendant ce temps le texte et la voix du navigateur continuent de fonctionner. Une panne durable demande une mise à jour de `EDGE_TTS`/du jeton dans `_worker.js`.
+## Si la voix ne répond plus
+La voix (Rémy, ou Henri en repli) utilise le service « Lecture à voix haute » d'Edge, **non documenté officiellement** : Microsoft peut changer son protocole. Ouvre Diagnostic système (⌁) ou `https://TON-SITE/api/tts` une fois connecté : `trace.attempts[].status` donne le code renvoyé (403 = jeton/protocole refusé, 429 = trop de requêtes). Pendant ce temps le texte et la voix du navigateur continuent de fonctionner. Une panne durable demande une mise à jour de `EDGE_TTS`/du jeton dans `_worker.js`.
 
 ## Tests (hors dépôt, dossier `jarvis-tests`)
 - `node --test jarvis.test.mjs` : 16 tests **simulés** (Groq et D1 sont de faux objets) — authentification, brute-force, streaming, mémoire, en-têtes.
 - `node ui.test.cjs index.html capture.png` : 20 vérifications **simulées** du frontend dans Chromium (backend factice) : connexion, streaming, voix par phrases, Markdown, sécurité HTML, historique, édition.
-- `JARVIS_URL=https://ton-site JARVIS_PASSWORD=… node live-check.mjs` : **vrais tests réseau** sur le site déployé (Groq, D1, voix Henri). Seul celui-ci prouve que la voix et l'IA fonctionnent réellement.
+- `JARVIS_URL=https://ton-site JARVIS_PASSWORD=… node live-check.mjs` : **vrais tests réseau** sur le site déployé (Groq, D1, voix). Seul celui-ci prouve que la voix et l'IA fonctionnent réellement.
+- Pour cette version : tests simulés dans Chromium (faux micro, fausse reconnaissance vocale, faux backend) du mode appel, de la coupure et des réglages, et test simulé du Worker (choix de la voix, repli Rémy → Henri). **Non testé en réel** : la voix Rémy sur le vrai service Edge et la coupure à la voix avec de vrais haut-parleurs.

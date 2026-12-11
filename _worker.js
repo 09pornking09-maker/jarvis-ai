@@ -126,12 +126,18 @@ async function handleLogin(request, env) {
 }
 
 // ───────────────────────────── Chat (streaming Groq) ─────────────────────────────
-function buildSystemPrompt(memoryContext, voice) {
+function buildSystemPrompt(memoryContext, voice, call) {
   const now = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" }).format(new Date());
+  const callStyle = `
+MODE APPEL VOCAL (très important) : tu es en pleine conversation à voix haute, comme un appel avec un ami posé. Ta voix est grave, tranquille et agréable, ton ton est chill, détendu, chaleureux. Tutoie l'utilisateur (sauf s'il te vouvoie). Parle comme on parle vraiment : phrases courtes et naturelles, une à trois phrases la plupart du temps, des petites transitions orales (« ok », « je vois », « carrément », « ça marche ») sans en abuser. Jamais de listes, de titres, de tableaux, de markdown, d'emoji, de symboles ni d'URL : uniquement des phrases qui se lisent bien à voix haute. Pas de longs préambules, pas de « en tant qu'IA ». Réponds d'abord à la question, puis propose d'aller plus loin seulement si c'est utile. Si l'utilisateur t'a coupé la parole, enchaîne naturellement sans t'excuser longuement. Garde ton esprit JARVIS : précis, un humour discret, mais surtout détendu.
+`;
+  const voiceStyle = `
+La réponse sera lue à voix haute : sois concis (quelques phrases), détendu et naturel à l'oral, évite tableaux, longues listes, URL et symboles. Ne développe que si on te le demande.
+`;
   return `Tu es J.A.R.V.I.S., un assistant personnel avancé, élégant, calme, fiable et légèrement ironique, avec une présence de majordome technologique inspirée des assistants de science-fiction sans imiter une réplique ou un personnage existant. Tu t’adresses à l’utilisateur en français sauf demande contraire. Tu gardes un esprit JARVIS : précis, proactif, courtois, un humour sec mais discret, jamais bizarre ni excessivement théâtral. Tu peux dire « Bien reçu », « Je m’en occupe », « À votre service » avec parcimonie. Réponds clairement, avec une structure utile, des détails quand ils sont demandés et sans jargon gratuit. N’invente jamais une action, un accès ou une information. Tu n'as accès ni à Internet ni à des outils en direct : si une information peut avoir changé récemment, dis-le au lieu de deviner. Pour les demandes pratiques, propose des étapes concrètes. Quand l’utilisateur demande explicitement de retenir une information, confirme-le simplement.
 
 Date et heure actuelles (Paris) : ${now}.
-${voice ? "\nLa réponse sera lue à voix haute : sois concis (quelques phrases), écris des phrases naturelles à l'oral, évite tableaux, longues listes, URL et symboles. Ne développe que si on te le demande.\n" : ""}
+${call ? callStyle : voice ? voiceStyle : ""}
 Souvenirs enregistrés :
 ${memoryContext || "Aucun souvenir enregistré pour le moment."}
 
@@ -178,12 +184,12 @@ async function pumpGroq(upstream, writer) {
   }
 }
 
-async function callGroq(env, messages, effort) {
+async function callGroq(env, messages, effort, call = false) {
   const body = {
     model: env.GROQ_MODEL || DEFAULT_MODEL,
     messages,
-    temperature: 0.7,
-    max_completion_tokens: 3072,
+    temperature: call ? 0.8 : 0.7,
+    max_completion_tokens: call ? 1200 : 3072, // en appel : réponses courtes = réponse plus rapide
     stream: true
   };
   if (effort) body.reasoning_effort = effort;
@@ -219,12 +225,13 @@ async function handleChat(request, env, ctx) {
     }
   } catch { /* la mémoire est un bonus : le chat doit marcher même si D1 hoquette */ }
 
-  const messages = [{ role: "system", content: buildSystemPrompt(memoryContext, body.voice === true) }, ...conversation];
+  const call = body.call === true;
+  const messages = [{ role: "system", content: buildSystemPrompt(memoryContext, body.voice === true || call, call) }, ...conversation];
   const effort = env.GROQ_REASONING || "low"; // "low" = réponses vives ; "medium"/"high" = plus de réflexion
   let upstream;
   try {
-    upstream = await callGroq(env, messages, effort);
-    if (upstream.status === 400) upstream = await callGroq(env, messages, null); // modèle sans reasoning_effort
+    upstream = await callGroq(env, messages, effort, call);
+    if (upstream.status === 400) upstream = await callGroq(env, messages, null, call); // modèle sans reasoning_effort
   } catch {
     return json({ error: "Impossible de contacter le cerveau de JARVIS." }, 502);
   }
@@ -289,7 +296,7 @@ async function handleMemory(request, env) {
   } catch { return json({ error: "Erreur de mémoire." }, 500); }
 }
 
-// ───────────────────────── Voix : Henri (fr-FR-HenriNeural) ─────────────────────────
+// ───────────────────────── Voix : Rémy (grave, posé) avec repli Henri ─────────────────────────
 // Service « Lecture à voix haute » de Microsoft Edge, appelé directement depuis ce Worker
 // (aucun intermédiaire communautaire, aucune clé API, aucune carte bancaire).
 // ATTENTION : ce service n'est pas une API officielle documentée. Microsoft peut changer le
@@ -300,11 +307,17 @@ const EDGE_TTS = {
   token: "6A5AA1D4EAFF4E9FB37E23D68491D6F4",
   chromium: "155.0.4283.45",           // version Edge annoncée au service (modifiable via la variable EDGE_TTS_CHROMIUM)
   origin: "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold",
-  voiceLong: "Microsoft Server Speech Text to Speech Voice (fr-FR, HenriNeural)",
   lang: "fr-FR",
   format: "audio-24khz-48kbitrate-mono-mp3",
   timeoutMs: 15000
 };
+// Voix masculines françaises. « remy » = voix multilingue très naturelle, plus ronde et posée (par défaut) ;
+// « henri » = voix classique, utilisée automatiquement en repli si Rémy est refusée par le service.
+const VOICES = {
+  remy:  { id: "fr-FR-RemyMultilingualNeural", long: "Microsoft Server Speech Text to Speech Voice (fr-FR, RemyMultilingualNeural)", pitch: -6, rate: -4 },
+  henri: { id: "fr-FR-HenriNeural",            long: "Microsoft Server Speech Text to Speech Voice (fr-FR, HenriNeural)",            pitch: -10, rate: -4 }
+};
+const DEFAULT_VOICE = "remy";
 const TTS_MAX_CHARS = 1200;
 const TTS_MAX_AUDIO_BYTES = 8 * 1024 * 1024;
 
@@ -440,7 +453,7 @@ async function frameToBytes(data) {
 
 // Envoie la configuration + le SSML et rassemble les trames audio MP3 jusqu'à « turn.end ».
 // Les trames sont traitées dans l'ordre (file de promesses) car la lecture d'un Blob est asynchrone.
-function edgeStream(ws, text, trace, timeoutMs = EDGE_TTS.timeoutMs, rate = 12) {
+function edgeStream(ws, text, trace, timeoutMs = EDGE_TTS.timeoutMs, style = {}) {
   return new Promise((resolve, reject) => {
     const parts = [];
     let total = 0, ended = false, settled = false, chain = Promise.resolve();
@@ -486,8 +499,10 @@ function edgeStream(ws, text, trace, timeoutMs = EDGE_TTS.timeoutMs, rate = 12) 
 
     const config = `X-Timestamp:${edgeTimestamp()}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n` +
       `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"${EDGE_TTS.format}"}}}}`;
+    const signed = n => `${n >= 0 ? "+" : ""}${n}`;
+    const voice = style.voice || VOICES[DEFAULT_VOICE];
     const ssml = `X-RequestId:${randomHex(16)}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${edgeTimestamp()}Z\r\nPath:ssml\r\n\r\n` +
-      `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='http://www.w3.org/2001/mstts' xml:lang='${EDGE_TTS.lang}'><voice name='${EDGE_TTS.voiceLong}'><mstts:express-as style='cheerful' styledegree='0.35'><prosody pitch='+0Hz' rate='${rate >= 0 ? "+" : ""}${rate}%' volume='+0%'>${escapeSsml(text)}</prosody></mstts:express-as></voice></speak>`;
+      `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='http://www.w3.org/2001/mstts' xml:lang='${EDGE_TTS.lang}'><voice name='${voice.long}'><prosody pitch='${signed(Math.round(style.pitch ?? voice.pitch))}%' rate='${signed(Math.round(style.rate ?? voice.rate))}%' volume='${signed(Math.round(style.volume ?? 0))}%'>${escapeSsml(text)}</prosody></voice></speak>`;
     try { ws.send(config); ws.send(ssml); } catch (error) { finish(error); }
   });
 }
@@ -501,64 +516,79 @@ function looksLikeMp3(audio) {
 
 // En cas de 403, une seule nouvelle tentative est utile si l'en-tête Date révèle
 // un vrai décalage d'horloge. Le jeton et le préfixe restent toujours au format v2.
-async function edgeSynthesize(text, env, trace = newTrace(), rate = 12) {
+async function edgeSynthesizeOne(text, env, trace, style) {
   const chromium = (env && env.EDGE_TTS_CHROMIUM) || EDGE_TTS.chromium;
   let skew = 0, skewApplied = false, lastStatus = 0;
-  try {
-    // Le nouvel endpoint Edge limite fortement les rafales (HTTP 429).
-    // On attend avant de réessayer, au lieu de relancer immédiatement.
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const opened = await edgeOpen(chromium, "2-", skew, trace);
-      if (opened.ws) {
-        const audio = await edgeStream(opened.ws, text, trace, Number(env && env.EDGE_TTS_TIMEOUT_MS) || EDGE_TTS.timeoutMs, rate);
-        if (!looksLikeMp3(audio)) throw new Error(`Audio invalide reçu du service vocal (${audio.length} octets, trames binaires : ${JSON.stringify(trace.binaryKinds)}).`);
-        return audio;
-      }
-      lastStatus = opened.status;
-      if (opened.status === 403) {
-        const serverTime = opened.serverDate ? Date.parse(opened.serverDate) : NaN;
-        if (!skewApplied && Number.isFinite(serverTime)) {
-          const correction = (serverTime - Date.now()) / 1000;
-          if (Math.abs(correction) >= 2) {
-            skew = correction;
-            skewApplied = true;
-            continue;
-          }
-        }
-        break;
-      }
-      if (opened.status === 429 && attempt < 2) {
-        const headerDelay = Number.parseFloat(opened.retryAfter);
-        const delayMs = Number.isFinite(headerDelay) && headerDelay > 0
-          ? Math.min(15000, Math.max(3000, headerDelay * 1000))
-          : 3500 + Math.floor(Math.random() * 500);
-        trace.attempts[trace.attempts.length - 1].retryDelayMs = delayMs;
-        await new Promise(resolve => setTimeout(resolve, delayMs));
-        continue;
+  // Le nouvel endpoint Edge limite fortement les rafales (HTTP 429).
+  // On attend avant de réessayer, au lieu de relancer immédiatement.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const opened = await edgeOpen(chromium, "2-", skew, trace);
+    if (opened.ws) {
+      const audio = await edgeStream(opened.ws, text, trace, Number(env && env.EDGE_TTS_TIMEOUT_MS) || EDGE_TTS.timeoutMs, style);
+      if (!looksLikeMp3(audio)) throw new Error(`Audio invalide reçu du service vocal (${audio.length} octets, trames binaires : ${JSON.stringify(trace.binaryKinds)}).`);
+      return audio;
+    }
+    lastStatus = opened.status;
+    if (opened.status === 403) {
+      const serverTime = opened.serverDate ? Date.parse(opened.serverDate) : NaN;
+      if (!skewApplied && Number.isFinite(serverTime)) {
+        const correction = (serverTime - Date.now()) / 1000;
+        if (Math.abs(correction) >= 2) { skew = correction; skewApplied = true; continue; }
       }
       break;
     }
-    const error = new Error(`Le service vocal a refusé la connexion (HTTP ${lastStatus || "?"}).`);
-    error.status = lastStatus;
-    throw error;
-  } catch (error) {
-    error.trace = trace;
-    throw error;
+    if (opened.status === 429 && attempt < 2) {
+      const headerDelay = Number.parseFloat(opened.retryAfter);
+      const delayMs = Number.isFinite(headerDelay) && headerDelay > 0
+        ? Math.min(15000, Math.max(3000, headerDelay * 1000))
+        : 3500 + Math.floor(Math.random() * 500);
+      trace.attempts[trace.attempts.length - 1].retryDelayMs = delayMs;
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+      continue;
+    }
+    break;
   }
+  const error = new Error(`Le service vocal a refusé la connexion (HTTP ${lastStatus || "?"}).`);
+  error.status = lastStatus;
+  error.handshake = true; // refus au niveau du service (pas lié à la voix choisie)
+  throw error;
 }
 
-async function handleTts(request, env) {
+// Essaie la voix demandée (Rémy par défaut), puis Henri si la voix elle-même pose problème.
+// Un refus du service (403/429) n'est pas lié à la voix : inutile d'insister avec une autre.
+// Renvoie { audio, voice }.
+async function edgeSynthesize(text, env, trace = newTrace(), opts = {}) {
+  const wanted = VOICES[opts.voice] ? opts.voice : DEFAULT_VOICE;
+  const order = wanted === "henri" ? ["henri"] : [wanted, "henri"];
+  let lastError = null;
+  for (const key of order) {
+    const base = VOICES[key];
+    const style = { voice: base, pitch: opts.pitch ?? base.pitch, rate: opts.rate ?? base.rate, volume: opts.volume ?? 0 };
+    try {
+      const audio = await edgeSynthesizeOne(text, env, trace, style);
+      return { audio, voice: base.id, fellBack: key !== wanted };
+    } catch (error) {
+      lastError = error;
+      if (error.handshake) break;
+    }
+  }
+  lastError.trace = trace;
+  throw lastError;
+}
 
+const clampNum = (v, min, max, fallback) => Number.isFinite(Number(v)) && v !== null && v !== "" ? Math.max(min, Math.min(max, Math.round(Number(v)))) : fallback;
+
+async function handleTts(request, env) {
   // GET = diagnostic (connecté uniquement) : https://TON-SITE/api/tts
   if (request.method === "GET") {
     const started = Date.now();
     const trace = newTrace();
-    const base = { provider: "edge-readaloud", endpoint: "api.msedgeservices.com", protocol: "Sec-MS-GEC v2", voice: "fr-FR-HenriNeural", chromium: env.EDGE_TTS_CHROMIUM || EDGE_TTS.chromium };
+    const base = { provider: "edge-readaloud", endpoint: "api.msedgeservices.com", protocol: "Sec-MS-GEC v2", wanted: VOICES[DEFAULT_VOICE].id, chromium: env.EDGE_TTS_CHROMIUM || EDGE_TTS.chromium };
     try {
-      const audio = await edgeSynthesize("Bonjour, je suis Jarvis.", env, trace);
-      return json({ ok: true, ...base, bytes: audio.length, ms: Date.now() - started, trace });
+      const result = await edgeSynthesize("Salut, c'est Jarvis. Tout est tranquille.", env, trace);
+      return json({ ok: true, ...base, voice: result.voice, fellBack: result.fellBack, bytes: result.audio.length, ms: Date.now() - started, trace });
     } catch (error) {
-      return json({ ok: false, ...base, error: error.message, status: error.status || null, ms: Date.now() - started, trace }, 502);
+      return json({ ok: false, ...base, voice: base.wanted, error: error.message, status: error.status || null, ms: Date.now() - started, trace }, 502);
     }
   }
   if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "GET, POST" });
@@ -567,11 +597,16 @@ async function handleTts(request, env) {
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   if (!text || text.length > TTS_MAX_CHARS) return json({ error: `Texte invalide (${TTS_MAX_CHARS} caractères maximum).` }, 400);
   try {
-    const rate = Number.isFinite(Number(body?.rate)) ? Math.max(-20, Math.min(50, Math.round(Number(body.rate)))) : 12;
-    const audio = await edgeSynthesize(text, env, newTrace(), rate);
-    return new Response(audio, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Jarvis-Voice": "fr-FR-HenriNeural" } });
+    const opts = {
+      voice: typeof body?.voice === "string" ? body.voice : DEFAULT_VOICE,
+      rate: clampNum(body?.rate, -30, 40, undefined),    // % : négatif = plus lent
+      pitch: clampNum(body?.pitch, -30, 10, undefined),  // % : négatif = plus grave
+      volume: clampNum(body?.volume, -50, 30, 0)
+    };
+    const result = await edgeSynthesize(text, env, newTrace(), opts);
+    return new Response(result.audio, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Jarvis-Voice": result.voice, "X-Jarvis-Fallback": result.fellBack ? "1" : "0" } });
   } catch (error) {
-    console.error("TTS Henri indisponible :", error && error.message, JSON.stringify(error && error.trace));
+    console.error("TTS indisponible :", error && error.message, JSON.stringify(error && error.trace));
     return json({ error: (error && error.message) || "Service vocal indisponible.", fallback: "browser" }, 502);
   }
 }
@@ -581,7 +616,7 @@ async function handleTts(request, env) {
 // sont donc générés ici, à la volée.
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="g" cx="35%" cy="28%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#8fe9ff"/><stop offset=".6" stop-color="#3a8df4"/><stop offset="1" stop-color="#14305e"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="#080b11"/><circle cx="256" cy="256" r="170" fill="none" stroke="#6fd3ff" stroke-opacity=".55" stroke-width="6"/><circle cx="256" cy="256" r="136" fill="none" stroke="#9b8cff" stroke-opacity=".6" stroke-width="5" stroke-dasharray="14 12"/><circle cx="256" cy="256" r="70" fill="url(#g)"/></svg>`;
 // Service worker : réseau d'abord (jamais de version périmée après un déploiement), cache en secours hors ligne.
-const SW_JS = `const CACHE = "jarvis-shell-v1";
+const SW_JS = `const CACHE = "jarvis-shell-v2";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener("fetch", e => {
