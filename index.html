@@ -242,6 +242,26 @@ body.speaking .conversation .msgrow.assistant:last-child .avatar.jarvis{animatio
 @media(max-width:700px){.hud{grid-template-columns:repeat(2,1fr)}.callbtn-top span{display:none}.callbtn-top{padding:8px 11px}#callBtn .hf-label{display:none}.stopvoice{bottom:150px}.call-bar{gap:12px}.call-btn{width:54px;height:54px}.call-bot{font-size:16px}}
 @media(max-height:640px){.call-caption{min-height:60px;max-height:20vh}.call-btn{width:48px;height:48px}.call-btn.hang{width:58px;height:58px}}
 @media(max-height:900px) and (min-width:701px){.welcome{padding-top:16px}.welcome-reactor{width:92px;height:92px;margin-bottom:10px}.core{width:38px;height:38px}.core:after{inset:25px}.welcome h1{font-size:28px;margin-bottom:5px}.welcome-sub{margin-bottom:12px}.hero-clock{margin:8px 0 8px}.hud{margin-bottom:10px}.quick{margin-bottom:10px}}
+/* ═══ Boost v4 : palette, commandes /, historique détaillé, animations ═══ */
+.msgrow{animation:msgIn .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.statuspill .eq{display:none;margin-left:7px;height:10px;vertical-align:middle}.statuspill[data-s=talk] .eq{display:inline-flex}.statuspill .eq i{background:currentColor}
+.hcol{flex:1;min-width:0;display:flex;flex-direction:column}.hcol .htitle{flex:none}.hmeta{font-size:10px;color:#667a8d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recents{width:min(680px,100%);margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center}.recents:empty{display:none}
+.recents-label{width:100%;font-size:9.5px;letter-spacing:1.6px;color:#6f8294;text-align:center}
+.recent{flex:1 1 180px;max-width:222px;text-align:left;border:1px solid rgba(110,157,194,.16);border-radius:11px;background:rgba(17,25,36,.7);padding:8px 11px;min-width:0;transition:.15s}
+.recent:hover{border-color:var(--a1);transform:translateY(-1px)}.recent b{display:block;font-size:12px;font-weight:500;color:#e6eef6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.recent small{font-size:10px;color:#7589a0}
+.pal-back{position:fixed;inset:0;z-index:35;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(3,6,9,.62);backdrop-filter:blur(8px)}.pal-back.show{display:flex}
+.pal{width:min(560px,100%);border:1px solid rgba(112,163,205,.25);border-radius:16px;background:linear-gradient(145deg,#141b26,#0f141c);box-shadow:0 30px 90px #000b;overflow:hidden;animation:callIn .2s ease}
+.pal input{width:100%;border:0;border-bottom:1px solid #26333f;background:transparent;padding:16px 18px;font-size:15px;outline:0;color:var(--text)}
+#palList{max-height:min(48vh,380px);overflow:auto;padding:6px}
+.pal-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13.5px}.pal-item.sel{background:linear-gradient(110deg,rgba(60,110,160,.35),rgba(80,70,150,.25))}
+.pal-ico{width:22px;text-align:center;color:var(--a1)}.pal-lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pal-key{font-size:10px;color:#7d90a3;border:1px solid #2a3947;border-radius:6px;padding:2px 7px}
+.pal-foot{padding:8px 14px;border-top:1px solid #26333f;font-size:10.5px;color:#6f8294}
+.slash-menu{position:absolute;left:14px;right:14px;bottom:calc(100% + 8px);display:none;border:1px solid rgba(112,163,205,.25);border-radius:13px;background:rgba(15,21,30,.98);box-shadow:0 14px 40px #0009;padding:5px;z-index:8}.slash-menu.show{display:block}
+.slash-item{display:flex;gap:12px;align-items:baseline;padding:8px 11px;border-radius:9px;cursor:pointer;font-size:12.5px}.slash-item b{color:var(--a1);min-width:92px;font-weight:600}.slash-item span{color:#9fb0c1}.slash-item.sel{background:rgba(60,110,160,.3)}
+.composer-shell{position:relative}
+@media(prefers-reduced-motion:reduce){.msgrow,.pal{animation:none!important}}
 </style>
 </head>
 <body><div class="app">
@@ -258,10 +278,10 @@ body.speaking .conversation .msgrow.assistant:last-child .avatar.jarvis{animatio
  </div>
 </aside>
 <main class="main">
- <header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button><div class="crumb"><b>JARVIS</b> <span style="color:#596a79">/</span> <span id="crumbTitle">Accueil</span></div></div><div class="top-actions"><button class="callbtn-top" id="callBtnTop" title="Appeler JARVIS (conversation vocale)">📞 <span>Appeler</span></button><span class="statuspill"><i class="statusdot"></i><span id="statusText">OPÉRATIONNEL</span></span><button class="iconbtn" id="healthBtn" title="Diagnostic">⌁</button><button class="iconbtn" id="exportBtn" title="Exporter la conversation (.md)">⇩</button><button class="iconbtn" id="clearBtn" title="Effacer la conversation">⌫</button></div></header>
+ <header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button><div class="crumb"><b>JARVIS</b> <span style="color:#596a79">/</span> <span id="crumbTitle">Accueil</span></div></div><div class="top-actions"><button class="iconbtn" id="palBtn" title="Palette de commandes (Ctrl+Maj+K)" aria-label="Palette de commandes">⌘</button><button class="callbtn-top" id="callBtnTop" title="Appeler JARVIS (conversation vocale)">📞 <span>Appeler</span></button><span class="statuspill"><i class="statusdot"></i><span id="statusText">OPÉRATIONNEL</span><span class="eq"><i></i><i></i><i></i><i></i></span></span><button class="iconbtn" id="healthBtn" title="Diagnostic">⌁</button><button class="iconbtn" id="exportBtn" title="Exporter la conversation (.md)">⇩</button><button class="iconbtn" id="clearBtn" title="Effacer la conversation">⌫</button></div></header>
  <div class="content">
   <section class="welcome" id="welcome"><div class="welcome-reactor"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="arc"></div><div class="core"></div></div><div class="hero-clock"><div class="clock-time" id="clockTime">--:--</div><div class="clock-date" id="clockDate"></div></div><h1>Bonjour. <span>Comment puis-je vous aider ?</span></h1><div class="welcome-sub">À votre service. Écrivez-moi, ou appelez-moi et parlons à voix haute.</div>
-  <div class="hud"><div class="tile"><b id="hudConvs">0</b><span>Conversations</span></div><div class="tile"><b id="hudMsgs">0</b><span>Messages</span></div><div class="tile"><b id="hudMem">—</b><span>Souvenirs</span></div><div class="tile"><b id="hudVoice">Rémy</b><span>Voix</span></div></div>
+  <div class="recents" id="recents"></div><div class="hud"><div class="tile"><b id="hudConvs">0</b><span>Conversations</span></div><div class="tile"><b id="hudMsgs">0</b><span>Messages</span></div><div class="tile"><b id="hudMem">—</b><span>Souvenirs</span></div><div class="tile"><b id="hudVoice">Rémy</b><span>Voix</span></div></div>
   <div class="quick"><button class="chip hot" data-quick="call">📞 Appeler JARVIS</button><button class="chip" data-quick="hands">🎧 Mains libres</button><button class="chip" data-quick="music">🎵 Musique</button><button class="chip" data-quick="memory">◈ Mémoire</button></div>
   <div class="suggestions">
    <button class="suggestion" data-prompt="Aide-moi à organiser ma journée efficacement."><strong><span class="sicon">◷</span>Organiser ma journée</strong><small>Planifier et prioriser ce qui compte</small></button>
@@ -274,7 +294,7 @@ body.speaking .conversation .msgrow.assistant:last-child .avatar.jarvis{animatio
    <button class="suggestion" data-prompt="Résume-moi un texte que je vais te coller, en points clés."><strong><span class="sicon">☰</span>Résumer un texte</strong><small>Les points clés en un clin d'œil</small></button>
   </div></section>
   <section class="conversation" id="conversation" aria-live="polite"></section>
-  <button class="stopvoice" id="stopVoice" aria-label="Couper la voix"><span class="eq"><i></i><i></i><i></i><i></i></span> Couper la voix</button><button class="to-bottom" id="toBottom" title="Aller au dernier message" aria-label="Aller au dernier message">↓</button><div class="composer-zone"><div class="composer-shell"><form class="composer" id="chatForm"><textarea id="message" rows="1" placeholder="Demandez quelque chose à JARVIS… (Maj + Entrée pour une ligne)" maxlength="4000"></textarea><div class="composer-actions"><div class="action-left"><button type="button" class="toolbtn callbtn" id="callBtn" title="Appeler JARVIS : conversation vocale">📞<span class="hf-label"> Appel</span></button><button type="button" class="toolbtn" id="micBtn" title="Dicter">🎙 Dictée</button><button type="button" class="toolbtn" id="voiceToggle" title="Lecture vocale">🔊 Voix</button><button type="button" class="toolbtn" id="rememberQuick" title="Enregistrer un souvenir">◈ Mémoire</button><button type="button" class="toolbtn" id="handsFree" title="Conversation vocale mains libres">🎧<span class="hf-label"> Mains libres</span></button></div><div class="action-right"><span style="font-size:10px;color:#667686" id="counter">0/4000</span><button class="sendbtn" id="sendBtn" type="submit" title="Envoyer">➤</button></div></div></form></div><div class="composer-note">JARVIS peut se tromper. Pour les décisions importantes, vérifiez les informations.</div></div>
+  <button class="stopvoice" id="stopVoice" aria-label="Couper la voix"><span class="eq"><i></i><i></i><i></i><i></i></span> Couper la voix</button><button class="to-bottom" id="toBottom" title="Aller au dernier message" aria-label="Aller au dernier message">↓</button><div class="composer-zone"><div class="composer-shell"><div class="slash-menu" id="slashMenu" role="listbox"></div><form class="composer" id="chatForm"><textarea id="message" rows="1" placeholder="Demandez quelque chose à JARVIS… (Maj + Entrée pour une ligne)" maxlength="4000"></textarea><div class="composer-actions"><div class="action-left"><button type="button" class="toolbtn callbtn" id="callBtn" title="Appeler JARVIS : conversation vocale">📞<span class="hf-label"> Appel</span></button><button type="button" class="toolbtn" id="micBtn" title="Dicter">🎙 Dictée</button><button type="button" class="toolbtn" id="voiceToggle" title="Lecture vocale">🔊 Voix</button><button type="button" class="toolbtn" id="rememberQuick" title="Enregistrer un souvenir">◈ Mémoire</button><button type="button" class="toolbtn" id="handsFree" title="Conversation vocale mains libres">🎧<span class="hf-label"> Mains libres</span></button></div><div class="action-right"><span style="font-size:10px;color:#667686" id="counter">0/4000</span><button class="sendbtn" id="sendBtn" type="submit" title="Envoyer">➤</button></div></div></form></div><div class="composer-note">JARVIS peut se tromper. Pour les décisions importantes, vérifiez les informations. · Tape / pour les commandes.</div></div>
   <div class="footerline">J.A.R.V.I.S. · SYSTÈMES PERSONNELS · APPEL VOCAL · MÉMOIRE · MUSIQUE</div>
  </div>
 </main></div>
@@ -305,6 +325,7 @@ body.speaking .conversation .msgrow.assistant:last-child .avatar.jarvis{animatio
   <div class="cb"><button class="call-btn hang" id="callHang" aria-label="Raccrocher"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button>Raccrocher</div>
  </div>
 </div>
+<div class="pal-back" id="palBack"><div class="pal" role="dialog" aria-label="Palette de commandes"><input id="palInput" placeholder="Que veux-tu faire ? Conversation, réglage, appel…" autocomplete="off"><div id="palList"></div><div class="pal-foot">↑↓ naviguer · Entrée choisir · Échap fermer</div></div></div>
 <div class="modal-back" id="modalBack"><section class="modal"><header class="modal-head"><h2 id="modalTitle">Paramètres</h2><button class="modal-close" id="modalClose">✕</button></header><div class="modal-body" id="modalBody"></div><div class="modal-footer" id="modalFooter"></div></section></div><div class="toast" id="toast"></div>
 <div class="login-back" id="loginBack"><form class="login-card" id="loginForm" autocomplete="on"><div class="mini-reactor"></div><h2>J.A.R.V.I.S.</h2><p>Accès privé — saisissez le mot de passe.</p><input type="text" name="username" value="owner" autocomplete="username" hidden><input id="loginPass" type="password" name="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="primary" type="submit" id="loginBtn">Déverrouiller</button><div class="login-err" id="loginErr" role="alert"></div></form></div>
 <script>
@@ -312,7 +333,7 @@ const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const conversationEl=$('#conversation'),welcome=$('#welcome'),input=$('#message'),form=$('#chatForm'),sendBtn=$('#sendBtn'),historyEl=$('#history'),crumb=$('#crumbTitle'),toastEl=$('#toast');
 let busy=false,voiceEnabled=localStorage.getItem('jarvis_voice')!=='false',recognition=null,activeId=null,conversations=[],memoryItems=[],currentSpeakUrl=null;
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-const voiceAudio=new Audio();voiceAudio.preload='auto';
+let voicePulse=0,lastCancel=0;
 // ── Authentification : toute réponse 401 d'une route /api/ ouvre l'écran de connexion ──
 const _fetch=window.fetch.bind(window);
 let loginWaiters=[];
@@ -340,8 +361,8 @@ function renderHistory(){
  const groups={};list.slice(0,200).forEach(c=>(groups[groupOf(c)]??=[]).push(c));
  ['ÉPINGLÉES',"AUJOURD'HUI",'HIER','7 DERNIERS JOURS','PLUS ANCIEN'].forEach(g=>{if(!groups[g])return;const h=document.createElement('div');h.className='section-label';h.textContent=g;historyEl.appendChild(h);
   groups[g].forEach(c=>{const row=document.createElement('div');row.className='history-item'+(c.id===activeId?' active':'');
-   row.innerHTML='<span style="color:#7b91a3">'+(c.pinned?'★':'◌')+'</span><span class="htitle"></span><button class="hbtn" data-a="pin" title="'+(c.pinned?'Désépingler':'Épingler')+'">'+(c.pinned?'☆':'★')+'</button><button class="hbtn" data-a="ren" title="Renommer">✎</button><button class="hbtn" data-a="del" title="Supprimer">×</button>';
-   row.querySelector('.htitle').textContent=c.title;
+   row.innerHTML='<span style="color:#7b91a3">'+(c.pinned?'★':'◌')+'</span><span class="hcol"><span class="htitle"></span><span class="hmeta"></span></span><button class="hbtn" data-a="pin" title="'+(c.pinned?'Désépingler':'Épingler')+'">'+(c.pinned?'☆':'★')+'</button><button class="hbtn" data-a="ren" title="Renommer">✎</button><button class="hbtn" data-a="del" title="Supprimer">×</button>';
+   row.querySelector('.htitle').textContent=c.title;row.querySelector('.hmeta').textContent=c.messages.filter(m=>m.role!=='note').length+' msg · '+relTime(c.updated);
    row.addEventListener('click',e=>{const b=e.target.closest('.hbtn');if(!b)return openConversation(c.id);e.stopPropagation();
     if(b.dataset.a==='del')deleteConversation(c.id);
     else if(b.dataset.a==='pin'){c.pinned=!c.pinned;saveConvos();renderHistory()}
@@ -492,25 +513,36 @@ function cleanSpeech(s){return String(s).replace(/```[\s\S]*?```/g,' ').replace(
 // File d'attente vocale : découpe en phrases (≤ 1200 caractères par appel), télécharge la suivante pendant que la
 // courante joue (pas de coupure entre phrases), bascule sur la voix du navigateur si Henri ne répond pas.
 let speakToken=0,duckedMusic=false;
-function stopSpeech(){speakToken++;try{speechSynthesis?.cancel()}catch{}voiceAudio.onended=null;voiceAudio.pause();if(currentSpeakUrl){URL.revokeObjectURL(currentSpeakUrl);currentSpeakUrl=null}document.body.classList.remove('speaking');duckMusic(false)}
+function stopSpeech(){speakToken++;lastCancel=Date.now();try{speechSynthesis?.cancel()}catch{}document.body.classList.remove('speaking');duckMusic(false)}
 function duckMusic(on){if(typeof musicAudio==='undefined')return;if(on&&!musicAudio.paused&&!duckedMusic){duckedMusic=true;musicAudio._vol=musicAudio.volume;musicAudio.volume=Math.min(musicAudio.volume,.18)}else if(!on&&duckedMusic){duckedMusic=false;musicAudio.volume=musicAudio._vol??musicAudio.volume}}
 function splitSentences(text,max=260){const out=[];const parts=cleanSpeech(text).match(/[^.!?…:;\n]+[.!?…:;]*\s*/g)||[];let cur='';for(const p of parts){if((cur+p).length>max&&cur){out.push(cur.trim());cur=''}if(p.length>max){const words=p.split(' ');let w='';for(const x of words){if((w+' '+x).length>max){out.push(w.trim());w=x}else w+=' '+x}cur=w}else cur+=p}if(cur.trim())out.push(cur.trim());return out.filter(t=>/[\p{L}\p{N}]/u.test(t))}
-let lastVoiceUsed='';
-async function fetchVoice(text,token){if(token!==speakToken)throw Error('annulé');const res=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,rate:ttsRate(),pitch:ttsPitch(),voice:prefs.get('voice','remy')})});if(!res.ok)throw Error('TTS '+res.status);lastVoiceUsed=res.headers.get('X-Jarvis-Voice')||'';return URL.createObjectURL(await res.blob())}
-function browserVoice(text,token){return new Promise(resolve=>{if(!('speechSynthesis'in window)||token!==speakToken)return resolve();const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.96;u.pitch=.72;const v=speechSynthesis.getVoices();u.voice=v.find(x=>/Remy|Rémy|Henri|Thomas|Paul|fr-FR-x-frb-network/i.test(x.name))||v.find(x=>/^fr-FR/i.test(x.lang))||null;u.onend=u.onerror=()=>resolve();speechSynthesis.speak(u)})}
-function playUrl(url,token){return new Promise((resolve,reject)=>{if(token!==speakToken){URL.revokeObjectURL(url);return resolve()}currentSpeakUrl=url;voiceAudio.src=url;voiceAudio.onended=()=>{URL.revokeObjectURL(url);if(currentSpeakUrl===url)currentSpeakUrl=null;resolve()};voiceAudio.onerror=()=>{URL.revokeObjectURL(url);reject(Error('lecture'))};try{if(actx&&actx.state==='suspended')actx.resume().catch(()=>{})}catch{}voiceAudio.play().catch(reject)})}
+// ── Voix du navigateur (Chrome / Edge / Safari) : aucun service externe ──
+let frVoices=[],voiceWarned=false;
+function loadVoices(){try{frVoices=(speechSynthesis.getVoices()||[]).filter(v=>/^fr/i.test(v.lang))}catch{frVoices=[]}}
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',()=>{loadVoices();if(typeof renderHUD==='function')renderHUD()})}catch{}
+function voiceScore(v){const n=v.name;let s=0;if(/^fr[-_]FR/i.test(v.lang))s+=2;if(/Henri|Remy|Rémy|Paul|Thomas|Antoine|Claude|Daniel|Male|Homme/i.test(n))s+=6;if(/Natural|Neural|Online/i.test(n))s+=4;if(/Google/i.test(n))s+=3;if(/Hortense|Julie|Denise|Eloise|Éloïse|Brigitte|Sylvie|Female|Femme|Amelie|Amélie|Audrey|Lea|Léa/i.test(n))s-=5;return s}
+function pickVoice(){const want=prefs.get('bvoice','auto');if(want!=='auto'){const v=frVoices.find(x=>x.voiceURI===want||x.name===want);if(v)return v}return[...frVoices].sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null}
+// Lit une phrase et se termine quand elle est finie (ou si on coupe). Le chronomètre de sécurité évite
+// qu'une voix qui n'appelle jamais « fin » bloque la file.
+function speakSentence(text,token,hooks){return new Promise(resolve=>{if(token!==speakToken||!('speechSynthesis'in window))return resolve();
+ if(!voiceWarned&&!frVoices.length){voiceWarned=true;toast('Aucune voix française trouvée sur cet appareil : j’utilise la voix par défaut.')}
+ let done=false,wd=null;const fin=()=>{if(done)return;done=true;clearTimeout(wd);resolve()};
+ const go=()=>{if(token!==speakToken)return fin();try{speechSynthesis.resume()}catch{}
+  const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=ttsRate();u.pitch=ttsPitch();u.volume=1;
+  u.onboundary=()=>{voicePulse=1};u.onend=fin;u.onerror=fin;
+  wd=setTimeout(()=>{try{speechSynthesis.cancel()}catch{}fin()},Math.max(6000,text.length*170/Math.max(.5,ttsRate())));
+  try{speechSynthesis.speak(u)}catch{fin()}};
+ // Chrome ignore un speak() lancé juste après un cancel() : on laisse respirer le moteur.
+ const wait=150-(Date.now()-lastCancel);if(wait>0)setTimeout(go,wait);else go()})}
 // Lecteur incrémental : push(texte) pendant le streaming, end() à la fin ; chaque phrase complète est lue dès qu'elle existe.
 // hooks : onPlay(texte) quand une phrase démarre, onDone() quand tout a été lu (pas appelé si on coupe).
-function startSpeaker(hooks={}){stopSpeech();const token=speakToken;let pending='',ended=false,wake=null,useBrowser=false,first=true;const queue=[],spokenParts=[];document.body.classList.add('speaking');duckMusic(true);
+function startSpeaker(hooks={}){stopSpeech();const token=speakToken;let pending='',ended=false,wake=null,first=true;const queue=[],spokenParts=[];document.body.classList.add('speaking');duckMusic(true);
  const drain=force=>{const re=/[.!?…]+(?=\s)|\n/g;let m,last=0;while((m=re.exec(pending))){const end=m.index+m[0].length;if(end-last>=12){queue.push(...splitSentences(pending.slice(last,end)));last=end;first=false}}pending=pending.slice(last);
   if(first&&!force&&pending.length>95){const k=pending.slice(45).search(/[,;:]\s/);if(k>=0){const cut=45+k+1;queue.push(...splitSentences(pending.slice(0,cut)));pending=pending.slice(cut);first=false}}
   if(force&&pending.trim()){queue.push(...splitSentences(pending));pending=''}wake?.()};
- (async()=>{try{let next=null;const prep=t=>useBrowser?null:fetchVoice(t,token).catch(()=>{useBrowser=true;return null});
+ (async()=>{try{
   for(;;){if(token!==speakToken)return;if(!queue.length){if(ended)break;await new Promise(r=>wake=r);wake=null;continue}
-   const text=queue.shift();const cur=next&&next.text===text?next.p:prep(text);next=null;if(queue.length&&!useBrowser)next={text:queue[0],p:prep(queue[0])};
-   const url=await cur;if(token!==speakToken){if(url)URL.revokeObjectURL(url);return}
-   spokenParts.push(text);try{hooks.onPlay?.(text)}catch{}
-   if(url){try{await playUrl(url,token)}catch{await browserVoice(text,token)}}else await browserVoice(text,token)}
+   const text=queue.shift();spokenParts.push(text);try{hooks.onPlay?.(text)}catch{}await speakSentence(text,token,hooks)}
  }finally{if(token===speakToken){document.body.classList.remove('speaking');duckMusic(false);try{hooks.onDone?.()}catch{}listenSoon(450)}}})();
  return{push(t){pending+=t;drain(false)},end(){ended=true;drain(true);wake?.()},cancel(){if(token===speakToken)stopSpeech()},spoken:()=>spokenParts.join(' ')}}
 async function speak(text){const sp=startSpeaker();sp.push(text);sp.end()}
@@ -540,19 +572,19 @@ function download(name,type,content){const url=URL.createObjectURL(new Blob([con
 function exportCurrent(){const c=getActive();if(!c)return toast('Aucune conversation à exporter');download((c.title.replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)||'conversation')+'.md','text/markdown','# '+c.title+'\n\n'+c.messages.map(m=>m.role==='note'?'_'+m.content+'_':(m.role==='user'?'**Vous**\n\n':'**JARVIS**\n\n')+m.content).join('\n\n---\n\n')+'\n');toast('Conversation exportée')}
 const prefs={get(k,d){try{return localStorage.getItem('jarvis_'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('jarvis_'+k,v)}catch{}}};
 function applyPrefs(){document.documentElement.dataset.accent=prefs.get('accent','aurore');document.documentElement.dataset.size=prefs.get('size','normal')}
-function ttsRate(){const r=Number(prefs.get('rate2','-4'));return Number.isFinite(r)?r:-4}
-function ttsPitch(){const r=Number(prefs.get('pitch','-6'));return Number.isFinite(r)?r:-6}
+function ttsRate(){const r=Number(prefs.get('brate','.92'));return Number.isFinite(r)&&r>0?r:.92}
+function ttsPitch(){const r=Number(prefs.get('bpitch','.85'));return Number.isFinite(r)&&r>0?r:.85}
 function showSettings(){
  const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`).join('')}</select>`;
  modal('PARAMÈTRES',`
  <div class="setgroup">VOIX ET APPEL</div>
  <div class="setting-row"><div><label>Lecture vocale des réponses</label><small>Dans le chat texte (l'appel parle toujours)</small></div><button class="toolbtn ${voiceEnabled?'on':''}" id="settingVoice">${voiceEnabled?'Activée':'Désactivée'}</button></div>
- <div class="setting-row"><div><label>Voix de JARVIS</label><small>Rémy est plus grave et plus posé ; repli automatique sur Henri</small></div>${sel('setVoice',[['remy','Rémy — grave et posé'],['henri','Henri — classique']],prefs.get('voice','remy'))}</div>
- <div class="setting-row"><div><label>Tonalité</label><small>Plus c'est grave, plus la voix est profonde</small></div>${sel('setPitch',[[0,'Naturelle'],[-6,'Grave'],[-12,'Très grave']],ttsPitch())}</div>
- <div class="setting-row"><div><label>Débit</label><small>Posé = ambiance chill</small></div>${sel('setRate',[[-12,'Très posé'],[-4,'Posé'],[6,'Normal'],[18,'Rapide'],[32,'Très rapide']],ttsRate())}</div>
+<div class="setting-row"><div><label>Voix de JARVIS</label><small>Voix de ton navigateur. « Auto » choisit la plus naturelle et la plus grave</small></div>${sel('setVoice',[['auto','Auto (recommandé)'],...frVoices.map(v=>[v.voiceURI,v.name+(v.localService?'':' · en ligne')])],prefs.get('bvoice','auto'))}</div>
+ <div class="setting-row"><div><label>Tonalité</label><small>Plus c'est grave, plus la voix est profonde (selon la voix choisie)</small></div>${sel('setPitch',[[1,'Naturelle'],[.85,'Grave'],[.7,'Très grave'],[.55,'Abyssale']],ttsPitch())}</div>
+ <div class="setting-row"><div><label>Débit</label><small>Posé = ambiance chill</small></div>${sel('setRate',[[.8,'Très posé'],[.92,'Posé'],[1.05,'Normal'],[1.2,'Rapide'],[1.4,'Très rapide']],ttsRate())}</div>
  <div class="setting-row"><div><label>Couper JARVIS à la voix</label><small>Pendant l'appel. Au casque c'est le plus fiable ; avec haut-parleurs, choisis « Prudente »</small></div>${sel('setSens',[['normal','Normale'],['strict','Prudente'],['off','Désactivée (toucher seulement)']],prefs.get('sens','normal'))}</div>
  <div class="setting-row"><div><label>Sous-titres pendant l'appel</label><small>Affiche ce que tu dis et ce que JARVIS répond</small></div>${sel('setCaps',[['on','Affichés'],['off','Masqués']],prefs.get('captions','on'))}</div>
- <div class="setting-row"><div><label>Écouter la voix</label><small>Un petit test avec les réglages actuels</small></div><button class="secondary" id="testVoice">▶ Tester</button></div>
+ <div class="setting-row"><div><label>Écouter la voix</label><small>Un petit test avec les réglages actuels${frVoices.length?'':' — <b style="color:#ffb46b">aucune voix française détectée</b>'}</small></div><button class="secondary" id="testVoice">▶ Tester</button></div>
  <div class="setgroup">APPARENCE</div>
  <div class="setting-row"><div><label>Couleur d'accent</label><small>Interface, réacteur et orbe d'appel</small></div>${sel('setAccent',[['aurore','Aurore'],['ambre','Ambre'],['emeraude','Émeraude'],['rose','Rose']],prefs.get('accent','aurore'))}</div>
  <div class="setting-row"><div><label>Taille du texte</label><small>Messages et réponses</small></div>${sel('setSize',[['small','Petite'],['normal','Normale'],['large','Grande']],prefs.get('size','normal'))}</div>
@@ -560,12 +592,12 @@ function showSettings(){
  <div class="setting-row"><div><label>Exporter la conversation ouverte</label><small>Fichier Markdown</small></div><button class="secondary" id="exportMd">Exporter .md</button></div>
  <div class="setting-row"><div><label>Exporter toutes les conversations</label><small>Sauvegarde JSON locale</small></div><button class="secondary" id="exportChats">Exporter JSON</button></div>
  <div class="setting-row"><div><label>Effacer l'historique local</label><small>Supprime les conversations de cet appareil</small></div><button class="secondary" id="eraseChats">Effacer</button></div>
- <div class="setting-row"><div><label>Raccourcis clavier</label><small><b>Ctrl+K</b> nouvelle conversation · <b>Ctrl+/</b> saisie · <b>Échap</b> arrêter / fermer<br>En appel : <b>Espace</b> couper JARVIS · <b>M</b> micro · <b>Échap</b> raccrocher</small></div></div>
+ <div class="setting-row"><div><label>Raccourcis clavier</label><small><b>Ctrl+K</b> nouvelle conversation · <b>Ctrl+/</b> saisie · <b>Ctrl+Maj+K</b> palette de commandes · tape <b>/</b> dans la saisie · <b>Échap</b> arrêter / fermer<br>En appel : <b>Espace</b> couper JARVIS · <b>M</b> micro · <b>Échap</b> raccrocher</small></div></div>
  <div class="setting-row"><div><label>Session</label><small>Verrouiller JARVIS sur cet appareil</small></div><button class="secondary" id="logoutBtn">Se déconnecter</button></div>`,[{text:'Terminé',cls:'primary',fn:closeModal}]);
  $('#settingVoice').onclick=()=>{$('#voiceToggle').click();showSettings()};
- $('#setVoice').onchange=e=>{prefs.set('voice',e.target.value);renderHUD()};
- $('#setPitch').onchange=e=>{prefs.set('pitch',e.target.value);renderHUD()};
- $('#setRate').onchange=e=>{prefs.set('rate2',e.target.value)};
+ $('#setVoice').onchange=e=>{prefs.set('bvoice',e.target.value);renderHUD();speak('Salut, c’est ma nouvelle voix.')};
+ $('#setPitch').onchange=e=>{prefs.set('bpitch',e.target.value);renderHUD();speak('Voilà, tranquille.')};
+ $('#setRate').onchange=e=>{prefs.set('brate',e.target.value);speak('Je parle à ce rythme-là.')};
  $('#setSens').onchange=e=>{prefs.set('sens',e.target.value);CALL.sens=e.target.value};
  $('#setCaps').onchange=e=>{prefs.set('captions',e.target.value)};
  $('#setAccent').onchange=e=>{prefs.set('accent',e.target.value);applyPrefs();pickCols()};
@@ -576,7 +608,7 @@ function showSettings(){
  $('#eraseChats').onclick=()=>{if(confirm('Supprimer toutes les conversations enregistrées sur cet appareil ?')){conversations=[];activeId=null;saveConvos();renderHistory();showWelcome();closeModal();toast('Historique effacé')}};
  $('#logoutBtn').onclick=async()=>{await _fetch('/api/logout',{method:'POST'});closeModal();requireLogin()}}
 $('#settingsBtn').addEventListener('click',showSettings);
-async function showDiagnostics(){modal('DIAGNOSTIC SYSTÈME','<div class="diagnostic" id="diag">Vérification des systèmes…</div>',[{text:'Relancer',cls:'primary',fn:showDiagnostics},{text:'Fermer',fn:closeModal}]);const host=$('#diag');const checks=[['API IA','/api/health'],['Service vocal','/api/tts']];let rows=[];for(const [label,path]of checks){try{const r=await fetch(path,{method:path==='/api/tts'?'GET':'GET'});const d=await r.json();rows.push([label,r.ok&&(d.ok!==false)?'Disponible':'Dégradé',r.ok&&(d.ok!==false)]);if(path==='/api/tts'&&d.voice)rows.push(['Voix active',d.voice+(d.fellBack?' (repli Henri)':''),true])}catch{rows.push([label,'Inaccessible',false])}}try{await fetchMemory();rows.push(['Base mémoire',`${memoryItems.length} souvenirs`,true])}catch{rows.push(['Base mémoire','Inaccessible',false])}rows.push(['Micro navigateur',SpeechRecognition?'Compatible':'Non supporté',!!SpeechRecognition]);rows.push(['Stockage local',localStorage?'Disponible':'Indisponible',true]);host.innerHTML=rows.map(([a,b,ok])=>`<div class="diagline"><span>${a}</span><span class="${ok?'diagok':'diagwarn'}">${esc(b)}</span></div>`).join('')}
+async function showDiagnostics(){modal('DIAGNOSTIC SYSTÈME','<div class="diagnostic" id="diag">Vérification des systèmes…</div>',[{text:'Relancer',cls:'primary',fn:showDiagnostics},{text:'Fermer',fn:closeModal}]);const host=$('#diag');const checks=[['API IA','/api/health']];let rows=[];for(const [label,path]of checks){try{const r=await fetch(path);const d=await r.json();rows.push([label,r.ok&&(d.ok!==false)?'Disponible':'Dégradé',r.ok&&(d.ok!==false)])}catch{rows.push([label,'Inaccessible',false])}}try{await fetchMemory();rows.push(['Base mémoire',`${memoryItems.length} souvenirs`,true])}catch{rows.push(['Base mémoire','Inaccessible',false])}{const v=pickVoice();rows.push(['Voix de JARVIS',v?v.name+(v.localService?' (locale)':' (en ligne)'):'Aucune voix française : voix par défaut',!!v])}rows.push(['Micro navigateur',SpeechRecognition?'Compatible':'Non supporté',!!SpeechRecognition]);rows.push(['Stockage local',localStorage?'Disponible':'Indisponible',true]);host.innerHTML=rows.map(([a,b,ok])=>`<div class="diagline"><span>${a}</span><span class="${ok?'diagok':'diagwarn'}">${esc(b)}</span></div>`).join('')}
 $('#diagnosticsBtn').addEventListener('click',showDiagnostics);$('#healthBtn').addEventListener('click',showDiagnostics);
 
 // Touches multimédia et écran verrouillé
@@ -585,6 +617,8 @@ if('mediaSession'in navigator){const set=(a,f)=>{try{navigator.mediaSession.setA
 async function autoTitle(){const c=getActive();if(!c||c.autoTitled||c.renamed||c.messages.length<2)return;c.autoTitled=true;saveConvos();const user=c.messages.find(m=>m.role==='user')?.content||'',ans=c.messages.find(m=>m.role==='assistant')?.content||'';try{const r=await fetch('/api/title',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:'Utilisateur : '+user.slice(0,500)+'\nJARVIS : '+ans.slice(0,700)})});if(!r.ok)return;const d=await r.json();if(d.title&&!c.renamed){c.title=d.title;saveConvos();renderHistory();if(c.id===activeId)crumb.textContent=c.title}}catch{}}
 document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey;if($('#loginBack').classList.contains('show'))return;
  if(CALL.active&&!$('#modalBack').classList.contains('show')){if(e.key==='Escape'){e.preventDefault();endCall()}else if(e.key===' '){e.preventDefault();interruptCall('tap')}else if(e.key.toLowerCase()==='m'&&!mod){e.preventDefault();toggleMute()}return}
+ if($('#palBack').classList.contains('show'))return;
+ if(mod&&e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette();return}
  if(mod&&e.key.toLowerCase()==='k'){e.preventDefault();newChat()}
  else if(mod&&e.key==='/'){e.preventDefault();input.focus()}
  else if(e.key==='Escape'){if($('#modalBack').classList.contains('show'))closeModal();else if(busy)abortCtl?.abort();else stopSpeech()}});
@@ -599,7 +633,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 // ══════════ Mode appel (conversation vocale continue, coupable) ══════════
 const CALL={active:false,state:'idle',muted:false,stream:null,rec:null,recOn:false,consumed:0,lastLen:0,heard:'',endT:null,endMs:850,ignoreUntil:0,lastLoud:0,noise:0,mic:0,bargeIn:false,said:'',t0:0,timer:null,vad:null,turns:0,hangAfter:false,wake:null,amp:0,cv:null,cx:null,dpr:1,raf:0,err:0,cols:null,ripples:[],sens:'normal',captions:true};
 let actx=null,outAn=null,micAn=null,outBuf=null,micBuf=null;
-function ensureAudio(){if(actx)return actx;try{const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();const src=actx.createMediaElementSource(voiceAudio);outAn=actx.createAnalyser();outAn.fftSize=512;outAn.smoothingTimeConstant=.72;src.connect(outAn);outAn.connect(actx.destination);outBuf=new Uint8Array(outAn.fftSize)}catch{actx=null;outAn=null}return actx}
+function ensureAudio(){if(actx)return actx;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{actx=null}return actx}
 async function startMic(){const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});CALL.stream=stream;if(ensureAudio()){const src=actx.createMediaStreamSource(stream);micAn=actx.createAnalyser();micAn.fftSize=1024;micAn.smoothingTimeConstant=.6;src.connect(micAn);micBuf=new Uint8Array(micAn.fftSize)}}
 function level(an,buf){if(!an||!buf)return 0;an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}
 const CALL_TXT={connecting:['Connexion…',''],listening:['Je t’écoute','Parle naturellement, je m’adapte'],thinking:['Je réfléchis…',''],speaking:['JARVIS parle','Touche le cercle ou parle pour me couper'],muted:['Micro coupé','Touche le micro pour reprendre']};
@@ -646,7 +680,7 @@ const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
 function drawOrb(ts){if(!CALL.active)return;CALL.raf=requestAnimationFrame(drawOrb);const cv=CALL.cv,cx=CALL.cx,W=cv.width,H=cv.height,d=CALL.dpr,t=ts/1000,st=CALL.state;
  let target=.08;
  if(st==='listening')target=CALL.muted?0:Math.min(1,CALL.mic*6);
- else if(st==='speaking'){let o=level(outAn,outBuf)*5;if(!(o>.04))o=.28+.2*Math.abs(Math.sin(t*5.1)*Math.sin(t*1.7));target=Math.min(1,o)}
+ else if(st==='speaking'){voicePulse*=.9;const o=.26+.2*Math.abs(Math.sin(t*5.1)*Math.sin(t*1.7))+voicePulse*.4;target=Math.min(1,o)}
  else if(st==='thinking')target=.12+.05*Math.sin(t*3);
  CALL.amp+=(target-CALL.amp)*(target>CALL.amp?.35:.12);const a=CALL.amp;
  const warm=[255,179,106],grey=[130,140,155];const [c1,c2,c3]=CALL.cols;
@@ -697,8 +731,8 @@ addEventListener('resize',()=>{if(CALL.active)sizeCanvas()});
 $('#stopVoice').addEventListener('click',()=>stopSpeech());
 // ══════════ Accueil : horloge + tableau de bord ══════════
 const setText=(sel,v)=>{const el=$(sel);if(el)el.textContent=v};
-function voiceLabel(){return prefs.get('voice','remy')==='henri'?'Henri':'Rémy'}
-function renderHUD(){const msgs=conversations.reduce((n,c)=>n+c.messages.filter(m=>m.role!=='note').length,0);setText('#hudConvs',conversations.length);setText('#hudMsgs',msgs);setText('#hudVoice',voiceLabel()+(ttsPitch()<=-10?' · très grave':ttsPitch()<0?' · grave':''))}
+function voiceLabel(){const v=pickVoice();return v?v.name.replace(/^(Google|Microsoft)\s+/,'').replace(/\s*-\s*French.*$/i,'').slice(0,22):'Navigateur'}
+function renderHUD(){const msgs=conversations.reduce((n,c)=>n+c.messages.filter(m=>m.role!=='note').length,0);setText('#hudConvs',conversations.length);setText('#hudMsgs',msgs);setText('#hudVoice',voiceLabel());renderRecents()}
 async function loadHudMemory(){try{const r=await _fetch('/api/memory');if(!r.ok)return;const d=await r.json();setText('#hudMem',(d.memories||[]).length)}catch{}}
 function tickClock(){const d=new Date();setText('#clockTime',d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));setText('#clockDate',d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}
 setInterval(tickClock,15000);tickClock();
@@ -706,6 +740,47 @@ $$('[data-quick]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.
 // Barre d'état vivante
 setInterval(()=>{const b=document.body.classList;let s='OPÉRATIONNEL',k='';if(!navigator.onLine){s='HORS LIGNE';k='off'}else if(CALL.active){const st=CALL.state;if(st==='listening'&&!CALL.muted){s='J’ÉCOUTE';k='listen'}else if(st==='thinking'){s='RÉFLEXION';k='think'}else if(st==='speaking'){s='JE PARLE';k='talk'}else if(CALL.muted){s='MICRO COUPÉ';k='off'}else s='CONNEXION'}else if(b.contains('listening')){s='J’ÉCOUTE';k='listen'}else if(busy){s='RÉFLEXION';k='think'}else if(b.contains('speaking')){s='JE PARLE';k='talk'}
  setText('#statusText',s);const p=$('.statuspill');if(p){if(k)p.dataset.s=k;else delete p.dataset.s}},350);
+// ══════════ Palette de commandes (Ctrl+Maj+K) ══════════
+let palSel=0,palItems=[];
+function paletteAll(){const it=[
+ ['＋','Nouvelle conversation','Ctrl+K',()=>newChat()],
+ ['📞','Appeler JARVIS','Appel',()=>startCall()],
+ ['🎧','Mode mains libres','Voix',()=>$('#handsFree').click()],
+ ['🎵','Mettre de la musique','Musique',()=>{input.value='Mets de la musique';form.requestSubmit()}],
+ ['◈','Mémoire de JARVIS','',showMemory],['⚙','Paramètres et voix','',showSettings],['⌁','Diagnostic système','',showDiagnostics],
+ ['⇩','Exporter la conversation ouverte','.md',exportCurrent],['🔊','Activer / couper la lecture vocale','Voix',()=>$('#voiceToggle').click()],['■','Couper la voix','Échap',()=>stopSpeech()]];
+ [['aurore','Aurore'],['ambre','Ambre'],['emeraude','Émeraude'],['rose','Rose']].forEach(([k,l])=>it.push(['●','Couleur : '+l,'Thème',()=>{prefs.set('accent',k);applyPrefs();pickCols();toast('Couleur '+l)}]));
+ conversations.slice(0,60).forEach(c=>it.push(['💬',c.title,'Conversation',()=>openConversation(c.id)]));return it}
+function paletteRender(){const q=normCommand($('#palInput').value);const words=q.split(' ').filter(Boolean);
+ palItems=paletteAll().filter(([,l,k])=>{const n=normCommand(l+' '+k);return words.every(w=>n.includes(w))}).slice(0,12);palSel=Math.min(palSel,Math.max(0,palItems.length-1));
+ $('#palList').innerHTML=palItems.length?palItems.map(([i,l,k],n)=>`<div class="pal-item${n===palSel?' sel':''}" data-n="${n}"><span class="pal-ico">${esc(i)}</span><span class="pal-lbl">${esc(l)}</span><span class="pal-key">${esc(k)}</span></div>`).join(''):'<div class="history-empty">Aucun résultat</div>';
+ $$('#palList .pal-item').forEach(el=>{el.addEventListener('mousemove',()=>{palSel=+el.dataset.n;$$('#palList .pal-item').forEach((x,i)=>x.classList.toggle('sel',i===palSel))});el.addEventListener('click',()=>paletteRun(+el.dataset.n))})}
+function paletteRun(n){const it=palItems[n];if(!it)return;closePalette();setTimeout(()=>it[3](),30)}
+function openPalette(){$('#palBack').classList.add('show');$('#palInput').value='';palSel=0;paletteRender();setTimeout(()=>$('#palInput').focus(),20)}
+function closePalette(){$('#palBack').classList.remove('show')}
+$('#palBtn').addEventListener('click',openPalette);$('#palBack').addEventListener('click',e=>{if(e.target===$('#palBack'))closePalette()});
+$('#palInput').addEventListener('input',()=>{palSel=0;paletteRender()});
+$('#palInput').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();palSel=Math.min(palItems.length-1,palSel+1);paletteRender()}else if(e.key==='ArrowUp'){e.preventDefault();palSel=Math.max(0,palSel-1);paletteRender()}else if(e.key==='Enter'){e.preventDefault();paletteRun(palSel)}else if(e.key==='Escape'){e.preventDefault();closePalette()}});
+// ══════════ Commandes « / » dans la zone de saisie ══════════
+const SLASH=[['/appel','Lancer un appel vocal',()=>startCall()],['/nouveau','Nouvelle conversation',()=>newChat()],['/musique','Mettre de la musique',()=>{input.value='Mets de la musique';form.requestSubmit()}],['/memoire','Ouvrir la mémoire',()=>showMemory()],['/voix','Activer / couper la voix',()=>$('#voiceToggle').click()],['/reglages','Paramètres et voix',()=>showSettings()],['/exporter','Exporter la conversation',()=>exportCurrent()],['/commandes','Palette de commandes',()=>openPalette()]];
+let slashSel=0,slashList=[];
+function slashRender(){const v=input.value;const m=/^\/([a-zé]*)$/i.exec(v);if(!m){$('#slashMenu').classList.remove('show');slashList=[];return}
+ slashList=SLASH.filter(([c])=>normCommand(c).startsWith(normCommand(v)));slashSel=Math.min(slashSel,Math.max(0,slashList.length-1));
+ if(!slashList.length){$('#slashMenu').classList.remove('show');return}
+ $('#slashMenu').innerHTML=slashList.map(([c,d],i)=>`<div class="slash-item${i===slashSel?' sel':''}" data-i="${i}"><b>${c}</b><span>${d}</span></div>`).join('');$('#slashMenu').classList.add('show');
+ $$('#slashMenu .slash-item').forEach(el=>el.addEventListener('mousedown',e=>{e.preventDefault();slashRun(+el.dataset.i)}))}
+function slashRun(i){const c=slashList[i];if(!c)return;input.value='';resizeInput();$('#counter').textContent='0/4000';slashRender();c[2]()}
+input.addEventListener('input',()=>{slashSel=0;slashRender()});
+input.addEventListener('keydown',e=>{if(!slashList.length||!$('#slashMenu').classList.contains('show'))return;
+ if(e.key==='ArrowDown'){e.preventDefault();e.stopImmediatePropagation();slashSel=(slashSel+1)%slashList.length;slashRender()}
+ else if(e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();slashSel=(slashSel-1+slashList.length)%slashList.length;slashRender()}
+ else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();slashRun(slashSel)}
+ else if(e.key==='Escape'){e.stopImmediatePropagation();input.value='';slashRender()}},true);
+// ══════════ Accueil : reprendre une conversation ══════════
+function renderRecents(){const host=$('#recents');if(!host)return;const list=conversations.filter(c=>c.messages.some(m=>m.role!=='note')).slice(0,3);
+ host.innerHTML=list.length?'<div class="recents-label">REPRENDRE</div>'+list.map(c=>`<button class="recent" data-id="${esc(c.id)}"><b></b><small>${esc(relTime(c.updated))} · ${c.messages.filter(m=>m.role!=='note').length} messages</small></button>`).join(''):'';
+ host.querySelectorAll('.recent').forEach((b,i)=>{b.querySelector('b').textContent=list[i].title;b.addEventListener('click',()=>openConversation(b.dataset.id))})}
+function relTime(ts){const s=Math.max(0,(Date.now()-(ts||0))/1000);if(s<90)return 'à l’instant';if(s<3600)return Math.round(s/60)+' min';if(s<86400)return Math.round(s/3600)+' h';const d=Math.round(s/86400);return d===1?'hier':d+' j'}
 applyPrefs();
 loadConvos();loadHudMemory();if(conversations.length){activeId=conversations[0].id;openConversation(activeId)}else showWelcome();
 </script></body></html>

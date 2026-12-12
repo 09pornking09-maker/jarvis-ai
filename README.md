@@ -10,7 +10,7 @@ Les MP3 restent dans la Release publique `music-v1` du dépôt `09pornking09-mak
    - **Bindings → D1** : `DB` (déjà présent). Les tables sont créées automatiquement au premier appel, rien à lancer.
 3. Ouvre le site : écran de connexion → mot de passe → session de 30 jours sur l'appareil (cookie HttpOnly).
 
-Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REASONING` (`low` par défaut, `medium`/`high` = plus de réflexion mais plus lent), `SESSION_SECRET` (secret de signature distinct du mot de passe), `EDGE_TTS_CHROMIUM`, `EDGE_TTS_TIMEOUT_MS`.
+Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REASONING` (`low` par défaut, `medium`/`high` = plus de réflexion mais plus lent), `SESSION_SECRET` (secret de signature distinct du mot de passe).
 
 ## Ce qui a changé
 **Sécurité**
@@ -30,12 +30,15 @@ Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REA
 - En appel, JARVIS adopte un ton chill, tutoie, répond en 1 à 3 phrases sans listes ni symboles. Si tu utilises des haut-parleurs, mets Paramètres → « Couper JARVIS à la voix » sur **Prudente** (le casque est le plus fiable) ; le toucher et Espace coupent toujours.
 - Nécessite Chrome ou Edge (reconnaissance vocale du navigateur) et l'autorisation du micro.
 
-**Voix**
-- Nouvelle voix par défaut : **Rémy** (`fr-FR-RemyMultilingualNeural`), plus grave et plus naturelle ; repli automatique sur **Henri** si le service refuse Rémy, puis sur la voix du navigateur. Réglages : voix, tonalité (naturelle / grave / très grave), débit (posé par défaut).
-- Bouton **■ Couper la voix** visible dès que JARVIS parle dans le chat ; Échap coupe aussi.
-- Lecture dès la première phrase (coupée plus tôt à la virgule si elle est longue), phrase suivante préchargée, musique baissée pendant que JARVIS parle.
+**Voix (celle de ton navigateur, aucun service externe)**
+- JARVIS parle avec les voix françaises de Chrome / Edge / Safari : rien à installer, aucune clé, aucune route serveur, ça marche partout où le navigateur a une voix.
+- Paramètres → **Voix de JARVIS** : « Auto » choisit la voix la plus naturelle et la plus masculine disponible, ou tu en choisis une dans la liste (chaque changement joue un petit test). **Tonalité** (naturelle, grave, très grave, abyssale) et **débit** (très posé → très rapide ; « posé » par défaut pour l'ambiance chill).
+- Limite honnête : le navigateur décide de ce que la tonalité change vraiment. Certaines voix en ligne de Google ignorent la hauteur ; pour une voix plus grave, essaie une autre voix de la liste puis « Très grave ».
+- Bouton **■ Couper la voix** dès que JARVIS parle dans le chat ; Échap coupe aussi. Lecture dès la première phrase, musique baissée pendant que JARVIS parle.
 
 **Interface**
+- **Palette de commandes** (`Ctrl+Maj+K` ou bouton ⌘) : tout faire au clavier (appel, réglages, couleurs, retrouver une conversation). Tape **/** dans la saisie pour les commandes rapides (/appel, /musique, /memoire…).
+- Historique détaillé (nombre de messages, ancienneté), « Reprendre » les dernières conversations depuis l'accueil, animations d'apparition des messages, indicateur sonore dans la barre d'état.
 - Accueil « tableau de bord » : horloge, compteurs (conversations, messages, souvenirs, voix), raccourcis, 8 idées de départ. Barre d'état vivante (J'ÉCOUTE / RÉFLEXION / JE PARLE), heure et nombre de mots sur chaque réponse, note « 📞 Appel · durée » dans l'historique, réglages regroupés.
 - Rendu complet des réponses : titres, listes numérotées, tableaux, citations, liens, code coloré avec bouton Copier (le HTML éventuel est neutralisé).
 - Historique groupé (Épinglées, Aujourd'hui, Hier…), épingler / renommer / supprimer, recherche dans le contenu des conversations, titres générés automatiquement par une petite IA Groq (`llama-3.1-8b-instant`, modifiable via `GROQ_TITLE_MODEL`).
@@ -46,11 +49,11 @@ Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REA
 - Installable comme application, fonctionne en coquille hors ligne (l'IA, elle, demande Internet), touches multimédia / écran verrouillé pour la musique, accessibilité clavier, animations coupées si le système le demande, déconnexion dans Paramètres.
 - Bugs corrigés : virgules parasites dans le diagnostic, parenthèse CSS en trop, boutons d'historique invisibles sur téléphone.
 
-## Si la voix ne répond plus
-La voix (Rémy, ou Henri en repli) utilise le service « Lecture à voix haute » d'Edge, **non documenté officiellement** : Microsoft peut changer son protocole. Ouvre Diagnostic système (⌁) ou `https://TON-SITE/api/tts` une fois connecté : `trace.attempts[].status` donne le code renvoyé (403 = jeton/protocole refusé, 429 = trop de requêtes). Pendant ce temps le texte et la voix du navigateur continuent de fonctionner. Une panne durable demande une mise à jour de `EDGE_TTS`/du jeton dans `_worker.js`.
+## Si JARVIS ne parle pas
+Vérifie Diagnostic système (⌁) → « Voix de JARVIS ». Si le navigateur n'a aucune voix française, JARVIS utilise sa voix par défaut (peut être en anglais) : installe une voix française dans les réglages du système ou change de navigateur. Le texte, lui, marche toujours.
 
 ## Tests (hors dépôt, dossier `jarvis-tests`)
 - `node --test jarvis.test.mjs` : 16 tests **simulés** (Groq et D1 sont de faux objets) — authentification, brute-force, streaming, mémoire, en-têtes.
 - `node ui.test.cjs index.html capture.png` : 20 vérifications **simulées** du frontend dans Chromium (backend factice) : connexion, streaming, voix par phrases, Markdown, sécurité HTML, historique, édition.
-- `JARVIS_URL=https://ton-site JARVIS_PASSWORD=… node live-check.mjs` : **vrais tests réseau** sur le site déployé (Groq, D1, voix). Seul celui-ci prouve que la voix et l'IA fonctionnent réellement.
-- Pour cette version : tests simulés dans Chromium (faux micro, fausse reconnaissance vocale, faux backend) du mode appel, de la coupure et des réglages, et test simulé du Worker (choix de la voix, repli Rémy → Henri). **Non testé en réel** : la voix Rémy sur le vrai service Edge et la coupure à la voix avec de vrais haut-parleurs.
+- `JARVIS_URL=https://ton-site JARVIS_PASSWORD=… node live-check.mjs` : **vrais tests réseau** sur le site déployé (Groq, D1). La voix ne passe plus par le serveur : à écouter directement dans Paramètres.
+- Pour cette version : tests simulés dans Chromium (faux micro, fausse reconnaissance vocale, fausse synthèse vocale, faux backend) du mode appel, de la coupure, de la palette et des réglages. **Non testé en réel** : le rendu des voix Chrome sur ton appareil et la coupure à la voix avec de vrais haut-parleurs.
