@@ -914,7 +914,8 @@ function splitSentences(text,max=260){const out=[];const parts=cleanSpeech(text)
 let frVoices=[],voiceWarned=false;
 function loadVoices(){try{frVoices=(speechSynthesis.getVoices()||[]).filter(v=>/^fr/i.test(v.lang))}catch{frVoices=[]}}
 try{loadVoices();speechSynthesis.addEventListener('voiceschanged',()=>{loadVoices();if(typeof renderHUD==='function')renderHUD()})}catch{}
-function voiceScore(v){const n=v.name;let s=0;if(/^fr[-_]FR/i.test(v.lang))s+=2;if(/Henri|Remy|Rémy|Paul|Thomas|Antoine|Claude|Daniel|Male|Homme/i.test(n))s+=6;if(/Natural|Neural|Online/i.test(n))s+=4;if(/Google/i.test(n))s+=3;if(/Hortense|Julie|Denise|Eloise|Éloïse|Brigitte|Sylvie|Female|Femme|Amelie|Amélie|Audrey|Lea|Léa/i.test(n))s-=5;return s}
+function voiceScore(v){const n=v.name;let s=0;if(/^fr[-_]FR/i.test(v.lang))s+=2;if(/Henri|x-frb|x-frd|frb-|frd-/i.test(n+' '+(v.voiceURI||'')))s+=14;if(/Remy|Rémy|Paul|Thomas|Antoine|Claude|Daniel|Male|Homme/i.test(n))s+=8;if(/Natural|Neural|Online/i.test(n))s+=4;if(/Google/i.test(n))s+=3;if(/Hortense|Julie|Denise|Eloise|Éloïse|Brigitte|Sylvie|Female|Femme|Amelie|Amélie|Audrey|Lea|Léa/i.test(n))s-=5;return s}
+const isMaleVoice=v=>!!v&&/Henri|x-frb|x-frd|frb-|frd-|Remy|Rémy|Paul|Thomas|Antoine|Claude|Daniel|Male|Homme/i.test(v.name+' '+(v.voiceURI||''));
 function pickVoice(){const want=prefs.get('bvoice','auto');if(want!=='auto'){const v=frVoices.find(x=>x.voiceURI===want||x.name===want);if(v)return v}return[...frVoices].sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null}
 // Lit une phrase et se termine quand elle est finie (ou si on coupe). Le chronomètre de sécurité évite
 // qu'une voix qui n'appelle jamais « fin » bloque la file.
@@ -922,7 +923,7 @@ function speakSentence(text,token,hooks){return new Promise(resolve=>{if(token!=
  if(!voiceWarned&&!frVoices.length){voiceWarned=true;toast('Aucune voix française trouvée sur cet appareil : j’utilise la voix par défaut.')}
  let done=false,wd=null;const fin=()=>{if(done)return;done=true;clearTimeout(wd);resolve()};
  const go=()=>{if(token!==speakToken)return fin();try{speechSynthesis.resume()}catch{}
-  const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=ttsRate();u.pitch=ttsPitch();u.volume=1;
+  const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=ttsRate();u.pitch=isMaleVoice(v)?ttsPitch():Math.max(.5,ttsPitch()-.12);u.volume=1;
   u.onboundary=()=>{voicePulse=1};u.onend=fin;u.onerror=fin;
   wd=setTimeout(()=>{try{speechSynthesis.cancel()}catch{}fin()},Math.max(6000,text.length*170/Math.max(.5,ttsRate())));
   try{speechSynthesis.speak(u)}catch{fin()}};
@@ -976,7 +977,7 @@ function showSettings(){
  modal('Paramètres',`
  <div class="setgroup">Voix et appel</div>
  <div class="setting-row"><div><label>Lecture vocale des réponses</label><small>Dans le chat texte (l'appel parle toujours)</small></div><button class="toolbtn ${voiceEnabled?'on':''}" id="settingVoice">${voiceEnabled?'Activée':'Désactivée'}</button></div>
-<div class="setting-row"><div><label>Voix de JARVIS</label><small>Voix de ton navigateur. « Auto » choisit la plus naturelle et la plus grave</small></div>${sel('setVoice',[['auto','Auto (recommandé)'],...frVoices.map(v=>[v.voiceURI,v.name+(v.localService?'':' · en ligne')])],prefs.get('bvoice','auto'))}</div>
+<div class="setting-row"><div><label>Voix de JARVIS</label><small>Voix de ton navigateur. « Auto » choisit la plus naturelle et la plus grave</small></div>${sel('setVoice',[['auto','Auto (recommandé)'],...frVoices.map(v=>[v.voiceURI,(isMaleVoice(v)?'♂ ':'')+v.name+(v.localService?'':' · en ligne')])],prefs.get('bvoice','auto'))}</div>
  <div class="setting-row"><div><label>Tonalité</label><small>Plus c'est grave, plus la voix est profonde (selon la voix choisie)</small></div>${sel('setPitch',[[1,'Naturelle'],[.85,'Grave'],[.7,'Très grave'],[.55,'Abyssale']],ttsPitch())}</div>
  <div class="setting-row"><div><label>Débit</label><small>Posé = ambiance chill</small></div>${sel('setRate',[[.8,'Très posé'],[.92,'Posé'],[1.05,'Normal'],[1.2,'Rapide'],[1.4,'Très rapide']],ttsRate())}</div>
  <div class="setting-row"><div><label>Couper JARVIS à la voix</label><small>Pendant l'appel. Au casque c'est le plus fiable ; avec haut-parleurs, choisis « Prudente »</small></div>${sel('setSens',[['normal','Normale'],['strict','Prudente'],['off','Désactivée (toucher seulement)']],prefs.get('sens','normal'))}</div>
