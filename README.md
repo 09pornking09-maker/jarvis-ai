@@ -37,8 +37,13 @@ Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REA
 - Bouton **■ Couper la voix** dès que JARVIS parle dans le chat ; Échap coupe aussi. Lecture dès la première phrase, musique baissée pendant que JARVIS parle.
 
 **Interface (design « Aurore », entièrement refait)**
-- Fond **clair et lumineux** (dégradé pastel) avec un mode **Nuit** ; réglage Automatique / Jour / Nuit dans Paramètres. Couleurs : Aurore (bleu → violet → rose), Soleil, Menthe, Bonbon.
-- **Plus de barre latérale fixe** : bouton ☰ en haut à gauche, le menu (conversations, mémoire, paramètres, diagnostic) glisse en tiroir. Messages de JARVIS en bulles de verre, les tiens en bulles dégradées, zone de saisie en pilule flottante.
+- Fond **clair et vivant** (aurore animée, grain, halo qui suit le curseur) ou mode **Nuit** ; menu en **tiroir** (☰), bulles de verre, saisie en pilule avec bordure lumineuse.
+- **Paramètres en 5 onglets** :
+  - *Apparence* : 8 looks prêts à l'emploi (Aurore, Néon nuit, Papier, Océan, Lave, Sakura, Forêt, Terminal), 9 palettes, thème Auto/Jour/Nuit, fond (aurore, dégradé, étoiles, grille, uni), style de l'orbe (sphère, anneaux, particules), police, taille du texte, bulles, coins, largeur, densité, effet verre, effets lumineux, animations.
+  - *Accueil et chat* : ton prénom (salutation personnalisée), heure, bilan, idées de départ, pastille JARVIS, heures, note du bas, touche Entrée / Ctrl+Entrée.
+  - *JARVIS* : personnalité (chill, pro, drôle, ultra concis, coach, prof), longueur des réponses, tutoiement/vouvoiement. Ces choix sont envoyés au serveur (champ `style`, filtré côté Worker, jamais de texte libre sauf le prénom nettoyé).
+  - *Voix et appel* : voix (♂ = masculine, choisie par défaut), tonalité, débit, test, coupure à la voix, sous-titres.
+  - *Données* : exports, export/import des réglages, remise à zéro, raccourcis, déconnexion.
 - Accueil : salutation selon l'heure, un grand **orbe vivant** qui suit ton curseur, pulse quand JARVIS parle et sert de bouton d'appel, une phrase de bilan (conversations, messages, souvenirs, voix), des idées de départ en pastilles.
 - Mode appel plein écran avec l'orbe qui change de couleur selon l'état, sous-titres en grand, boutons micro, couper, sous-titres, raccrocher.
 - **Palette de commandes** (`Ctrl+Maj+K` ou bouton ⌘) et commandes rapides en tapant **/** dans la saisie (/appel, /musique, /memoire…).

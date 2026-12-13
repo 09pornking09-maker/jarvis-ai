@@ -126,7 +126,33 @@ async function handleLogin(request, env) {
 }
 
 // ───────────────────────────── Chat (streaming Groq) ─────────────────────────────
-function buildSystemPrompt(memoryContext, voice, call) {
+// Préférences de personnalité envoyées par le navigateur (valeurs filtrées : jamais de texte libre brut).
+const PERSONAS = {
+  chill: "Personnalité : posé, chill, chaleureux, un brin d'humour discret.",
+  pro: "Personnalité : professionnel, précis, structuré, sans familiarité.",
+  drole: "Personnalité : drôle, joueur, ironique avec bienveillance, sans jamais sacrifier la justesse.",
+  concis: "Personnalité : ultra concis, va droit au but, aucune formule de politesse inutile.",
+  coach: "Personnalité : coach motivant, encourageant, qui propose des prochaines étapes concrètes.",
+  prof: "Personnalité : pédagogue patient, explique pas à pas avec des exemples simples.",
+};
+const LENGTHS = {
+  court: "Longueur : réponses courtes (1 à 4 phrases) sauf demande contraire.",
+  normal: "",
+  detaille: "Longueur : réponses détaillées et complètes quand le sujet le permet.",
+};
+export function styleInstructions(style) {
+  if (!style || typeof style !== "object") return "";
+  const out = [];
+  if (PERSONAS[style.persona]) out.push(PERSONAS[style.persona]);
+  if (LENGTHS[style.length]) out.push(LENGTHS[style.length]);
+  if (style.address === "vous") out.push("Vouvoie l'utilisateur.");
+  else if (style.address === "tu") out.push("Tutoie l'utilisateur.");
+  const name = typeof style.name === "string" ? style.name.replace(/[^\p{L}\p{N} '’-]/gu, "").trim().slice(0, 30) : "";
+  if (name) out.push(`L'utilisateur souhaite être appelé « ${name} ».`);
+  return out.length ? "\nPréférences de l'utilisateur :\n" + out.join("\n") + "\n" : "";
+}
+
+function buildSystemPrompt(memoryContext, voice, call, style) {
   const now = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Europe/Paris" }).format(new Date());
   const callStyle = `
 MODE APPEL VOCAL (très important) : tu es en pleine conversation à voix haute, comme un appel avec un ami posé. Ta voix est grave, tranquille et agréable, ton ton est chill, détendu, chaleureux. Tutoie l'utilisateur (sauf s'il te vouvoie). Parle comme on parle vraiment : phrases courtes et naturelles, une à trois phrases la plupart du temps, des petites transitions orales (« ok », « je vois », « carrément », « ça marche ») sans en abuser. Jamais de listes, de titres, de tableaux, de markdown, d'emoji, de symboles ni d'URL : uniquement des phrases qui se lisent bien à voix haute. Pas de longs préambules, pas de « en tant qu'IA ». Réponds d'abord à la question, puis propose d'aller plus loin seulement si c'est utile. Si l'utilisateur t'a coupé la parole, enchaîne naturellement sans t'excuser longuement. Garde ton esprit JARVIS : précis, un humour discret, mais surtout détendu.
@@ -137,7 +163,7 @@ La réponse sera lue à voix haute : sois concis (quelques phrases), détendu et
   return `Tu es J.A.R.V.I.S., un assistant personnel avancé, élégant, calme, fiable et légèrement ironique, avec une présence de majordome technologique inspirée des assistants de science-fiction sans imiter une réplique ou un personnage existant. Tu t’adresses à l’utilisateur en français sauf demande contraire. Tu gardes un esprit JARVIS : précis, proactif, courtois, un humour sec mais discret, jamais bizarre ni excessivement théâtral. Tu peux dire « Bien reçu », « Je m’en occupe », « À votre service » avec parcimonie. Réponds clairement, avec une structure utile, des détails quand ils sont demandés et sans jargon gratuit. N’invente jamais une action, un accès ou une information. Tu n'as accès ni à Internet ni à des outils en direct : si une information peut avoir changé récemment, dis-le au lieu de deviner. Pour les demandes pratiques, propose des étapes concrètes. Quand l’utilisateur demande explicitement de retenir une information, confirme-le simplement.
 
 Date et heure actuelles (Paris) : ${now}.
-${call ? callStyle : voice ? voiceStyle : ""}
+${call ? callStyle : voice ? voiceStyle : ""}${styleInstructions(style)}
 Souvenirs enregistrés :
 ${memoryContext || "Aucun souvenir enregistré pour le moment."}
 
@@ -226,7 +252,7 @@ async function handleChat(request, env, ctx) {
   } catch { /* la mémoire est un bonus : le chat doit marcher même si D1 hoquette */ }
 
   const call = body.call === true;
-  const messages = [{ role: "system", content: buildSystemPrompt(memoryContext, body.voice === true || call, call) }, ...conversation];
+  const messages = [{ role: "system", content: buildSystemPrompt(memoryContext, body.voice === true || call, call, body.style) }, ...conversation];
   const effort = env.GROQ_REASONING || "low"; // "low" = réponses vives ; "medium"/"high" = plus de réflexion
   let upstream;
   try {
