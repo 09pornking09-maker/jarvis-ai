@@ -122,7 +122,7 @@ body.listening .core{box-shadow:0 0 20px #8ceaff,0 0 65px rgba(90,170,255,.6)}
 .login-card{width:min(380px,100%);text-align:center;padding:30px 26px;border:1px solid rgba(112,163,205,.2);border-radius:20px;background:linear-gradient(145deg,#141b26,#10151d);box-shadow:0 25px 80px #000a}
 .login-card h2{margin:14px 0 4px;font-size:15px;letter-spacing:3px}
 .login-card p{margin:0 0 18px;color:#8794a5;font-size:12px}
-.login-card input{width:100%;background:#0b1118;border:1px solid #2b3945;border-radius:11px;padding:12px 14px;outline:0;text-align:center;font-size:15px}
+.login-card input+input{margin-top:10px}.login-card input{width:100%;background:#0b1118;border:1px solid #2b3945;border-radius:11px;padding:12px 14px;outline:0;text-align:center;font-size:15px}
 .login-card input:focus{border-color:#58caff}
 .login-card button{width:100%;margin-top:12px;padding:12px}
 .login-err{min-height:18px;margin-top:10px;font-size:12px;color:#f47767}
@@ -833,7 +833,7 @@ html[data-mode=light] .welcome h1 #greet{filter:saturate(1.35) brightness(.82)}
 </div>
 <div class="pal-back" id="palBack"><div class="pal" role="dialog" aria-label="Palette de commandes"><input id="palInput" placeholder="Que veux-tu faire ? Conversation, réglage, appel…" autocomplete="off"><div id="palList"></div><div class="pal-foot">↑↓ naviguer · Entrée choisir · Échap fermer</div></div></div>
 <div class="modal-back" id="modalBack"><section class="modal"><header class="modal-head"><h2 id="modalTitle">Paramètres</h2><button class="modal-close" id="modalClose">✕</button></header><div class="modal-body" id="modalBody"></div><div class="modal-footer" id="modalFooter"></div></section></div><div class="toast" id="toast"></div>
-<div class="login-back" id="loginBack"><form class="login-card" id="loginForm" autocomplete="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="jlogo" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38f2ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="#07070d"/><path d="M256 52 433 154V358L256 460 79 358V154Z" fill="none" stroke="url(#lgB)" stroke-width="24" stroke-linejoin="round"/><path d="M196 150H340V292C340 350 303 384 250 384C204 384 172 357 166 312L222 300C225 320 235 330 252 330C272 330 282 316 282 290V202H196Z" fill="url(#lgB)"/></svg><h2>J.A.R.V.I.S.</h2><p>Accès privé — saisissez le mot de passe.</p><input type="text" name="username" value="owner" autocomplete="username" hidden><input id="loginPass" type="password" name="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="primary" type="submit" id="loginBtn">Déverrouiller</button><div class="login-err" id="loginErr" role="alert"></div></form></div>
+<div class="login-back" id="loginBack"><form class="login-card" id="loginForm" autocomplete="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="jlogo" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38f2ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="#07070d"/><path d="M256 52 433 154V358L256 460 79 358V154Z" fill="none" stroke="url(#lgB)" stroke-width="24" stroke-linejoin="round"/><path d="M196 150H340V292C340 350 303 384 250 384C204 384 172 357 166 312L222 300C225 320 235 330 252 330C272 330 282 316 282 290V202H196Z" fill="url(#lgB)"/></svg><h2>J.A.R.V.I.S.</h2><p><span id="loginHint">Connecte-toi à ton compte.</span></p><input id="loginUser" type="text" name="username" placeholder="Nom du compte (vide = propriétaire)" autocomplete="username" autocapitalize="none" maxlength="20"><input id="loginPass" type="password" name="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="primary" type="submit" id="loginBtn">Déverrouiller</button><button class="secondary" type="button" id="signupToggle">Créer un compte</button><div class="login-err" id="loginErr" role="alert"></div></form></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const conversationEl=$('#conversation'),welcome=$('#welcome'),input=$('#message'),form=$('#chatForm'),sendBtn=$('#sendBtn'),historyEl=$('#history'),crumb=$('#crumbTitle'),toastEl=$('#toast');
@@ -845,13 +845,19 @@ const _fetch=window.fetch.bind(window);
 let loginWaiters=[];
 window.fetch=async(input,init)=>{let res=await _fetch(input,init);const u=typeof input==='string'?input:input.url;if(res.status===401&&/\/api\/(chat|memory|tts)/.test(u)){await requireLogin();res=await _fetch(input,init)}return res};
 function requireLogin(){return new Promise(resolve=>{loginWaiters.push(resolve);$('#loginBack').classList.add('show');setTimeout(()=>$('#loginPass').focus(),50)})}
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#loginBtn'),err=$('#loginErr');btn.disabled=true;err.textContent='';try{const r=await _fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#loginPass').value})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Connexion refusée');$('#loginPass').value='';$('#loginBack').classList.remove('show');loginWaiters.splice(0).forEach(f=>f());toast('Accès autorisé');loadHudMemory()}catch(x){err.textContent=x.message}finally{btn.disabled=false}});
-(async()=>{try{const d=await(await _fetch('/api/session')).json();if(d.configured&&!d.authenticated)requireLogin()}catch{}})();
+let signupMode=false;
+$('#signupToggle').addEventListener('click',()=>{signupMode=!signupMode;$('#loginBtn').textContent=signupMode?'Créer mon compte':'Déverrouiller';$('#signupToggle').textContent=signupMode?'J’ai déjà un compte':'Créer un compte';$('#loginHint').textContent=signupMode?'Choisis un nom et un mot de passe (8 caractères minimum).':'Connecte-toi à ton compte.';$('#loginUser').placeholder=signupMode?'Nom du compte':'Nom du compte (vide = propriétaire)';$('#loginPass').autocomplete=signupMode?'new-password':'current-password';$('#loginErr').textContent=''});
+// Chaque compte a ses propres conversations sur l'appareil.
+function convoKey(){const u=localStorage.getItem('jarvis_user')||'owner';return u==='owner'?'jarvis_conversations':'jarvis_conversations_'+u}
+let shownKey=convoKey();
+function useAccount(user){localStorage.setItem('jarvis_user',user);if(convoKey()!==shownKey){location.reload();return true}return false}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#loginBtn'),err=$('#loginErr');btn.disabled=true;err.textContent='';try{const r=await _fetch(signupMode?'/api/signup':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#loginUser').value,password:$('#loginPass').value})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Connexion refusée');$('#loginPass').value='';if(useAccount(d.user||'owner'))return;$('#loginBack').classList.remove('show');loginWaiters.splice(0).forEach(f=>f());toast('Accès autorisé');loadHudMemory()}catch(x){err.textContent=x.message}finally{btn.disabled=false}});
+(async()=>{try{const d=await(await _fetch('/api/session')).json();if(d.authenticated)useAccount(d.user||'owner');else if(d.configured)requireLogin()}catch{}})();
 
 function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>toastEl.classList.remove('show'),2300)}
 function uid(){return 'c_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
-function saveConvos(){localStorage.setItem('jarvis_conversations',JSON.stringify(conversations))}
-function loadConvos(){try{conversations=JSON.parse(localStorage.getItem('jarvis_conversations')||'[]')}catch{conversations=[]}renderHistory()}
+function saveConvos(){localStorage.setItem(shownKey,JSON.stringify(conversations))}
+function loadConvos(){try{conversations=JSON.parse(localStorage.getItem(shownKey)||'[]')}catch{conversations=[]}renderHistory()}
 function newChat(){stopSpeech();activeId=null;showWelcome();renderHistory();input.focus()}
 function showWelcome(){welcome.classList.remove('hidden');conversationEl.classList.remove('active');conversationEl.innerHTML='';crumb.textContent='Accueil'}
 function titleFor(text){return text.replace(/\s+/g,' ').trim().slice(0,40)||'Conversation'}
@@ -1205,7 +1211,7 @@ function showSettings(){
   <div class="setting-row"><div><label>Tout remettre par défaut</label><small>Apparence, affichage, personnalité et voix</small></div><button class="secondary" id="resetPrefs">Réinitialiser</button></div>
   <div class="setgroup">Aide</div>
   <div class="setting-row"><div><label>Raccourcis clavier</label><small><b>Ctrl+K</b> nouvelle conversation · <b>Ctrl+/</b> saisie · <b>Ctrl+Maj+K</b> palette de commandes · tape <b>/</b> dans la saisie · <b>Échap</b> arrêter / fermer<br>En appel : <b>Espace</b> couper JARVIS · <b>M</b> micro · <b>Échap</b> raccrocher</small></div></div>
-  <div class="setting-row"><div><label>Session</label><small>Verrouiller JARVIS sur cet appareil</small></div><button class="secondary" id="logoutBtn">Se déconnecter</button></div>
+  <div class="setting-row"><div><label>Session</label><small>Se déconnecter ou changer de compte</small></div><button class="secondary" id="logoutBtn">Se déconnecter</button></div>
  </div>`,[{text:'Terminé',cls:'primary',fn:closeModal}]);
  const body=$('#modalBody');
  body.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{settingsTab=b.dataset.tab;body.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));body.querySelectorAll('.tabpane').forEach(x=>x.classList.toggle('on',x.dataset.pane===settingsTab));body.scrollTop=0});

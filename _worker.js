@@ -9,8 +9,7 @@ const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const MAX_MESSAGE_CHARS = 8000;
 const SESSION_COOKIE = "jarvis_session";
 const SESSION_TTL_S = 30 * 24 * 3600;
-const LOGIN_WINDOW_S = 15 * 60;
-const LOGIN_MAX_FAILS = 8;
+const USER_RE = /^[a-z0-9_-]{3,20}$/;
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...extra } });
@@ -42,20 +41,21 @@ async function safeEqual(secret, a, b) {
   for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
   return diff === 0;
 }
-export async function createSessionToken(env, nowMs = Date.now()) {
-  const exp = Math.floor(nowMs / 1000) + SESSION_TTL_S;
-  const payload = `v1.${exp}`;
+export async function createSessionToken(env, user = "owner", nowMs = Date.now()) {
+  const payload = `v2.${user}.${Math.floor(nowMs / 1000) + SESSION_TTL_S}`;
   return `${payload}.${b64url(await hmac(authSecret(env), payload))}`;
 }
+// Renvoie le nom du compte si le jeton est valide, sinon null.
 export async function verifySessionToken(env, token, nowMs = Date.now()) {
   const secret = authSecret(env);
-  if (!secret || typeof token !== "string") return false;
-  const parts = token.split(".");
-  if (parts.length !== 3 || parts[0] !== "v1" || !/^\d+$/.test(parts[1]) || !/^[\w-]+$/.test(parts[2])) return false;
-  if (Number(parts[1]) < Math.floor(nowMs / 1000)) return false;
+  if (!secret || typeof token !== "string") return null;
+  const [v, user, exp, sig, extra] = token.split(".");
+  if (extra !== undefined || v !== "v2" || !USER_RE.test(user || "") || !/^\d+$/.test(exp || "") || !/^[\w-]+$/.test(sig || "")) return null;
+  if (Number(exp) < Math.floor(nowMs / 1000)) return null;
   try {
-    return await crypto.subtle.verify("HMAC", await hmacKey(secret, ["verify"]), fromB64url(parts[2]), enc.encode(`${parts[0]}.${parts[1]}`));
-  } catch { return false; }
+    const ok = await crypto.subtle.verify("HMAC", await hmacKey(secret, ["verify"]), fromB64url(sig), enc.encode(`${v}.${user}.${exp}`));
+    return ok ? user : null;
+  } catch { return null; }
 }
 function readCookie(request, name) {
   const header = request.headers.get("Cookie") || "";
@@ -65,64 +65,66 @@ function readCookie(request, name) {
   }
   return null;
 }
-async function isAuthenticated(request, env) {
+async function sessionUser(request, env) {
   return verifySessionToken(env, readCookie(request, SESSION_COOKIE));
 }
 function cookieHeader(value, maxAge) {
   return `${SESSION_COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 }
 
-// ───────────────────────────── D1 : schéma + anti brute-force ─────────────────────────────
+// ───────────────────────────── D1 : schéma ─────────────────────────────
 let schemaReady = false;
 async function ensureSchema(env) {
   if (schemaReady || !env.DB) return;
   await env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS memories (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
-    env.DB.prepare("CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, ts INTEGER NOT NULL)"),
-    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts (ip, ts)")
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS users (username TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL)")
   ]);
   schemaReady = true;
 }
-const memoryFails = new Map(); // repli si D1 est indisponible
-async function countFails(env, ip, since) {
-  try {
-    await ensureSchema(env);
-    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND ts > ?").bind(ip, since).first();
-    return Number(row?.n || 0);
-  } catch {
-    return (memoryFails.get(ip) || []).filter(t => t > since).length;
-  }
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  return b64url(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: fromB64url(salt), iterations: 100000 }, key, 256));
 }
-async function recordFail(env, ip, now) {
-  try {
-    await ensureSchema(env);
-    await env.DB.prepare("INSERT INTO login_attempts (ip, ts) VALUES (?, ?)").bind(ip, now).run();
-    await env.DB.prepare("DELETE FROM login_attempts WHERE ts < ?").bind(now - 24 * 3600).run();
-  } catch {
-    memoryFails.set(ip, [...(memoryFails.get(ip) || []).filter(t => t > now - LOGIN_WINDOW_S), now]);
-  }
+async function openSession(env, user) {
+  return json({ ok: true, user }, 200, { "Set-Cookie": cookieHeader(await createSessionToken(env, user), SESSION_TTL_S) });
 }
-async function clearFails(env, ip) {
-  memoryFails.delete(ip);
-  try { await ensureSchema(env); await env.DB.prepare("DELETE FROM login_attempts WHERE ip = ?").bind(ip).run(); } catch {}
+async function readCredentials(request) {
+  const body = await readJson(request);
+  return {
+    user: typeof body?.username === "string" ? body.username.trim().toLowerCase() || "owner" : "owner",
+    password: typeof body?.password === "string" && body.password.length <= 256 ? body.password : "",
+  };
 }
 
 async function handleLogin(request, env) {
   if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "POST" });
   if (!env.JARVIS_PASSWORD) return json({ error: "Configuration serveur incomplète : le secret JARVIS_PASSWORD est absent." }, 500);
-  const ip = request.headers.get("CF-Connecting-IP") || "inconnu";
-  const now = Math.floor(Date.now() / 1000);
-  if (await countFails(env, ip, now - LOGIN_WINDOW_S) >= LOGIN_MAX_FAILS) {
-    return json({ error: "Trop de tentatives. Réessaie dans quelques minutes." }, 429, { "Retry-After": String(LOGIN_WINDOW_S) });
+  const { user, password } = await readCredentials(request);
+  let ok = false;
+  if (password && user === "owner") ok = await safeEqual(String(env.JARVIS_PASSWORD), password, String(env.JARVIS_PASSWORD));
+  else if (password && USER_RE.test(user)) {
+    await ensureSchema(env);
+    const row = await env.DB.prepare("SELECT salt, hash FROM users WHERE username = ?").bind(user).first();
+    if (row) ok = await safeEqual(authSecret(env), await hashPassword(password, row.salt), row.hash);
   }
-  const body = await readJson(request);
-  const password = typeof body?.password === "string" ? body.password : "";
-  if (!password || password.length > 256 || !(await safeEqual(String(env.JARVIS_PASSWORD), password, String(env.JARVIS_PASSWORD)))) {
-    await recordFail(env, ip, now);
-    return json({ error: "Mot de passe incorrect." }, 401);
-  }
-  await clearFails(env, ip);
-  return json({ ok: true }, 200, { "Set-Cookie": cookieHeader(await createSessionToken(env), SESSION_TTL_S) });
+  if (ok) return openSession(env, user);
+  await new Promise(resolve => setTimeout(resolve, 1000)); // aucun blocage, juste 1 s après une erreur
+  return json({ error: "Nom ou mot de passe incorrect." }, 401);
+}
+
+async function handleSignup(request, env) {
+  if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "POST" });
+  if (env.SIGNUP === "off") return json({ error: "La création de comptes est fermée." }, 403);
+  if (!env.JARVIS_PASSWORD || !env.DB) return json({ error: "Configuration serveur incomplète." }, 500);
+  const { user, password } = await readCredentials(request);
+  if (user === "owner" || !USER_RE.test(user)) return json({ error: "Nom : 3 à 20 lettres, chiffres, - ou _." }, 400);
+  if (password.length < 8) return json({ error: "Mot de passe : 8 caractères minimum." }, 400);
+  await ensureSchema(env);
+  const salt = b64url(crypto.getRandomValues(new Uint8Array(16)));
+  const res = await env.DB.prepare("INSERT OR IGNORE INTO users (username, salt, hash) VALUES (?, ?, ?)").bind(user, salt, await hashPassword(password, salt)).run();
+  if (!res.meta?.changes) return json({ error: "Ce nom est déjà pris." }, 409);
+  return openSession(env, user);
 }
 
 // ───────────────────────────── Chat (streaming Groq) ─────────────────────────────
@@ -234,7 +236,7 @@ async function callGroq(env, messages, effort, call = false) {
 
 const REMEMBER_RE = /^(?:jarvis[,: ]*)?(?:souviens-toi que|souviens toi que|rappelle-toi que|retiens que|mémorise que|n'oublie pas que|n’oublie pas que)\s+(.+)$/is;
 
-async function handleChat(request, env, ctx) {
+async function handleChat(request, env, ctx, user) {
   if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405, { Allow: "POST" });
   if (!env.GROQ_API_KEY || !env.DB) return json({ error: "Configuration serveur incomplète : vérifie GROQ_API_KEY et le binding DB." }, 500);
   const body = await readJson(request);
@@ -248,11 +250,11 @@ async function handleChat(request, env, ctx) {
   let memoryContext = "";
   try {
     await ensureSchema(env);
-    const saved = await env.DB.prepare("SELECT content FROM memories WHERE user_id = ? AND content NOT LIKE 'Utilisateur : %' AND content NOT LIKE 'JARVIS : %' ORDER BY id DESC LIMIT 30").bind("owner").all();
+    const saved = await env.DB.prepare("SELECT content FROM memories WHERE user_id = ? AND content NOT LIKE 'Utilisateur : %' AND content NOT LIKE 'JARVIS : %' ORDER BY id DESC LIMIT 30").bind(user).all();
     memoryContext = (saved.results || []).reverse().map(item => item.content).join("\n");
     const remembered = conversation.at(-1).content.trim().match(REMEMBER_RE);
     if (remembered && remembered[1].trim().length <= 1500) {
-      await env.DB.prepare("INSERT INTO memories (user_id, content) VALUES (?, ?)").bind("owner", remembered[1].trim()).run();
+      await env.DB.prepare("INSERT INTO memories (user_id, content) VALUES (?, ?)").bind(user, remembered[1].trim()).run();
       memoryContext = [memoryContext, remembered[1].trim()].filter(Boolean).join("\n");
     }
   } catch { /* la mémoire est un bonus : le chat doit marcher même si D1 hoquette */ }
@@ -304,24 +306,24 @@ async function handleTitle(request, env) {
   } catch { return json({ error: "Titre indisponible." }, 502); }
 }
 
-async function handleMemory(request, env) {
+async function handleMemory(request, env, user) {
   if (!env.DB) return json({ error: "Base de données indisponible." }, 500);
   try {
     await ensureSchema(env);
     if (request.method === "GET") {
-      const result = await env.DB.prepare("SELECT id, content, created_at FROM memories WHERE user_id = ? ORDER BY id DESC LIMIT 100").bind("owner").all();
+      const result = await env.DB.prepare("SELECT id, content, created_at FROM memories WHERE user_id = ? ORDER BY id DESC LIMIT 100").bind(user).all();
       return json({ memories: result.results || [] });
     }
     if (request.method === "POST") {
       const body = await readJson(request);
       if (!body || typeof body.content !== "string" || !body.content.trim() || body.content.length > 2000) return json({ error: "Souvenir invalide." }, 400);
-      await env.DB.prepare("INSERT INTO memories (user_id, content) VALUES (?, ?)").bind("owner", body.content.trim()).run();
+      await env.DB.prepare("INSERT INTO memories (user_id, content) VALUES (?, ?)").bind(user, body.content.trim()).run();
       return json({ success: true });
     }
     if (request.method === "DELETE") {
       const body = await readJson(request);
       if (!body || !Number.isInteger(body.id)) return json({ error: "Identifiant invalide." }, 400);
-      await env.DB.prepare("DELETE FROM memories WHERE id = ? AND user_id = ?").bind(body.id, "owner").run();
+      await env.DB.prepare("DELETE FROM memories WHERE id = ? AND user_id = ?").bind(body.id, user).run();
       return json({ success: true });
     }
     return json({ error: "Méthode non autorisée." }, 405, { Allow: "GET, POST, DELETE" });
@@ -380,13 +382,18 @@ export default {
         }
         if (path === "/api/health") return json({ ok: true, service: "JARVIS" });
         if (path === "/api/login") return handleLogin(request, env);
+        if (path === "/api/signup") return handleSignup(request, env);
         if (path === "/api/logout") return json({ ok: true }, 200, { "Set-Cookie": cookieHeader("", 0) });
-        if (path === "/api/session") return json({ authenticated: await isAuthenticated(request, env), configured: Boolean(env.JARVIS_PASSWORD) });
+        if (path === "/api/session") {
+          const user = await sessionUser(request, env);
+          return json({ authenticated: Boolean(user), user, configured: Boolean(env.JARVIS_PASSWORD) });
+        }
         if (PROTECTED.has(path)) {
           if (!env.JARVIS_PASSWORD) return json({ error: "Configuration serveur incomplète : le secret JARVIS_PASSWORD est absent." }, 500);
-          if (!(await isAuthenticated(request, env))) return json({ error: "Connexion requise.", login: true }, 401);
-          if (path === "/api/chat") return handleChat(request, env, ctx);
-          if (path === "/api/memory") return handleMemory(request, env);
+          const user = await sessionUser(request, env);
+          if (!user) return json({ error: "Connexion requise.", login: true }, 401);
+          if (path === "/api/chat") return handleChat(request, env, ctx, user);
+          if (path === "/api/memory") return handleMemory(request, env, user);
           return handleTitle(request, env);
         }
         return json({ error: "Route inconnue." }, 404);

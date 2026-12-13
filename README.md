@@ -15,7 +15,6 @@ Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REA
 ## Ce qui a changé
 **Sécurité**
 - Avant, `JARVIS_PASSWORD` n'était vérifié nulle part : toute personne connaissant l'URL pouvait utiliser ta clé Groq et lire/effacer ta mémoire. Maintenant `/api/chat`, `/api/memory` et `/api/tts` exigent une session signée (HMAC‑SHA256, cookie `HttpOnly; Secure; SameSite=Strict`).
-- Anti brute-force : 8 mauvais mots de passe par IP et par 15 min → blocage (compteur dans D1).
 - En-têtes de sécurité (CSP, anti-iframe, nosniff), contrôle d'origine, rôle `system` envoyé par le navigateur ignoré, taille des messages limitée.
 
 **Chat**
@@ -57,3 +56,6 @@ Vérifie Diagnostic système (⌁) → « Voix de JARVIS ». Si le navigateur n'
 - `node ui.test.cjs index.html capture.png` : 20 vérifications **simulées** du frontend dans Chromium (backend factice) : connexion, streaming, voix par phrases, Markdown, sécurité HTML, historique, édition.
 - `JARVIS_URL=https://ton-site JARVIS_PASSWORD=… node live-check.mjs` : **vrais tests réseau** sur le site déployé (Groq, D1). La voix ne passe plus par le serveur : à écouter directement dans Paramètres.
 - Pour cette version : tests simulés dans Chromium (faux micro, fausse reconnaissance vocale, fausse synthèse vocale, faux backend) du mode appel, de la coupure, de la palette et des réglages. **Non testé en réel** : le rendu des voix Chrome sur ton appareil et la coupure à la voix avec de vrais haut-parleurs.
+
+## Comptes
+Bouton « Créer un compte » sur l'écran de connexion, nombre illimité, mémoire et conversations séparées. Le propriétaire laisse le nom vide et utilise `JARVIS_PASSWORD`. Aucun blocage après des essais ratés (1 s d'attente). Variable `SIGNUP=off` pour fermer les inscriptions.
