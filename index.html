@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090c12"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171220"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes">
 <title>J.A.R.V.I.S. — Assistant personnel</title>
 <style>
 :root{--bg:#090c12;--panel:#10151d;--panel2:#141b25;--line:#263340;--text:#e9edf3;--muted:#8794a5;--cyan:#71e4ff;--blue:#36a9ff;--gold:#ffb35b;--red:#ff5547;--green:#64d9a5;--glow:rgba(67,192,255,.18)}
@@ -262,11 +262,398 @@ body.speaking .conversation .msgrow.assistant:last-child .avatar.jarvis{animatio
 .slash-item{display:flex;gap:12px;align-items:baseline;padding:8px 11px;border-radius:9px;cursor:pointer;font-size:12.5px}.slash-item b{color:var(--a1);min-width:92px;font-weight:600}.slash-item span{color:#9fb0c1}.slash-item.sel{background:rgba(60,110,160,.3)}
 .composer-shell{position:relative}
 @media(prefers-reduced-motion:reduce){.msgrow,.pal{animation:none!important}}
+/* ═══════════════════════════════════════════════════════════════
+   JARVIS v5 — « salle d'écoute de nuit »
+   Prune profond · ambre = la voix de JARVIS · turquoise = il t'écoute
+   ═══════════════════════════════════════════════════════════════ */
+:root{--bg:#171220;--panel:#1f1830;--panel2:#271f3b;--line:#3a2f55;--text:#f3ebdf;--muted:#a79bbd;--cyan:#4fd1c1;--blue:#8f7bff;--gold:#ffb347;--red:#ff7a8a;--green:#6fe0b0;--glow:rgba(255,179,71,.16);
+ --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif","Source Serif Pro",Georgia,serif;
+ --sans:ui-rounded,"SF Pro Rounded","Nunito Sans",Inter,ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+ --ink:#1b1224;--paper:#f1e6d3;--bgA:rgba(169,139,255,.20);--bgB:rgba(255,179,71,.12);--bgC:rgba(79,209,193,.10)}
+html[data-theme=minuit]{--bg:#0c1220;--panel:#121b2e;--panel2:#18233a;--line:#26385a;--text:#eaf1fb;--muted:#8fa3c0;--paper:#e6edf8;--bgA:rgba(80,140,255,.20);--bgB:rgba(255,179,71,.09);--bgC:rgba(79,209,193,.12)}
+html[data-theme=charbon]{--bg:#0e0e10;--panel:#17171a;--panel2:#1e1e22;--line:#2f2f36;--text:#f1efe9;--muted:#9c9aa6;--paper:#ece7dc;--bgA:rgba(255,255,255,.05);--bgB:rgba(255,179,71,.07);--bgC:rgba(79,209,193,.05)}
+html[data-accent=aurore]{--a1:#4fd1c1;--a2:#ffb347;--a3:#a98bff}
+html[data-accent=ambre]{--a1:#ffc27a;--a2:#ff9a5c;--a3:#ff7f8a}
+html[data-accent=emeraude]{--a1:#6fe0b0;--a2:#4fd18f;--a3:#9be7d0}
+html[data-accent=rose]{--a1:#ff8fb0;--a2:#ff9f7a;--a3:#c58bff}
+body{font-family:var(--sans);background:radial-gradient(70% 55% at 82% 0%,var(--bgA),transparent 62%),radial-gradient(55% 50% at 0% 100%,var(--bgB),transparent 62%),var(--bg)}
+body:before{display:none}
+body:after{background:radial-gradient(ellipse at 18% 30%,var(--bgA),transparent 32%),radial-gradient(ellipse at 80% 70%,var(--bgB),transparent 30%),radial-gradient(ellipse at 52% 92%,var(--bgC),transparent 30%);filter:blur(60px)}
+::selection{background:rgba(255,179,71,.35)}
+/* — barre latérale — */
+.sidebar{width:262px;background:rgba(23,18,32,.72);border-right:1px solid rgba(255,255,255,.06);padding:20px 14px 14px}
+.brand{gap:12px;margin-bottom:18px}
+.brand-name{font:600 25px/1 var(--serif);letter-spacing:-.01em;color:var(--text)}
+.brand-sub{font:12px var(--sans);letter-spacing:0;text-transform:none;color:var(--muted);margin-top:4px}
+.mini-reactor{filter:hue-rotate(0deg) saturate(1.1)}
+.newchat{border:1px solid var(--line);background:transparent;border-radius:999px;padding:11px 16px;color:var(--text);font-weight:600;box-shadow:none}
+.newchat:hover{border-color:var(--a2);background:rgba(255,179,71,.07)}
+.plus{color:var(--a2)}
+.searchbox{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;margin:12px 0 6px}
+.searchbox input{background:transparent;border:0;border-radius:0}.searchbox input:focus{box-shadow:none;border:0}
+.history .section-label,.section-label{font:12px var(--sans);letter-spacing:0;text-transform:none;color:var(--muted);padding:14px 8px 4px}
+.history-item{border-radius:10px;color:#cfc4e0;padding:9px 10px;position:relative;border:0}
+.history-item:hover{background:rgba(255,255,255,.045)}
+.history-item.active{background:rgba(255,255,255,.075);color:var(--text)}
+.history-item.active:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--a2)}
+.history-item .htitle{font-weight:500}.hmeta{color:#85799b;font-size:11px}
+.navbtn{border-radius:10px;color:#cfc4e0}.navbtn:hover{background:rgba(255,255,255,.06)}.navico{color:var(--a2)}
+.sidebar-bottom{border-top:1px solid rgba(255,255,255,.07)}
+.profile-avatar{background:linear-gradient(140deg,var(--a2),var(--a3));color:var(--ink);font-family:var(--serif);font-weight:700;border:0}
+.profile-text small{color:var(--muted)}
+/* — barre du haut — */
+.topbar{background:transparent;border-bottom:1px solid rgba(255,255,255,.05);backdrop-filter:none}
+.crumb{font-family:var(--serif);font-size:17px;color:var(--text)}.crumb b{font-weight:600}
+.iconbtn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:12px}.iconbtn:hover{color:var(--text);border-color:var(--a2);background:rgba(255,179,71,.07)}
+.callbtn-top{background:var(--a2);color:var(--ink);box-shadow:0 8px 26px rgba(255,179,71,.26);font-weight:700;font-size:13px;padding:9px 16px}
+.callbtn-top:hover{filter:none;background:color-mix(in srgb,var(--a2) 88%,white)}
+.statuspill{border:0;background:transparent;color:var(--muted);font:500 13px var(--sans);letter-spacing:0;text-transform:none;padding:6px 6px}
+.statusdot{background:var(--green);box-shadow:0 0 10px var(--green)}
+.statuspill[data-s=listen]{background:transparent;border:0;color:var(--a1)}.statuspill[data-s=think]{background:transparent;border:0;color:var(--a3)}.statuspill[data-s=talk]{background:transparent;border:0;color:var(--a2)}.statuspill[data-s=off]{background:transparent;border:0;color:var(--red)}
+/* — accueil — */
+.welcome{display:block;overflow:auto;padding:clamp(16px,4vh,48px) clamp(20px,5vw,64px) 28px;text-align:left}
+.welcome.hidden{display:none}
+.w-grid{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text orb" "sug sug";column-gap:clamp(24px,6vw,84px);row-gap:clamp(14px,3vh,30px);align-items:center}
+.w-text{grid-area:text;min-width:0}
+.w-time{display:flex;gap:12px;align-items:baseline;color:var(--muted);font-size:13px}
+.clock-time{font:600 14px var(--sans);letter-spacing:.02em;color:var(--a2);font-variant-numeric:tabular-nums}.clock-date{font-size:13px;color:var(--muted);text-transform:capitalize;letter-spacing:0}
+.welcome h1{font:500 clamp(38px,5.6vw,66px)/1.02 var(--serif);letter-spacing:-.028em;margin:16px 0 16px;color:var(--text);background:none;-webkit-text-fill-color:currentColor}
+.welcome h1 span{display:block;background:none;-webkit-text-fill-color:currentColor;color:inherit}
+.welcome h1 .w-q{color:#cdbfe3}
+.w-lead{font-size:17px;line-height:1.55;color:#d6cbe6;max-width:42ch;margin:0 0 14px}
+.w-stats{font-size:13px;color:var(--muted);margin:0;max-width:52ch;line-height:1.6}.w-stats b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;margin:18px 0 0}
+.chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500}
+.chip:hover{border-color:var(--a2);background:rgba(255,179,71,.07)}
+.w-side{grid-area:orb;display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+.w-orb{position:relative;width:clamp(190px,25vw,300px);aspect-ratio:1;border:0;background:transparent;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.w-orb:hover{transform:scale(1.035)}.w-orb:active{transform:scale(.98)}
+.w-orb canvas{position:absolute;inset:-22%;width:144%;height:144%;pointer-events:none}
+.w-orb-label{position:relative;z-index:1;font:600 clamp(16px,1.7vw,20px) var(--serif);color:var(--ink);letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.w-orb:focus-visible{outline:2px solid var(--a2);outline-offset:8px}
+.recents{width:100%;max-width:260px;margin:0;display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;align-items:stretch;justify-content:flex-start}
+.recents-label{text-align:left;font:12px var(--sans);letter-spacing:0;color:var(--muted);padding:0 4px 4px}
+.recent{flex:none;max-width:none;border:0;border-radius:10px;background:transparent;padding:7px 8px;transition:background .15s}
+.recent:hover{background:rgba(255,255,255,.06);transform:none;border:0}
+.recent b{font:500 13.5px var(--sans);color:var(--text)}.recent small{font-size:11.5px;color:#85799b}
+.suggestions{grid-area:sug;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,6vw,84px);margin:4px 0 0;border-top:1px solid var(--line);gap:0 clamp(24px,6vw,84px)}
+.suggestion{display:block;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px;color:var(--text);transition:background .18s,padding .18s;box-shadow:none}
+.suggestion:hover{background:rgba(255,255,255,.04);padding-left:12px;border-color:var(--line);transform:none}
+.suggestion strong{display:flex;gap:11px;align-items:baseline;font:600 15px var(--sans);color:var(--text)}
+.suggestion small{display:block;margin:2px 0 0 26px;color:var(--muted);font-size:12.5px}
+.sicon{color:var(--a2);font-size:14px;width:15px;text-align:center;background:none;border:0}
+/* — conversation — */
+.conversation{padding:26px 14px 18px}
+.msgrow{max-width:780px;gap:14px;margin-bottom:26px}
+.avatar.jarvis{width:26px;height:26px;margin-top:3px;background:transparent;border:1.5px solid color-mix(in srgb,var(--a2) 70%,transparent);color:var(--a2);font:italic 600 14px var(--serif)}
+.bubble{border:0;background:transparent;padding:0;border-radius:0}
+.msgrow.assistant .bubble{padding:1px 0 0;max-width:min(680px,calc(100% - 44px))}
+.msgrow.user .bubble{background:var(--paper);color:var(--ink);border:0;border-radius:20px 20px 6px 20px;padding:11px 17px;font-size:15.5px;line-height:1.5;box-shadow:0 8px 22px rgba(10,4,20,.28)}
+.assistant-text{font-size:16.5px;line-height:1.74;color:#efe7f6}
+.assistant-text h1,.assistant-text h2,.assistant-text h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;color:var(--text)}
+.assistant-text a{color:var(--a1)}
+.assistant-text code{background:rgba(255,255,255,.08);color:#ffe0b0;border-radius:6px}
+.codeblock{background:#120d1c;border:1px solid var(--line);border-radius:14px}.codehead{background:rgba(255,255,255,.04);border-bottom:1px solid var(--line);color:var(--muted)}
+.assistant-text blockquote{border-left:3px solid var(--a2);color:#d6cbe6}
+.msgtools{margin-top:10px;opacity:.55;transition:opacity .2s}.msgrow:hover .msgtools{opacity:1}
+.msgtools button{border:0;background:transparent;color:var(--muted);border-radius:8px;padding:4px 8px}.msgtools button:hover{background:rgba(255,255,255,.07);color:var(--text)}
+.msgmeta{color:#85799b}
+.editmsg{color:var(--muted)}
+.typing{color:var(--muted);font-family:var(--serif);font-style:italic}.typing i{background:var(--a2)}
+.notechip{border:1px dashed var(--line);background:transparent;color:var(--muted)}
+.stream-caret:after{background:var(--a2)}
+/* — zone de saisie — */
+.composer-zone{padding:6px 18px 14px}
+.composer-shell{padding:1px;border-radius:26px;background:var(--line);animation:none;box-shadow:0 22px 60px rgba(8,3,18,.5)}
+.composer-shell:focus-within{background:linear-gradient(120deg,var(--a2),var(--a1) 55%,var(--a3));box-shadow:0 22px 60px rgba(8,3,18,.5),0 0 0 5px rgba(255,179,71,.07)}
+.composer{background:var(--panel);border-radius:25px}
+.composer textarea{font-size:16px;color:var(--text)}.composer textarea::placeholder{color:#8a7ea3}
+.toolbtn{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:7px 11px;font-size:12.5px}
+.toolbtn:hover{background:rgba(255,255,255,.07);color:var(--text)}
+.toolbtn.on{background:rgba(255,179,71,.14);color:var(--a2)}
+.toolbtn.callbtn{border:1px solid color-mix(in srgb,var(--a2) 55%,transparent);color:var(--a2)}
+.toolbtn.callbtn:hover{background:rgba(255,179,71,.12)}
+.sendbtn{width:38px;height:38px;border-radius:50%;background:var(--a2);color:var(--ink);box-shadow:0 6px 20px rgba(255,179,71,.3)}
+.sendbtn:hover{filter:brightness(1.08)}
+.composer-note{color:#85799b;font-size:11.5px}.footerline{display:none}
+.stopvoice{border:1px solid color-mix(in srgb,var(--a2) 45%,transparent);background:rgba(31,24,48,.96);color:var(--a2)}
+.slash-menu,.pal{background:var(--panel);border:1px solid var(--line)}
+.slash-item b{color:var(--a2)}.slash-item.sel,.pal-item.sel{background:rgba(255,179,71,.12)}
+.pal-ico{color:var(--a2)}.pal-key{border-color:var(--line);color:var(--muted)}.pal input{border-bottom-color:var(--line)}.pal-foot{border-top-color:var(--line)}
+.to-bottom{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+/* — fenêtres — */
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:22px}
+.modal-head h2{font:600 22px var(--serif);letter-spacing:0;text-transform:none;color:var(--text)}
+.setting-row{border-bottom-color:rgba(255,255,255,.07)}.setting-row small{color:var(--muted)}
+.setting-row select,.setting-row input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text)}
+.setgroup{font:600 15px var(--serif);letter-spacing:0;text-transform:none;color:var(--a2);border-bottom:0;padding:18px 0 4px}
+.primary{background:var(--a2);color:var(--ink);border:0;font-weight:700}.secondary{border:1px solid var(--line);background:transparent;color:var(--text)}
+.memory-item{background:var(--panel2);border:1px solid var(--line)}
+.toast{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+/* — appel — */
+.call{background:radial-gradient(ellipse at 50% 38%,var(--bgA),transparent 60%),radial-gradient(ellipse at 12% 100%,var(--bgB),transparent 48%),radial-gradient(ellipse at 92% 0%,var(--bgC),transparent 42%),var(--bg)}
+.call-id b{font:600 20px var(--serif);letter-spacing:0}
+.call-dot{background:var(--a1);box-shadow:0 0 12px var(--a1)}
+.call-state{font:500 clamp(24px,3.2vw,34px) var(--serif);letter-spacing:-.01em;color:var(--text)}
+.call[data-state=listening] .call-state{color:var(--a1)}.call[data-state=speaking] .call-state{color:var(--a2)}.call[data-state=thinking] .call-state{color:var(--a3)}
+.call-hint{font-size:13px;color:var(--muted)}
+.call-you{color:var(--a1);font-size:15px}
+.call-bot{font:400 clamp(19px,2.3vw,25px)/1.45 var(--serif);color:var(--text)}
+.call-btn{border-color:var(--line);background:rgba(255,255,255,.06)}
+.call-btn.on{background:rgba(255,122,138,.2);border-color:rgba(255,122,138,.6);color:#ffb8c0}
+.call-btn.hang{background:#ff6b7d;box-shadow:0 10px 30px rgba(255,107,125,.35)}
+.cb{color:var(--muted);font-size:11.5px}
+/* — mobile — */
+@media(max-width:700px){
+ .sidebar{background:rgba(23,18,32,.97)}
+ .w-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"orb" "text" "sug";justify-items:stretch}
+ .w-orb{width:min(66vw,250px);margin:0 auto}
+ .w-side{width:100%}.recents{max-width:none}
+ .welcome h1{font-size:clamp(34px,10vw,46px);margin-top:10px}
+ .suggestions{grid-template-columns:minmax(0,1fr)}
+ .callbtn-top{padding:9px 12px}
+ .composer-zone{padding:4px 10px 10px}
+}
+@media(max-height:780px) and (min-width:701px){.w-orb{width:clamp(170px,22vw,230px)}.welcome h1{font-size:clamp(34px,4.6vw,52px);margin:10px 0}.w-lead{margin-bottom:10px}.suggestion{padding:9px 4px}.suggestion small{display:none}}
+
+/* ajustements v5.1 */
+.clock-date{text-transform:none;display:inline-block}.clock-date:first-letter{text-transform:uppercase}
+.w-orb-label{color:#2a1a10;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+@media(max-height:830px){.recents{display:none}.w-grid{row-gap:12px}.welcome{padding-top:14px}.w-time{font-size:12.5px}.welcome h1{margin:8px 0 10px}.w-lead{margin-bottom:8px}.quick{margin-top:12px}}
+
+/* ajustements v5.2 : mobile et appel */
+body.incall .toast{bottom:auto;top:max(18px,env(safe-area-inset-top));z-index:60}
+@media(max-width:700px){
+ .crumb b,.crumb>span:first-of-type{display:none}.crumb{font-size:16px}
+ .statuspill #statusText{display:none}.statuspill{padding:6px 2px}
+ .w-orb{width:min(54vw,214px)}.recents{display:none}
+ #rememberQuick{display:none}
+ .toolbtn{padding:7px 9px}
+ .welcome{padding-top:10px}
+}
+/* ═══════════════════════════════════════════════════════
+   JARVIS v6 — « Aurore » : clair, aérien, un orbe géant.
+   Plus de barre fixe : le menu est un tiroir.
+   ═══════════════════════════════════════════════════════ */
+:root{
+ --sans:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable","Segoe UI",system-ui,Roboto,sans-serif;--serif:var(--sans);
+ --bg:#f4f2ff;--surface:rgba(255,255,255,.74);--solid:#fff;--soft:rgba(255,255,255,.55);--text:#1c1a2e;--muted:#67647d;--line:rgba(60,45,130,.12);
+ --a1:#5b8cff;--a2:#9b6bff;--a3:#ff7eb6;--grad:linear-gradient(120deg,var(--a1),var(--a2) 55%,var(--a3));
+ --shadow:0 10px 34px rgba(70,50,160,.13);--shadow-s:0 2px 10px rgba(70,50,160,.10);
+ --mesh1:rgba(255,190,170,.55);--mesh2:rgba(180,160,255,.5);--mesh3:rgba(140,205,255,.5);
+ --panel:var(--solid);--panel2:#f1eeff;--cyan:var(--a1);--blue:var(--a1);--gold:#ff9d5c;--red:#e5484d;--green:#1fa97a;--glow:transparent;--bgA:var(--mesh2);--bgB:var(--mesh1);--bgC:var(--mesh3);--ink:#1c1a2e;--paper:#fff;
+ color-scheme:light}
+html[data-mode=dark]{--bg:#0d0c16;--surface:rgba(34,30,56,.72);--solid:#1a1730;--soft:rgba(255,255,255,.06);--text:#f1eefc;--muted:#a29fba;--line:rgba(255,255,255,.11);
+ --shadow:0 12px 40px rgba(0,0,0,.45);--shadow-s:0 2px 10px rgba(0,0,0,.35);--mesh1:rgba(255,126,182,.16);--mesh2:rgba(120,90,255,.26);--mesh3:rgba(60,130,255,.2);--panel2:#221e3d;--red:#ff7a80;--green:#5fe0b0;color-scheme:dark}
+html[data-accent=aurore]{--a1:#5b8cff;--a2:#9b6bff;--a3:#ff7eb6}
+html[data-accent=ambre]{--a1:#ffb02e;--a2:#ff7a3d;--a3:#ff4f7a}
+html[data-accent=emeraude]{--a1:#2fd6a3;--a2:#19a7b8;--a3:#5b8cff}
+html[data-accent=rose]{--a1:#ff7eb6;--a2:#d36bff;--a3:#7b7bff}
+html,body{background:var(--bg)}
+body{font-family:var(--sans);color:var(--text);background:radial-gradient(60% 50% at 12% 8%,var(--mesh1),transparent 70%),radial-gradient(55% 55% at 92% 20%,var(--mesh2),transparent 70%),radial-gradient(60% 60% at 60% 105%,var(--mesh3),transparent 70%),var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased}
+body:before,body:after{display:none!important}
+::selection{background:color-mix(in srgb,var(--a2) 35%,transparent)}
+:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+.app{display:block;position:relative;height:100dvh}
+.main{height:100%;width:100%;display:flex;flex-direction:column}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;padding:0;position:relative}
+
+/* tiroir */
+.scrim{position:fixed;inset:0;z-index:39;background:rgba(20,15,50,.35);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:40;width:min(340px,88vw);height:auto;display:flex;flex-direction:column;gap:12px;padding:20px 16px 14px;background:var(--surface);backdrop-filter:blur(26px) saturate(1.3);-webkit-backdrop-filter:blur(26px) saturate(1.3);border:0;border-right:1px solid var(--line);border-radius:0 28px 28px 0;box-shadow:var(--shadow);transform:translateX(-108%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.sidebar.open{transform:none}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 4px 6px;border:0}
+.brand-name{font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.brand-sub{font-size:12.5px;color:var(--muted);letter-spacing:0;text-transform:none}
+.mini-reactor{width:38px;height:38px;border-radius:50%;border:0;flex:none;background:radial-gradient(circle at 32% 28%,#fff 0 6%,var(--a1) 30%,var(--a2) 65%,var(--a3));box-shadow:0 4px 16px color-mix(in srgb,var(--a2) 45%,transparent);animation:orbBreath 5s ease-in-out infinite}
+.mini-reactor:before,.mini-reactor:after{display:none}
+@keyframes orbBreath{50%{transform:scale(1.07)}}
+.newchat{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:18px;padding:13px 16px;background:var(--grad);color:#fff;font-weight:650;font-size:15px;box-shadow:0 8px 22px color-mix(in srgb,var(--a2) 35%,transparent);text-align:left}
+.newchat .plus{font-size:19px;line-height:1}
+.searchbox{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:16px;background:var(--soft);padding:0 12px}
+.searchbox input{flex:1;border:0;background:none;padding:11px 0;color:var(--text);font-size:14px;outline:0}
+.searchicon{color:var(--muted)}
+.history{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:3px}
+.section-label{font-size:12px;font-weight:650;color:var(--muted);letter-spacing:0;text-transform:none;padding:12px 8px 4px}
+.history-item{display:flex;align-items:center;gap:6px;width:100%;border:0;border-radius:14px;padding:10px 10px;background:none;color:var(--text);text-align:left;box-shadow:none}
+.history-item:hover{background:var(--soft)}
+.history-item.active{background:var(--solid);box-shadow:var(--shadow-s)}
+.hcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.htitle{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hmeta{font-size:11.5px;color:var(--muted)}
+.hbtn{color:var(--muted)}.hbtn:hover{color:var(--red)}
+.sidebar-bottom{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:10px}
+.navbtn{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;background:none;color:var(--text);padding:10px 10px;font-size:14.5px;text-align:left}
+.navbtn:hover{background:var(--soft)}.navico{width:24px;text-align:center;color:var(--a2)}
+.profile{display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px;border-radius:16px;background:var(--soft);border:0}
+.profile-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;font-weight:700}
+.profile-text{font-size:14px;font-weight:650}.profile-text small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+
+/* barre du haut */
+.topbar{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));background:none;border:0;backdrop-filter:none;position:relative;z-index:5}
+.top-left,.top-actions{display:flex;align-items:center;gap:8px;min-width:0}
+.menu-btn{display:grid!important;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(14px);color:var(--text);font-size:18px;box-shadow:var(--shadow-s)}
+.crumb{font-size:15px;font-weight:650;color:var(--text);max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumb b,.crumb>span:first-of-type{display:none}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(14px);color:var(--text);display:grid;place-items:center;font-size:15px;box-shadow:var(--shadow-s)}
+.iconbtn:hover{background:var(--solid)}
+#exportBtn,#clearBtn{display:none}
+.callbtn-top{display:flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:10px 18px;background:var(--grad);color:#fff;font-weight:650;font-size:14.5px;box-shadow:0 8px 22px color-mix(in srgb,var(--a2) 35%,transparent)}
+.statuspill{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(14px);border-radius:99px;padding:8px 13px;font-size:13px;color:var(--muted);box-shadow:var(--shadow-s)}
+.statusdot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 25%,transparent)}
+.statuspill[data-s=listen],.statuspill[data-s=think],.statuspill[data-s=talk],.statuspill[data-s=off]{background:var(--surface);color:var(--text)}
+.statuspill[data-s=listen] .statusdot{background:var(--a1)}.statuspill[data-s=think] .statusdot{background:var(--a2)}.statuspill[data-s=talk] .statusdot{background:var(--a3)}.statuspill[data-s=off] .statusdot{background:var(--red)}
+.statuspill .eq{display:none}
+
+/* accueil : tout est centré, l'orbe est le héros */
+.welcome{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;padding:0 20px 8px;scrollbar-width:none}
+.welcome.hidden{display:none}
+.w-grid{display:flex;flex-direction:column;align-items:center;justify-content:safe center;width:min(720px,100%);margin:auto;text-align:center;gap:0}
+.w-text,.w-side{display:contents}
+.w-time{order:1;font-size:13.5px;color:var(--muted);display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.clock-time{font-size:13.5px;letter-spacing:.02em;color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}.clock-date{color:var(--muted);font-size:13.5px}
+.welcome h1{order:2;margin:0;font-size:clamp(30px,5.4vw,50px);line-height:1.08;font-weight:700;letter-spacing:-.025em;color:var(--text);display:flex;flex-direction:column}
+.welcome h1 span{background:none;-webkit-text-fill-color:currentColor;color:var(--text);display:block}
+.welcome h1 .w-q{color:var(--muted);font-weight:500;font-size:.62em;letter-spacing:-.01em;margin-top:6px}
+.w-orb{order:3;position:relative;width:min(34vh,300px);aspect-ratio:1;min-width:190px;margin:clamp(14px,3.2vh,30px) 0;border:0;background:none;padding:0;border-radius:50%;display:grid;place-items:center;transition:transform .35s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}
+.w-orb:hover{transform:scale(1.035)}.w-orb:active{transform:scale(.97)}
+.w-orb canvas{position:absolute;inset:-26%;width:152%;height:152%;pointer-events:none}
+.w-orb-label{position:relative;font-size:clamp(15px,2vw,18px);font-weight:700;letter-spacing:.01em;color:#fff;text-shadow:0 1px 10px rgba(60,30,140,.55);color:#fff}
+.w-lead{order:4;margin:0 0 4px;color:var(--text);font-size:16px;font-weight:500}
+.w-stats{order:5;margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.5;max-width:520px}.w-stats b{color:var(--text);font-weight:650}
+.suggestions{order:6;display:flex;flex-wrap:wrap;justify-content:center;gap:9px;width:100%;margin:0}
+.suggestion{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(14px);border-radius:99px;padding:10px 16px;min-height:0;color:var(--text);font-size:14px;font-weight:600;text-align:left;box-shadow:var(--shadow-s);transition:transform .18s,box-shadow .18s,background .18s}
+.suggestion strong{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--text)}
+.suggestion small{display:none}
+.sicon{width:auto;height:auto;background:none;border:0;color:var(--a2);font-size:15px;display:inline}
+.suggestion:hover{transform:translateY(-2px);background:var(--solid);box-shadow:var(--shadow)}
+.quick{order:7;display:flex;gap:8px;justify-content:center;margin:14px 0 0;flex-wrap:wrap}
+.chip{border:0;background:none;color:var(--muted);font-size:13.5px;font-weight:600;padding:6px 10px;border-radius:99px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.chip:hover{color:var(--text);background:var(--soft)}
+.recents{order:8;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;max-width:none}
+.recent{border:0;background:var(--soft);color:var(--muted);border-radius:99px;padding:6px 12px;font-size:12.5px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent:hover{color:var(--text);background:var(--solid)}
+
+/* conversation */
+.conversation{flex:1;min-height:0;overflow:auto;padding:6px 14px 14px;scrollbar-width:thin}
+.msgrow{display:flex;gap:10px;max-width:780px;margin:0 auto 18px;align-items:flex-start}
+.msgrow.user{flex-direction:row-reverse}
+.avatar{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:0;border:0}
+.avatar.jarvis{background:radial-gradient(circle at 32% 28%,#fff 0 7%,var(--a1) 32%,var(--a2) 66%,var(--a3));box-shadow:0 4px 14px color-mix(in srgb,var(--a2) 40%,transparent);color:transparent}
+.avatar.user{display:none}
+.bubble{min-width:0;max-width:100%}
+.msgrow.user .bubble{background:var(--grad);color:#fff;border:0;border-radius:22px 22px 6px 22px;padding:11px 16px;font-size:15.5px;line-height:1.5;box-shadow:0 8px 22px color-mix(in srgb,var(--a2) 28%,transparent);max-width:min(80%,560px);white-space:pre-wrap;overflow-wrap:anywhere}
+.msgrow.assistant .bubble{flex:1;background:var(--surface);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:6px 22px 22px 22px;padding:13px 17px;box-shadow:var(--shadow-s)}
+.assistant-text{font-size:15.5px;line-height:1.62;color:var(--text);overflow-wrap:anywhere}
+.assistant-text h1,.assistant-text h2,.assistant-text h3,.assistant-text h4{color:var(--text)}
+.assistant-text a{color:var(--a2)}
+.assistant-text code{background:color-mix(in srgb,var(--a2) 12%,transparent);color:var(--text);border-radius:7px;padding:1px 6px;font-size:.9em}
+.codeblock{border:1px solid var(--line);border-radius:14px;background:#17142b;overflow:hidden;margin:10px 0}
+.codehead{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:rgba(255,255,255,.07);color:#b8b3d8;font-size:12px;border:0}
+.codeblock pre,.codeblock code{background:none;color:#ece8ff}
+.assistant-text hr{border-top-color:var(--line)}.assistant-text blockquote{background:color-mix(in srgb,var(--a2) 8%,transparent);border-left-color:var(--a2)}
+.tablewrap{border-color:var(--line)}.assistant-text th{background:color-mix(in srgb,var(--a2) 10%,transparent);color:var(--text)}.assistant-text th,.assistant-text td{border-bottom-color:var(--line)}
+.tk-c{color:#8d88b3}.tk-s{color:#a5e8b4}.tk-n{color:#ffb98a}.tk-k{color:#b4a8ff}
+.msgtools{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.msgtools button,.copybtn,.toolmini{border:0;background:var(--soft);color:var(--muted);border-radius:99px;padding:5px 11px;font-size:12px}
+.msgtools button:hover{color:var(--text);background:var(--solid)}
+.msgmeta{color:var(--muted);font-size:11px;margin-left:auto}
+.msgrow.note{justify-content:center}.notechip{background:var(--soft);border:0;color:var(--muted);border-radius:99px;padding:5px 13px;font-size:12px}
+.editmsg{color:var(--muted)}
+.typing span{background:var(--a2)}
+.stream-caret:after{color:var(--a2)}
+.to-bottom{right:20px;bottom:150px;width:42px;height:42px;border:1px solid var(--line);background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.stopvoice{bottom:150px;border:0;border-radius:99px;background:var(--grad);color:#fff;padding:9px 16px;font-weight:650;box-shadow:var(--shadow)}
+
+/* zone de saisie : une pilule flottante */
+.composer-zone{flex:none;padding:6px 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+.composer-shell{position:relative;width:min(760px,100%);padding:0;border-radius:30px;background:var(--surface);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);border:1px solid var(--line);box-shadow:var(--shadow);animation:none;transition:box-shadow .2s,border-color .2s}
+.composer-shell:focus-within{background:var(--surface);border-color:color-mix(in srgb,var(--a2) 55%,transparent);box-shadow:var(--shadow),0 0 0 4px color-mix(in srgb,var(--a2) 16%,transparent)}
+.composer{display:flex;flex-direction:column;gap:2px;min-height:0;padding:12px 12px 10px 20px;background:none;border:0;border-radius:30px}
+.composer textarea{width:100%;border:0;background:none;resize:none;outline:0;color:var(--text);font-size:16px;line-height:1.5;max-height:28vh;padding:4px 0}
+.composer textarea::placeholder{color:var(--muted)}
+.composer-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.action-left{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.action-right{display:flex;align-items:center;gap:10px}
+.toolbtn{border:1px solid transparent;background:var(--soft);color:var(--muted);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600}
+.toolbtn:hover{background:var(--solid);color:var(--text)}.toolbtn.on{background:color-mix(in srgb,var(--a2) 16%,transparent);color:var(--a2);border-color:color-mix(in srgb,var(--a2) 40%,transparent)}
+.toolbtn.callbtn{background:var(--grad);color:#fff;border:0;box-shadow:0 6px 16px color-mix(in srgb,var(--a2) 30%,transparent)}
+#counter{color:var(--muted)!important;font-size:11px!important}
+.sendbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--grad);color:#fff;font-size:17px;display:grid;place-items:center;box-shadow:0 8px 20px color-mix(in srgb,var(--a2) 38%,transparent)}
+.sendbtn.stop{background:var(--text);color:var(--bg)}
+.composer-note{font-size:11.5px;color:var(--muted);text-align:center;margin-top:7px}
+.footerline{display:none}
+.slash-menu{position:absolute;left:8px;right:8px;bottom:calc(100% + 8px);background:var(--solid);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:6px;display:none;max-height:42vh;overflow:auto}
+.slash-menu.show{display:block}
+.slash-item{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:13px;color:var(--text)}
+.slash-item.sel,.slash-item:hover{background:color-mix(in srgb,var(--a2) 12%,transparent)}
+.slash-item small,.slash-item .sd{color:var(--muted)}
+
+/* fenêtres */
+.modal-back,.pal-back{background:rgba(25,18,60,.38);backdrop-filter:blur(8px)}
+.modal{width:min(600px,100%);max-height:min(84vh,760px);border:1px solid var(--line);border-radius:28px;background:var(--solid);color:var(--text);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border:0}
+.modal-head h2{margin:0;font-size:20px;letter-spacing:-.01em;text-transform:none;font-weight:700;color:var(--text)}
+.modal-close{width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--text)}
+.modal-body{padding:0 22px 14px;overflow:auto;min-height:0}.modal-footer{padding:12px 22px 18px;display:flex;gap:8px;flex-wrap:wrap;border:0}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.setting-row label{font-weight:650;font-size:14.5px;color:var(--text)}.setting-row small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.setgroup{font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--a2);border-bottom:0;padding:18px 0 2px}
+select,.modal input[type=text],.modal textarea,.modal input:not([type=range]):not([type=checkbox]){background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:9px 12px}
+.primary{border:0;border-radius:99px;padding:11px 20px;background:var(--grad);color:#fff;font-weight:650;box-shadow:0 8px 20px color-mix(in srgb,var(--a2) 30%,transparent)}
+.secondary{border:1px solid var(--line);border-radius:99px;padding:10px 18px;background:var(--soft);color:var(--text);font-weight:600}
+.danger{color:var(--red)}
+.memory-item,.memory-card{background:var(--soft);border:1px solid var(--line);border-radius:16px;color:var(--text)}
+.diagline{border-bottom:1px solid var(--line);color:var(--text)}.diagok{color:var(--green)}.diagwarn{color:var(--gold)}
+.toast{background:var(--text);color:var(--bg);border:0;border-radius:99px;padding:11px 18px;box-shadow:var(--shadow);font-weight:600}
+.login-back{background:radial-gradient(60% 50% at 20% 10%,var(--mesh1),transparent 70%),radial-gradient(55% 55% at 90% 80%,var(--mesh2),transparent 70%),var(--bg)}
+.login-card{background:var(--solid);color:var(--text);border:1px solid var(--line);border-radius:30px;box-shadow:var(--shadow)}
+.login-card h2{font-size:20px;letter-spacing:.04em}.login-card p{color:var(--muted);font-size:13.5px}
+.login-card input{background:var(--soft);border:1px solid var(--line);color:var(--text);border-radius:16px}
+.pal{background:var(--solid);color:var(--text);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+.pal input{background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);border-radius:0;padding:16px 20px;font-size:16px;outline:0;width:100%}
+.pal-item{display:flex;gap:12px;align-items:center;padding:10px 20px;color:var(--text)}.pal-item.sel,.pal-item:hover{background:color-mix(in srgb,var(--a2) 12%,transparent)}
+.pal-item small,.pal-foot{color:var(--muted)}
+
+/* lecteur musique : on garde, juste à l'écart du composer */
+.music-float{bottom:150px}
+
+/* appel : reste sombre et immersif dans les deux thèmes */
+.call{--text:#f3f0ff;--muted:#aaa6c6;--line:rgba(255,255,255,.14);--bgA:rgba(120,90,255,.34);--bgB:rgba(255,126,182,.2);--solid:#1a1730;color:#f3f0ff;background:radial-gradient(ellipse at 50% 38%,rgba(120,90,255,.34),transparent 62%),radial-gradient(ellipse at 10% 100%,rgba(255,126,182,.2),transparent 50%),#0b0a14}
+.call-id b{font:700 18px var(--sans)}.call-state{font:650 clamp(22px,3vw,30px) var(--sans)}.call-bot{font:500 clamp(18px,2.2vw,23px)/1.5 var(--sans)}
+.call[data-state=listening] .call-state{color:#9db8ff}.call[data-state=thinking] .call-state{color:#c8aaff}.call[data-state=speaking] .call-state{color:#ffa6cf}
+.call-you{color:#9db8ff}.call-hint{color:#aaa6c6}.cb{color:#aaa6c6}
+.call-btn{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#fff}.call-btn.hang{background:#ff5a6e;box-shadow:0 10px 30px rgba(255,90,110,.4)}
+
+@media(max-width:700px){
+ .topbar{height:58px;padding:0 10px}
+ .menu-btn{width:42px;height:42px}
+ .callbtn-top span{display:none}.callbtn-top{padding:10px 14px}
+ .statuspill #statusText{display:none}.statuspill{padding:9px}
+ #healthBtn{display:none}
+ .crumb{max-width:30vw;font-size:14px}
+ .w-orb{width:min(58vw,250px)}.recents{display:none}
+ .welcome{padding:0 14px 4px}
+ .suggestion{padding:9px 13px}
+ .composer{padding:10px 10px 8px 16px}
+ #rememberQuick,#micBtn,#voiceToggle{display:none}
+ .composer-note{display:none}
+ .modal-back{align-items:flex-end;padding:0}.modal{width:100%;max-height:88vh;border-radius:28px 28px 0 0}
+ .to-bottom{bottom:132px}.music-float{bottom:132px}
+}
+@media(max-height:760px){.w-orb{width:min(30vh,230px);min-width:150px;margin:8px 0}.w-stats{display:none}.recents{display:none}.suggestions .suggestion:nth-child(n+7){display:none}.welcome h1{font-size:clamp(26px,4.6vw,40px)}}
+@media(max-height:640px){.suggestions{display:none}.w-lead{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+@media(max-height:900px){.w-stats,.recents{display:none}.w-orb{width:min(29vh,260px);min-width:150px;margin:clamp(8px,2vh,18px) 0}.welcome h1{font-size:clamp(26px,4.4vw,38px)}.w-lead{margin-bottom:10px}.suggestions .suggestion:nth-child(n+7){display:none}.quick{margin-top:8px}.composer-note{margin-top:5px}}
+@media(max-height:700px){.w-lead,.quick{display:none}.w-orb{width:min(26vh,200px)}}
+.welcome{scroll-padding:0}
+
+.suggestions{border:0!important;padding:0!important}
+@media(max-width:700px){.w-orb{width:min(46vw,190px);min-width:150px;margin:10px 0}.w-lead{display:none}.suggestions{gap:7px}.suggestions .suggestion:nth-child(n+5){display:none}.suggestion,.suggestion strong{font-size:13px;gap:6px}.suggestion{padding:8px 12px}.welcome h1{font-size:30px}.w-time{margin-bottom:2px}.w-stats{display:none}.quick{display:none}}
 </style>
 </head>
-<body><div class="app">
+<body><div class="app"><div class="scrim" id="scrim"></div>
 <aside class="sidebar" id="sidebar">
- <div class="brand"><div class="mini-reactor"></div><div><div class="brand-name">J.A.R.V.I.S.</div><div class="brand-sub">PERSONAL ASSISTANT</div></div></div>
+ <div class="brand"><div class="mini-reactor"></div><div><div class="brand-name">Jarvis</div><div class="brand-sub">ton assistant, à voix haute</div></div></div>
  <button class="newchat" id="newChat"><span class="plus">＋</span><span>Nouvelle conversation</span></button>
  <div class="searchbox"><span class="searchicon">⌕</span><input id="searchHistory" placeholder="Rechercher une conversation…"></div>
  <div class="history" id="history"></div>
@@ -274,27 +661,34 @@ body.speaking .conversation .msgrow.assistant:last-child .avatar.jarvis{animatio
   <button class="navbtn" id="memoryBtn"><span class="navico">◈</span> Mémoire de JARVIS</button>
   <button class="navbtn" id="settingsBtn"><span class="navico">⚙</span> Paramètres</button>
   <button class="navbtn" id="diagnosticsBtn"><span class="navico">⌁</span> Diagnostic système</button>
-  <div class="profile"><div class="profile-avatar">J</div><div class="profile-text">JARVIS<small>Assistant personnel · en ligne</small></div></div>
+  <div class="profile"><div class="profile-avatar">J</div><div class="profile-text">JARVIS<small>Assistant personnel, en ligne</small></div></div>
  </div>
 </aside>
 <main class="main">
- <header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button><div class="crumb"><b>JARVIS</b> <span style="color:#596a79">/</span> <span id="crumbTitle">Accueil</span></div></div><div class="top-actions"><button class="iconbtn" id="palBtn" title="Palette de commandes (Ctrl+Maj+K)" aria-label="Palette de commandes">⌘</button><button class="callbtn-top" id="callBtnTop" title="Appeler JARVIS (conversation vocale)">📞 <span>Appeler</span></button><span class="statuspill"><i class="statusdot"></i><span id="statusText">OPÉRATIONNEL</span><span class="eq"><i></i><i></i><i></i><i></i></span></span><button class="iconbtn" id="healthBtn" title="Diagnostic">⌁</button><button class="iconbtn" id="exportBtn" title="Exporter la conversation (.md)">⇩</button><button class="iconbtn" id="clearBtn" title="Effacer la conversation">⌫</button></div></header>
+ <header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button><div class="crumb"><b>JARVIS</b> <span style="color:#596a79">/</span> <span id="crumbTitle">Accueil</span></div></div><div class="top-actions"><button class="iconbtn" id="palBtn" title="Palette de commandes (Ctrl+Maj+K)" aria-label="Palette de commandes">⌘</button><button class="callbtn-top" id="callBtnTop" title="Appeler JARVIS (conversation vocale)">📞 <span>Appeler</span></button><span class="statuspill"><i class="statusdot"></i><span id="statusText">Prêt</span><span class="eq"><i></i><i></i><i></i><i></i></span></span><button class="iconbtn" id="healthBtn" title="Diagnostic">⌁</button><button class="iconbtn" id="exportBtn" title="Exporter la conversation (.md)">⇩</button><button class="iconbtn" id="clearBtn" title="Effacer la conversation">⌫</button></div></header>
  <div class="content">
-  <section class="welcome" id="welcome"><div class="welcome-reactor"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="arc"></div><div class="core"></div></div><div class="hero-clock"><div class="clock-time" id="clockTime">--:--</div><div class="clock-date" id="clockDate"></div></div><h1>Bonjour. <span>Comment puis-je vous aider ?</span></h1><div class="welcome-sub">À votre service. Écrivez-moi, ou appelez-moi et parlons à voix haute.</div>
-  <div class="recents" id="recents"></div><div class="hud"><div class="tile"><b id="hudConvs">0</b><span>Conversations</span></div><div class="tile"><b id="hudMsgs">0</b><span>Messages</span></div><div class="tile"><b id="hudMem">—</b><span>Souvenirs</span></div><div class="tile"><b id="hudVoice">Rémy</b><span>Voix</span></div></div>
-  <div class="quick"><button class="chip hot" data-quick="call">📞 Appeler JARVIS</button><button class="chip" data-quick="hands">🎧 Mains libres</button><button class="chip" data-quick="music">🎵 Musique</button><button class="chip" data-quick="memory">◈ Mémoire</button></div>
+  <section class="welcome" id="welcome"><div class="w-grid">
+  <div class="w-text">
+   <div class="w-time"><span class="clock-time" id="clockTime">--:--</span><span class="clock-date" id="clockDate"></span></div>
+   <h1><span id="greet">Bonsoir.</span><span class="w-q">Qu’est-ce qu’on fait ?</span></h1>
+   <p class="w-lead">Écris-moi, ou appelle-moi et parle comme avec un ami.</p>
+   <p class="w-stats"><b id="hudConvs">0</b> <span id="hudConvsL">conversation</span>, <b id="hudMsgs">0</b> <span id="hudMsgsL">message</span> ensemble, <b id="hudMem">—</b> <span id="hudMemL">souvenirs</span> gardés. Voix de lecture : <b id="hudVoice">Navigateur</b>.</p>
+   <div class="quick"><button class="chip" data-quick="hands">Mains libres</button><button class="chip" data-quick="music">Musique</button><button class="chip" data-quick="memory">Mémoire</button></div>
+  </div>
+  <div class="w-side"><button class="w-orb" id="wOrb" data-quick="call" aria-label="Appeler JARVIS"><canvas id="wOrbCv" aria-hidden="true"></canvas><span class="w-orb-label">Appeler</span></button><div class="recents" id="recents"></div></div>
   <div class="suggestions">
-   <button class="suggestion" data-prompt="Aide-moi à organiser ma journée efficacement."><strong><span class="sicon">◷</span>Organiser ma journée</strong><small>Planifier et prioriser ce qui compte</small></button>
-   <button class="suggestion" data-prompt="Explique-moi clairement un sujet complexe, étape par étape."><strong><span class="sicon">⌘</span>Comprendre un sujet</strong><small>Une explication simple et structurée</small></button>
+   <button class="suggestion" data-prompt="Aide-moi à organiser ma journée efficacement."><strong><span class="sicon">◷</span>Organiser ma journée</strong><small>On trie ce qui compte vraiment</small></button>
+   <button class="suggestion" data-prompt="Explique-moi clairement un sujet complexe, étape par étape."><strong><span class="sicon">⌘</span>Comprendre un sujet</strong><small>Une explication claire, étape par étape</small></button>
    <button class="suggestion" data-prompt="Trouve des idées originales pour un projet que je veux lancer."><strong><span class="sicon">✧</span>Faire émerger des idées</strong><small>Brainstorming, projets, création</small></button>
-   <button class="suggestion" data-prompt="Aide-moi à résoudre un problème. Pose-moi les questions nécessaires."><strong><span class="sicon">◉</span>Résoudre un problème</strong><small>Analyser et trouver une solution</small></button>
-   <button class="suggestion" data-prompt="Aide-moi à écrire un message clair et naturel. Pose-moi d'abord deux questions sur le contexte."><strong><span class="sicon">✎</span>Écrire un message</strong><small>Email, SMS, réponse délicate</small></button>
-   <button class="suggestion" data-prompt="Je veux apprendre quelque chose de nouveau. Propose-moi un mini-cours puis un quiz de 3 questions."><strong><span class="sicon">✦</span>Apprendre en jouant</strong><small>Mini-cours puis quiz</small></button>
+   <button class="suggestion" data-prompt="Aide-moi à résoudre un problème. Pose-moi les questions nécessaires."><strong><span class="sicon">◉</span>Résoudre un problème</strong><small>On cherche la solution ensemble</small></button>
+   <button class="suggestion" data-prompt="Aide-moi à écrire un message clair et naturel. Pose-moi d'abord deux questions sur le contexte."><strong><span class="sicon">✎</span>Écrire un message</strong><small>Mail, SMS, réponse délicate</small></button>
+   <button class="suggestion" data-prompt="Je veux apprendre quelque chose de nouveau. Propose-moi un mini-cours puis un quiz de 3 questions."><strong><span class="sicon">✦</span>Apprendre en jouant</strong><small>Un mini-cours, puis un quiz</small></button>
    <button class="suggestion" data-prompt="Aide-moi à comprendre et corriger un bout de code. Demande-moi de le coller."><strong><span class="sicon">⟨⟩</span>Coder et déboguer</strong><small>Expliquer, corriger, améliorer</small></button>
-   <button class="suggestion" data-prompt="Résume-moi un texte que je vais te coller, en points clés."><strong><span class="sicon">☰</span>Résumer un texte</strong><small>Les points clés en un clin d'œil</small></button>
-  </div></section>
+   <button class="suggestion" data-prompt="Résume-moi un texte que je vais te coller, en points clés."><strong><span class="sicon">☰</span>Résumer un texte</strong><small>Les points clés en un clin d’œil</small></button>
+  </div>
+ </div></section>
   <section class="conversation" id="conversation" aria-live="polite"></section>
-  <button class="stopvoice" id="stopVoice" aria-label="Couper la voix"><span class="eq"><i></i><i></i><i></i><i></i></span> Couper la voix</button><button class="to-bottom" id="toBottom" title="Aller au dernier message" aria-label="Aller au dernier message">↓</button><div class="composer-zone"><div class="composer-shell"><div class="slash-menu" id="slashMenu" role="listbox"></div><form class="composer" id="chatForm"><textarea id="message" rows="1" placeholder="Demandez quelque chose à JARVIS… (Maj + Entrée pour une ligne)" maxlength="4000"></textarea><div class="composer-actions"><div class="action-left"><button type="button" class="toolbtn callbtn" id="callBtn" title="Appeler JARVIS : conversation vocale">📞<span class="hf-label"> Appel</span></button><button type="button" class="toolbtn" id="micBtn" title="Dicter">🎙 Dictée</button><button type="button" class="toolbtn" id="voiceToggle" title="Lecture vocale">🔊 Voix</button><button type="button" class="toolbtn" id="rememberQuick" title="Enregistrer un souvenir">◈ Mémoire</button><button type="button" class="toolbtn" id="handsFree" title="Conversation vocale mains libres">🎧<span class="hf-label"> Mains libres</span></button></div><div class="action-right"><span style="font-size:10px;color:#667686" id="counter">0/4000</span><button class="sendbtn" id="sendBtn" type="submit" title="Envoyer">➤</button></div></div></form></div><div class="composer-note">JARVIS peut se tromper. Pour les décisions importantes, vérifiez les informations. · Tape / pour les commandes.</div></div>
+  <button class="stopvoice" id="stopVoice" aria-label="Couper la voix"><span class="eq"><i></i><i></i><i></i><i></i></span> Couper la voix</button><button class="to-bottom" id="toBottom" title="Aller au dernier message" aria-label="Aller au dernier message">↓</button><div class="composer-zone"><div class="composer-shell"><div class="slash-menu" id="slashMenu" role="listbox"></div><form class="composer" id="chatForm"><textarea id="message" rows="1" placeholder="Demande quelque chose à JARVIS…" title="Entrée pour envoyer, Maj + Entrée pour une nouvelle ligne" maxlength="4000"></textarea><div class="composer-actions"><div class="action-left"><button type="button" class="toolbtn callbtn" id="callBtn" title="Appeler JARVIS : conversation vocale">📞<span class="hf-label"> Appel</span></button><button type="button" class="toolbtn" id="micBtn" title="Dicter">🎙 Dictée</button><button type="button" class="toolbtn" id="voiceToggle" title="Lecture vocale">🔊 Voix</button><button type="button" class="toolbtn" id="rememberQuick" title="Enregistrer un souvenir">◈ Mémoire</button><button type="button" class="toolbtn" id="handsFree" title="Conversation vocale mains libres">🎧<span class="hf-label"> Mains libres</span></button></div><div class="action-right"><span style="font-size:10px;color:#667686" id="counter">0/4000</span><button class="sendbtn" id="sendBtn" type="submit" title="Envoyer">➤</button></div></div></form></div><div class="composer-note">JARVIS peut se tromper. Vérifie les infos importantes. Tape / pour les commandes.</div></div>
   <div class="footerline">J.A.R.V.I.S. · SYSTÈMES PERSONNELS · APPEL VOCAL · MÉMOIRE · MUSIQUE</div>
  </div>
 </main></div>
@@ -315,7 +709,7 @@ body.speaking .conversation .msgrow.assistant:last-child .avatar.jarvis{animatio
 </div>
 
 <div class="call" id="call" aria-hidden="true" role="dialog" aria-label="Appel avec JARVIS">
- <div class="call-top"><div class="call-id"><span class="call-dot"></span><b>J.A.R.V.I.S.</b></div><div class="call-timer" id="callTimer">0:00</div></div>
+ <div class="call-top"><div class="call-id"><span class="call-dot"></span><b>Jarvis</b></div><div class="call-timer" id="callTimer">0:00</div></div>
  <div class="call-stage" id="callStage" title="Touche pour couper JARVIS"><canvas id="callCanvas"></canvas><div class="call-statebox"><div class="call-state" id="callState">Connexion…</div><div class="call-hint" id="callHint"></div></div></div>
  <div class="call-caption" id="callCaption" aria-live="polite"><div class="call-you" id="callYou"></div><div class="call-bot" id="callBot"></div></div>
  <div class="call-bar">
@@ -352,17 +746,17 @@ function titleFor(text){return text.replace(/\s+/g,' ').trim().slice(0,40)||'Con
 function getActive(){return conversations.find(c=>c.id===activeId)}
 function openConversation(id){stopSpeech();activeId=id;const c=getActive();if(!c)return;welcome.classList.add('hidden');conversationEl.classList.add('active');conversationEl.innerHTML='';c.messages.forEach((m,i)=>renderMessage(m.role,m.content,i===c.messages.length-1&&m.role==='assistant',m.t));conversationEl.scrollTop=conversationEl.scrollHeight;crumb.textContent=c.title;renderHistory();$('#sidebar').classList.remove('open')}
 function askText(title,label,value='',multiline=false){return new Promise(resolve=>{const st='width:100%;background:#0b1118;border:1px solid #2b3945;border-radius:10px;padding:10px;outline:0;resize:vertical';const f=multiline?'<textarea id="askField" rows="4" style="'+st+'"></textarea>':'<input id="askField" type="text" style="'+st+'">';modal(title,'<div style="color:#8a9aaa;font-size:12px;margin-bottom:10px">'+esc(label)+'</div>'+f,[{text:'Annuler',fn:()=>{closeModal();resolve(null)}},{text:'Valider',cls:'primary',fn:()=>{const v=$('#askField').value.trim();closeModal();resolve(v||null)}}]);const el=$('#askField');el.value=value;el.focus();el.select?.();el.addEventListener('keydown',e=>{if(e.key==='Enter'&&(!multiline||e.ctrlKey||e.metaKey)){e.preventDefault();$('#modalFooter .primary').click()}})})}
-function groupOf(c){if(c.pinned)return 'ÉPINGLÉES';const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();const diff=Math.round((day(new Date())-day(new Date(c.updated||0)))/864e5);return diff<=0?"AUJOURD'HUI":diff===1?'HIER':diff<8?'7 DERNIERS JOURS':'PLUS ANCIEN'}
+function groupOf(c){if(c.pinned)return 'ÉPINGLÉES';const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();const diff=Math.round((day(new Date())-day(new Date(c.updated||0)))/864e5);return diff<=0?"Aujourd'hui":diff===1?'Hier':diff<8?'7 derniers jours':'Plus ancien'}
 function renderHistory(){
  renderHUD();
  const q=$('#searchHistory').value.toLowerCase().trim();historyEl.innerHTML='';
  const list=conversations.filter(c=>!q||c.title.toLowerCase().includes(q)||c.messages.some(m=>m.content.toLowerCase().includes(q)));
  if(!list.length){historyEl.innerHTML='<div class="history-empty">'+(q?'Aucun résultat.':'Vos conversations apparaîtront ici.')+'</div>';return}
  const groups={};list.slice(0,200).forEach(c=>(groups[groupOf(c)]??=[]).push(c));
- ['ÉPINGLÉES',"AUJOURD'HUI",'HIER','7 DERNIERS JOURS','PLUS ANCIEN'].forEach(g=>{if(!groups[g])return;const h=document.createElement('div');h.className='section-label';h.textContent=g;historyEl.appendChild(h);
+ ['ÉPINGLÉES',"Aujourd'hui",'Hier','7 derniers jours','Plus ancien'].forEach(g=>{if(!groups[g])return;const h=document.createElement('div');h.className='section-label';h.textContent=g;historyEl.appendChild(h);
   groups[g].forEach(c=>{const row=document.createElement('div');row.className='history-item'+(c.id===activeId?' active':'');
    row.innerHTML='<span style="color:#7b91a3">'+(c.pinned?'★':'◌')+'</span><span class="hcol"><span class="htitle"></span><span class="hmeta"></span></span><button class="hbtn" data-a="pin" title="'+(c.pinned?'Désépingler':'Épingler')+'">'+(c.pinned?'☆':'★')+'</button><button class="hbtn" data-a="ren" title="Renommer">✎</button><button class="hbtn" data-a="del" title="Supprimer">×</button>';
-   row.querySelector('.htitle').textContent=c.title;row.querySelector('.hmeta').textContent=c.messages.filter(m=>m.role!=='note').length+' msg · '+relTime(c.updated);
+   row.querySelector('.htitle').textContent=c.title;row.querySelector('.hmeta').textContent=c.messages.filter(m=>m.role!=='note').length+' messages, '+relTime(c.updated);
    row.addEventListener('click',e=>{const b=e.target.closest('.hbtn');if(!b)return openConversation(c.id);e.stopPropagation();
     if(b.dataset.a==='del')deleteConversation(c.id);
     else if(b.dataset.a==='pin'){c.pinned=!c.pinned;saveConvos();renderHistory()}
@@ -507,7 +901,7 @@ async function sendMessage(text,regenerate=false,opts={}){text=(text||'').trim()
  else{row?.remove();speaker?.cancel();if(aborted){if(!inCall)toast('Réponse arrêtée')}else{const msg='Je rencontre un problème : '+(failed?.message||'inconnu');addMessage('assistant',msg);if(inCall)callSay('Oups, j’ai un souci de connexion. Redis-moi ça dans un instant ?')}}
  abortCtl=null;setBusy(false);if(!inCall){if(!matchMedia('(pointer:coarse)').matches)input.focus();listenSoon(1500)}}
 form.addEventListener('submit',e=>{e.preventDefault();if(busy){abortCtl?.abort();return}const text=input.value;input.value='';resizeInput();$('#counter').textContent='0/4000';sendMessage(text)});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
-$$('.suggestion').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;form.requestSubmit()}));$('#newChat').addEventListener('click',newChat);$('#searchHistory').addEventListener('input',renderHistory);$('#clearBtn').addEventListener('click',()=>{if(!activeId)return toast('Aucune conversation à effacer');deleteConversation(activeId)});$('#menuBtn').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+$$('.suggestion').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;form.requestSubmit()}));$('#newChat').addEventListener('click',newChat);$('#searchHistory').addEventListener('input',renderHistory);$('#clearBtn').addEventListener('click',()=>{if(!activeId)return toast('Aucune conversation à effacer');deleteConversation(activeId)});const drawer=(o)=>{$('#sidebar').classList.toggle('open',o);$('#scrim').classList.toggle('show',o)};$('#menuBtn').addEventListener('click',()=>drawer(!$('#sidebar').classList.contains('open')));$('#scrim').addEventListener('click',()=>drawer(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sidebar').classList.contains('open'))drawer(false)});$('#sidebar').addEventListener('click',e=>{if(e.target.closest('.history-item')&&!e.target.closest('.hbtn')||e.target.closest('.newchat,.navbtn'))drawer(false)});
 // Voix Henri Neural via Worker, avec repli navigateur si la synthèse distante échoue.
 function cleanSpeech(s){return String(s).replace(/```[\s\S]*?```/g,' ').replace(/`([^`]*)`/g,'$1').replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,' ').replace(/^\s{0,3}#{1,6}\s*/gm,'').replace(/^\s*[-*•]\s+/gm,'').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/[*_~|]+/g,'').replace(/\s+/g,' ').trim()}
 // File d'attente vocale : découpe en phrases (≤ 1200 caractères par appel), télécharge la suivante pendant que la
@@ -564,20 +958,23 @@ function modal(title,body,footer=[]){$('#modalTitle').textContent=title;$('#moda
 function closeModal(){$('#modalBack').classList.remove('show')};$('#modalClose').addEventListener('click',closeModal);$('#modalBack').addEventListener('click',e=>{if(e.target===$('#modalBack'))closeModal()});
 async function fetchMemory(){const r=await fetch('/api/memory');const d=await r.json();if(!r.ok)throw Error(d.error||'Mémoire inaccessible');memoryItems=d.memories||[];return memoryItems}
 async function addMemoryFlow(){const v=await askText('Nouveau souvenir','Que dois-je retenir ?','',true);if(!v)return;try{const r=await fetch('/api/memory',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:v})});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Enregistrement impossible');toast('Souvenir ajouté');if($('#modalBack').classList.contains('show'))showMemory()}catch(e){toast(e.message)}}
-async function showMemory(){modal('MÉMOIRE DE JARVIS','<div style="color:#8a9aaa;font-size:12px;margin-bottom:12px">Souvenirs utilisés pour personnaliser les réponses. Dites aussi « retiens que… » dans le chat.</div><div id="memoryItems" class="memory-list">Chargement…</div>',[{text:'Ajouter un souvenir',cls:'primary',fn:addMemoryFlow},{text:'Fermer',fn:closeModal}]);
+async function showMemory(){modal('Mémoire de JARVIS','<div style="color:#8a9aaa;font-size:12px;margin-bottom:12px">Souvenirs utilisés pour personnaliser les réponses. Dites aussi « retiens que… » dans le chat.</div><div id="memoryItems" class="memory-list">Chargement…</div>',[{text:'Ajouter un souvenir',cls:'primary',fn:addMemoryFlow},{text:'Fermer',fn:closeModal}]);
  try{const items=await fetchMemory();const host=$('#memoryItems');host.innerHTML=items.length?items.map(m=>`<div class="memory-item"><p>${esc(m.content)}</p><button data-del="${m.id}" title="Supprimer">✕</button></div>`).join(''):'<div class="history-empty">Aucun souvenir enregistré.</div>';
   host.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{try{const r=await fetch('/api/memory',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:Number(b.dataset.del)})});if(!r.ok)throw Error('Suppression impossible');showMemory();toast('Souvenir supprimé')}catch(e){toast(e.message)}})}catch(e){const h=$('#memoryItems');if(h)h.textContent='Mémoire indisponible : '+e.message}}
 $('#memoryBtn').addEventListener('click',showMemory);$('#rememberQuick').addEventListener('click',addMemoryFlow);
 function download(name,type,content){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportCurrent(){const c=getActive();if(!c)return toast('Aucune conversation à exporter');download((c.title.replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)||'conversation')+'.md','text/markdown','# '+c.title+'\n\n'+c.messages.map(m=>m.role==='note'?'_'+m.content+'_':(m.role==='user'?'**Vous**\n\n':'**JARVIS**\n\n')+m.content).join('\n\n---\n\n')+'\n');toast('Conversation exportée')}
 const prefs={get(k,d){try{return localStorage.getItem('jarvis_'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('jarvis_'+k,v)}catch{}}};
-function applyPrefs(){document.documentElement.dataset.accent=prefs.get('accent','aurore');document.documentElement.dataset.size=prefs.get('size','normal')}
+const mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function applyMode(){let t=prefs.get('theme','auto');if(t!=='jour'&&t!=='nuit')t='auto';const dark=t==='nuit'||(t==='auto'&&mqDark&&mqDark.matches);document.documentElement.dataset.mode=dark?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0d0c16':'#f4f2ff'}
+if(mqDark&&mqDark.addEventListener)mqDark.addEventListener('change',applyMode);
+function applyPrefs(){applyMode();document.documentElement.dataset.accent=prefs.get('accent','aurore');document.documentElement.dataset.size=prefs.get('size','normal')}
 function ttsRate(){const r=Number(prefs.get('brate','.92'));return Number.isFinite(r)&&r>0?r:.92}
 function ttsPitch(){const r=Number(prefs.get('bpitch','.85'));return Number.isFinite(r)&&r>0?r:.85}
 function showSettings(){
  const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`).join('')}</select>`;
- modal('PARAMÈTRES',`
- <div class="setgroup">VOIX ET APPEL</div>
+ modal('Paramètres',`
+ <div class="setgroup">Voix et appel</div>
  <div class="setting-row"><div><label>Lecture vocale des réponses</label><small>Dans le chat texte (l'appel parle toujours)</small></div><button class="toolbtn ${voiceEnabled?'on':''}" id="settingVoice">${voiceEnabled?'Activée':'Désactivée'}</button></div>
 <div class="setting-row"><div><label>Voix de JARVIS</label><small>Voix de ton navigateur. « Auto » choisit la plus naturelle et la plus grave</small></div>${sel('setVoice',[['auto','Auto (recommandé)'],...frVoices.map(v=>[v.voiceURI,v.name+(v.localService?'':' · en ligne')])],prefs.get('bvoice','auto'))}</div>
  <div class="setting-row"><div><label>Tonalité</label><small>Plus c'est grave, plus la voix est profonde (selon la voix choisie)</small></div>${sel('setPitch',[[1,'Naturelle'],[.85,'Grave'],[.7,'Très grave'],[.55,'Abyssale']],ttsPitch())}</div>
@@ -585,10 +982,11 @@ function showSettings(){
  <div class="setting-row"><div><label>Couper JARVIS à la voix</label><small>Pendant l'appel. Au casque c'est le plus fiable ; avec haut-parleurs, choisis « Prudente »</small></div>${sel('setSens',[['normal','Normale'],['strict','Prudente'],['off','Désactivée (toucher seulement)']],prefs.get('sens','normal'))}</div>
  <div class="setting-row"><div><label>Sous-titres pendant l'appel</label><small>Affiche ce que tu dis et ce que JARVIS répond</small></div>${sel('setCaps',[['on','Affichés'],['off','Masqués']],prefs.get('captions','on'))}</div>
  <div class="setting-row"><div><label>Écouter la voix</label><small>Un petit test avec les réglages actuels${frVoices.length?'':' — <b style="color:#ffb46b">aucune voix française détectée</b>'}</small></div><button class="secondary" id="testVoice">▶ Tester</button></div>
- <div class="setgroup">APPARENCE</div>
- <div class="setting-row"><div><label>Couleur d'accent</label><small>Interface, réacteur et orbe d'appel</small></div>${sel('setAccent',[['aurore','Aurore'],['ambre','Ambre'],['emeraude','Émeraude'],['rose','Rose']],prefs.get('accent','aurore'))}</div>
+ <div class="setgroup">Apparence</div>
+ <div class="setting-row"><div><label>Thème</label><small>Clair, sombre, ou celui de ton appareil</small></div>${sel('setTheme',[['auto','Automatique'],['jour','Jour'],['nuit','Nuit']],['jour','nuit'].includes(prefs.get('theme','auto'))?prefs.get('theme','auto'):'auto')}</div>
+ <div class="setting-row"><div><label>Couleur d'accent</label><small>Les couleurs de l'orbe et des boutons</small></div>${sel('setAccent',[['aurore','Aurore'],['ambre','Soleil'],['emeraude','Menthe'],['rose','Bonbon']],prefs.get('accent','aurore'))}</div>
  <div class="setting-row"><div><label>Taille du texte</label><small>Messages et réponses</small></div>${sel('setSize',[['small','Petite'],['normal','Normale'],['large','Grande']],prefs.get('size','normal'))}</div>
- <div class="setgroup">DONNÉES ET SESSION</div>
+ <div class="setgroup">Données et session</div>
  <div class="setting-row"><div><label>Exporter la conversation ouverte</label><small>Fichier Markdown</small></div><button class="secondary" id="exportMd">Exporter .md</button></div>
  <div class="setting-row"><div><label>Exporter toutes les conversations</label><small>Sauvegarde JSON locale</small></div><button class="secondary" id="exportChats">Exporter JSON</button></div>
  <div class="setting-row"><div><label>Effacer l'historique local</label><small>Supprime les conversations de cet appareil</small></div><button class="secondary" id="eraseChats">Effacer</button></div>
@@ -600,6 +998,7 @@ function showSettings(){
  $('#setRate').onchange=e=>{prefs.set('brate',e.target.value);speak('Je parle à ce rythme-là.')};
  $('#setSens').onchange=e=>{prefs.set('sens',e.target.value);CALL.sens=e.target.value};
  $('#setCaps').onchange=e=>{prefs.set('captions',e.target.value)};
+ $('#setTheme').onchange=e=>{prefs.set('theme',e.target.value);applyPrefs();pickCols()};
  $('#setAccent').onchange=e=>{prefs.set('accent',e.target.value);applyPrefs();pickCols()};
  $('#setSize').onchange=e=>{prefs.set('size',e.target.value);applyPrefs()};
  $('#testVoice').onclick=()=>speak('Salut. C’est moi, Jarvis. Tout est tranquille, je suis là quand tu veux.');
@@ -608,7 +1007,7 @@ function showSettings(){
  $('#eraseChats').onclick=()=>{if(confirm('Supprimer toutes les conversations enregistrées sur cet appareil ?')){conversations=[];activeId=null;saveConvos();renderHistory();showWelcome();closeModal();toast('Historique effacé')}};
  $('#logoutBtn').onclick=async()=>{await _fetch('/api/logout',{method:'POST'});closeModal();requireLogin()}}
 $('#settingsBtn').addEventListener('click',showSettings);
-async function showDiagnostics(){modal('DIAGNOSTIC SYSTÈME','<div class="diagnostic" id="diag">Vérification des systèmes…</div>',[{text:'Relancer',cls:'primary',fn:showDiagnostics},{text:'Fermer',fn:closeModal}]);const host=$('#diag');const checks=[['API IA','/api/health']];let rows=[];for(const [label,path]of checks){try{const r=await fetch(path);const d=await r.json();rows.push([label,r.ok&&(d.ok!==false)?'Disponible':'Dégradé',r.ok&&(d.ok!==false)])}catch{rows.push([label,'Inaccessible',false])}}try{await fetchMemory();rows.push(['Base mémoire',`${memoryItems.length} souvenirs`,true])}catch{rows.push(['Base mémoire','Inaccessible',false])}{const v=pickVoice();rows.push(['Voix de JARVIS',v?v.name+(v.localService?' (locale)':' (en ligne)'):'Aucune voix française : voix par défaut',!!v])}rows.push(['Micro navigateur',SpeechRecognition?'Compatible':'Non supporté',!!SpeechRecognition]);rows.push(['Stockage local',localStorage?'Disponible':'Indisponible',true]);host.innerHTML=rows.map(([a,b,ok])=>`<div class="diagline"><span>${a}</span><span class="${ok?'diagok':'diagwarn'}">${esc(b)}</span></div>`).join('')}
+async function showDiagnostics(){modal('Diagnostic système','<div class="diagnostic" id="diag">Vérification des systèmes…</div>',[{text:'Relancer',cls:'primary',fn:showDiagnostics},{text:'Fermer',fn:closeModal}]);const host=$('#diag');const checks=[['API IA','/api/health']];let rows=[];for(const [label,path]of checks){try{const r=await fetch(path);const d=await r.json();rows.push([label,r.ok&&(d.ok!==false)?'Disponible':'Dégradé',r.ok&&(d.ok!==false)])}catch{rows.push([label,'Inaccessible',false])}}try{await fetchMemory();rows.push(['Base mémoire',`${memoryItems.length} souvenirs`,true])}catch{rows.push(['Base mémoire','Inaccessible',false])}{const v=pickVoice();rows.push(['Voix de JARVIS',v?v.name+(v.localService?' (locale)':' (en ligne)'):'Aucune voix française : voix par défaut',!!v])}rows.push(['Micro navigateur',SpeechRecognition?'Compatible':'Non supporté',!!SpeechRecognition]);rows.push(['Stockage local',localStorage?'Disponible':'Indisponible',true]);host.innerHTML=rows.map(([a,b,ok])=>`<div class="diagline"><span>${a}</span><span class="${ok?'diagok':'diagwarn'}">${esc(b)}</span></div>`).join('')}
 $('#diagnosticsBtn').addEventListener('click',showDiagnostics);$('#healthBtn').addEventListener('click',showDiagnostics);
 
 // Touches multimédia et écran verrouillé
@@ -627,7 +1026,7 @@ toBottom.addEventListener('click',()=>conversationEl.scrollTo({top:conversationE
 $('#exportBtn').addEventListener('click',exportCurrent);
 addEventListener('offline',()=>{toast('Hors connexion : JARVIS ne pourra pas répondre')});
 addEventListener('online',()=>{toast('Connexion rétablie')});
-(()=>{const h=new Date().getHours();const g=h<5||h>=18?'Bonsoir.':h<12?'Bonjour.':'Bon après-midi.';const t=$('.welcome h1')?.firstChild;if(t)t.textContent=g+' '})();
+
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 // ═════════════════════════════════════════════
 // ══════════ Mode appel (conversation vocale continue, coupable) ══════════
@@ -683,8 +1082,8 @@ function drawOrb(ts){if(!CALL.active)return;CALL.raf=requestAnimationFrame(drawO
  else if(st==='speaking'){voicePulse*=.9;const o=.26+.2*Math.abs(Math.sin(t*5.1)*Math.sin(t*1.7))+voicePulse*.4;target=Math.min(1,o)}
  else if(st==='thinking')target=.12+.05*Math.sin(t*3);
  CALL.amp+=(target-CALL.amp)*(target>CALL.amp?.35:.12);const a=CALL.amp;
- const warm=[255,179,106],grey=[130,140,155];const [c1,c2,c3]=CALL.cols;
- const cA=st==='speaking'?c1:st==='thinking'?c3:(CALL.muted?grey:c1),cB=st==='speaking'?warm:st==='thinking'?c2:(CALL.muted?grey:c2),cC=st==='speaking'?c3:c3;
+ const warm=[255,170,130],grey=[130,140,155];const [c1,c2,c3]=CALL.cols;
+ const cA=st==='speaking'?c3:st==='thinking'?c2:(CALL.muted?grey:c1),cB=st==='speaking'?warm:st==='thinking'?c3:(CALL.muted?grey:c2),cC=st==='speaking'?c2:c1;
  const R=Math.min(W,H*1.05)*.2,x=W/2,y=H*.46;
  cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
  let g=cx.createRadialGradient(x,y,R*.4,x,y,R*(2.3+a*1.4));g.addColorStop(0,rgba(cA,.30+a*.25));g.addColorStop(.5,rgba(cB,.10+a*.08));g.addColorStop(1,rgba(cB,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*(2.3+a*1.4),0,7);cx.fill();
@@ -732,13 +1131,13 @@ $('#stopVoice').addEventListener('click',()=>stopSpeech());
 // ══════════ Accueil : horloge + tableau de bord ══════════
 const setText=(sel,v)=>{const el=$(sel);if(el)el.textContent=v};
 function voiceLabel(){const v=pickVoice();return v?v.name.replace(/^(Google|Microsoft)\s+/,'').replace(/\s*-\s*French.*$/i,'').slice(0,22):'Navigateur'}
-function renderHUD(){const msgs=conversations.reduce((n,c)=>n+c.messages.filter(m=>m.role!=='note').length,0);setText('#hudConvs',conversations.length);setText('#hudMsgs',msgs);setText('#hudVoice',voiceLabel());renderRecents()}
-async function loadHudMemory(){try{const r=await _fetch('/api/memory');if(!r.ok)return;const d=await r.json();setText('#hudMem',(d.memories||[]).length)}catch{}}
-function tickClock(){const d=new Date();setText('#clockTime',d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));setText('#clockDate',d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}
+function renderHUD(){const msgs=conversations.reduce((n,c)=>n+c.messages.filter(m=>m.role!=='note').length,0);setText('#hudConvs',conversations.length);setText('#hudConvsL',conversations.length>1?'conversations':'conversation');setText('#hudMsgs',msgs);setText('#hudMsgsL',msgs>1?'messages':'message');setText('#hudVoice',voiceLabel());renderRecents()}
+async function loadHudMemory(){try{const r=await _fetch('/api/memory');if(!r.ok)return;const d=await r.json();{const n=(d.memories||[]).length;setText('#hudMem',n);setText('#hudMemL',n>1?'souvenirs':'souvenir')}}catch{}}
+function tickClock(){const d=new Date(),hr=d.getHours();setText('#greet',hr<5?'Tu ne dors pas ?':hr>=18?'Bonsoir.':hr<12?'Bonjour.':'Bon après-midi.');setText('#clockTime',d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));setText('#clockDate',d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}
 setInterval(tickClock,15000);tickClock();
 $$('[data-quick]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.quick;if(k==='call')startCall();else if(k==='music'){input.value='Mets de la musique';form.requestSubmit()}else if(k==='memory')showMemory();else if(k==='hands')$('#handsFree').click()}));
 // Barre d'état vivante
-setInterval(()=>{const b=document.body.classList;let s='OPÉRATIONNEL',k='';if(!navigator.onLine){s='HORS LIGNE';k='off'}else if(CALL.active){const st=CALL.state;if(st==='listening'&&!CALL.muted){s='J’ÉCOUTE';k='listen'}else if(st==='thinking'){s='RÉFLEXION';k='think'}else if(st==='speaking'){s='JE PARLE';k='talk'}else if(CALL.muted){s='MICRO COUPÉ';k='off'}else s='CONNEXION'}else if(b.contains('listening')){s='J’ÉCOUTE';k='listen'}else if(busy){s='RÉFLEXION';k='think'}else if(b.contains('speaking')){s='JE PARLE';k='talk'}
+setInterval(()=>{const b=document.body.classList;let s='Prêt',k='';if(!navigator.onLine){s='Hors ligne';k='off'}else if(CALL.active){const st=CALL.state;if(st==='listening'&&!CALL.muted){s='J’écoute';k='listen'}else if(st==='thinking'){s='Je réfléchis';k='think'}else if(st==='speaking'){s='Je parle';k='talk'}else if(CALL.muted){s='Micro coupé';k='off'}else s='Connexion…'}else if(b.contains('listening')){s='J’écoute';k='listen'}else if(busy){s='Je réfléchis';k='think'}else if(b.contains('speaking')){s='Je parle';k='talk'}
  setText('#statusText',s);const p=$('.statuspill');if(p){if(k)p.dataset.s=k;else delete p.dataset.s}},350);
 // ══════════ Palette de commandes (Ctrl+Maj+K) ══════════
 let palSel=0,palItems=[];
@@ -749,7 +1148,7 @@ function paletteAll(){const it=[
  ['🎵','Mettre de la musique','Musique',()=>{input.value='Mets de la musique';form.requestSubmit()}],
  ['◈','Mémoire de JARVIS','',showMemory],['⚙','Paramètres et voix','',showSettings],['⌁','Diagnostic système','',showDiagnostics],
  ['⇩','Exporter la conversation ouverte','.md',exportCurrent],['🔊','Activer / couper la lecture vocale','Voix',()=>$('#voiceToggle').click()],['■','Couper la voix','Échap',()=>stopSpeech()]];
- [['aurore','Aurore'],['ambre','Ambre'],['emeraude','Émeraude'],['rose','Rose']].forEach(([k,l])=>it.push(['●','Couleur : '+l,'Thème',()=>{prefs.set('accent',k);applyPrefs();pickCols();toast('Couleur '+l)}]));
+ [['aurore','Aurore'],['ambre','Soleil'],['emeraude','Menthe'],['rose','Bonbon']].forEach(([k,l])=>it.push(['●','Couleur : '+l,'Thème',()=>{prefs.set('accent',k);applyPrefs();pickCols();toast('Couleur '+l)}]));
  conversations.slice(0,60).forEach(c=>it.push(['💬',c.title,'Conversation',()=>openConversation(c.id)]));return it}
 function paletteRender(){const q=normCommand($('#palInput').value);const words=q.split(' ').filter(Boolean);
  palItems=paletteAll().filter(([,l,k])=>{const n=normCommand(l+' '+k);return words.every(w=>n.includes(w))}).slice(0,12);palSel=Math.min(palSel,Math.max(0,palItems.length-1));
@@ -778,9 +1177,33 @@ input.addEventListener('keydown',e=>{if(!slashList.length||!$('#slashMenu').clas
  else if(e.key==='Escape'){e.stopImmediatePropagation();input.value='';slashRender()}},true);
 // ══════════ Accueil : reprendre une conversation ══════════
 function renderRecents(){const host=$('#recents');if(!host)return;const list=conversations.filter(c=>c.messages.some(m=>m.role!=='note')).slice(0,3);
- host.innerHTML=list.length?'<div class="recents-label">REPRENDRE</div>'+list.map(c=>`<button class="recent" data-id="${esc(c.id)}"><b></b><small>${esc(relTime(c.updated))} · ${c.messages.filter(m=>m.role!=='note').length} messages</small></button>`).join(''):'';
+ host.innerHTML=list.length?'<div class="recents-label">Reprendre</div>'+list.map(c=>`<button class="recent" data-id="${esc(c.id)}"><b></b><small>${c.messages.filter(m=>m.role!=='note').length} messages, ${esc(relTime(c.updated))}</small></button>`).join(''):'';
  host.querySelectorAll('.recent').forEach((b,i)=>{b.querySelector('b').textContent=list[i].title;b.addEventListener('click',()=>openConversation(b.dataset.id))})}
 function relTime(ts){const s=Math.max(0,(Date.now()-(ts||0))/1000);if(s<90)return 'à l’instant';if(s<3600)return Math.round(s/60)+' min';if(s<86400)return Math.round(s/3600)+' h';const d=Math.round(s/86400);return d===1?'hier':d+' j'}
+// ══════════ Orbe de l'accueil (vivante, suit le curseur, pulse quand JARVIS parle) ══════════
+(()=>{const cv=$('#wOrbCv'),orb=$('#wOrb');if(!cv||!orb)return;const cx=cv.getContext('2d');let mx=0,my=0,sx=0,sy=0,cols=null,lastCol=-9999,amp=.1;
+ orb.addEventListener('pointermove',e=>{const r=orb.getBoundingClientRect();mx=((e.clientX-r.left)/r.width-.5)*2;my=((e.clientY-r.top)/r.height-.5)*2});orb.addEventListener('pointerleave',()=>{mx=0;my=0});
+ const dpr=()=>Math.min(2,devicePixelRatio||1);const size=()=>{cv.width=Math.max(2,Math.round(cv.clientWidth*dpr()));cv.height=Math.max(2,Math.round(cv.clientHeight*dpr()))};addEventListener('resize',size);size();
+ const frame=ts=>{requestAnimationFrame(frame);if(document.hidden||CALL.active||$('#welcome').classList.contains('hidden'))return;if(Math.abs(cv.width-cv.clientWidth*dpr())>4)size();
+  const t=ts/1000;if(!cols||ts-lastCol>1500){const cs=getComputedStyle(document.documentElement);cols=['--a1','--a2','--a3'].map(v=>hexRgb(cs.getPropertyValue(v)||'#fff'));lastCol=ts}
+  const [c1,c2,c3]=cols,W=cv.width,H=cv.height,x=W/2,y=H/2,R=W*.347*.98;
+  const speaking=document.body.classList.contains('speaking');const target=speaking?.34+.2*Math.abs(Math.sin(t*5)):.1+.05*Math.sin(t*1.2);amp+=(target-amp)*.08;sx+=(mx-sx)*.08;sy+=(my-sy)*.08;
+  cx.clearRect(0,0,W,H);cx.globalCompositeOperation='source-over';
+  // halo doux
+  const g=cx.createRadialGradient(x,y,R*.9,x,y,R*1.55);g.addColorStop(0,rgba(c2,.26+amp*.3));g.addColorStop(1,rgba(c2,0));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*1.55,0,7);cx.fill();
+  // sphère bleu → violet → rose
+  const hx=x-R*.30+sx*R*.18,hy=y-R*.36+sy*R*.18;const body=cx.createRadialGradient(hx,hy,R*.05,x,y,R*1.02);
+  body.addColorStop(0,'rgba(255,255,255,1)');body.addColorStop(.2,rgba(c1,1));body.addColorStop(.58,rgba(c2,1));body.addColorStop(.88,rgba(c3,1));body.addColorStop(1,rgba([Math.round(c2[0]*.55),Math.round(c2[1]*.45),Math.round(c2[2]*.8)],1));
+  cx.fillStyle=body;cx.beginPath();cx.arc(x,y,R,0,7);cx.fill();
+  // ondes de lumière qui glissent à l'intérieur (turquoise = il écoute, violet = il rêve)
+  cx.save();cx.beginPath();cx.arc(x,y,R,0,7);cx.clip();cx.globalCompositeOperation='lighter';
+  [[c1,.16,3,.8,0],[c3,.2,4,-1.0,2]].forEach(([c,al,k,sp,seed],li)=>{cx.beginPath();for(let i=0;i<=72;i++){const th=i/72*Math.PI*2,nz=Math.sin(th*k+t*sp+seed)*.5+Math.sin(th*(k+2)-t*sp*1.3+seed*2)*.5,r=R*(.78+(.05+amp*.35)*nz);const px=x+Math.cos(th)*r+sx*R*.05*(li+1),py=y+Math.sin(th)*r+sy*R*.05*(li+1);i?cx.lineTo(px,py):cx.moveTo(px,py)}cx.closePath();cx.fillStyle=rgba(c,al+amp*.25);cx.fill()});
+  cx.restore();cx.globalCompositeOperation='source-over';
+  // reflet + anneau
+  const sp=cx.createRadialGradient(hx,hy,0,hx,hy,R*.34);sp.addColorStop(0,'rgba(255,255,255,.55)');sp.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=sp;cx.beginPath();cx.arc(hx,hy,R*.34,0,7);cx.fill();
+  cx.lineWidth=1.5*dpr();cx.strokeStyle=rgba(c1,.35+amp*.4);cx.beginPath();cx.arc(x,y,R*1.1+Math.sin(t*1.4)*R*.012,0,7);cx.stroke();
+  };
+ requestAnimationFrame(frame)})();
 applyPrefs();
 loadConvos();loadHudMemory();if(conversations.length){activeId=conversations[0].id;openConversation(activeId)}else showWelcome();
 </script></body></html>

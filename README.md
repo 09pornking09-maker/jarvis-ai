@@ -36,18 +36,13 @@ Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REA
 - Limite honnête : le navigateur décide de ce que la tonalité change vraiment. Certaines voix en ligne de Google ignorent la hauteur ; pour une voix plus grave, essaie une autre voix de la liste puis « Très grave ».
 - Bouton **■ Couper la voix** dès que JARVIS parle dans le chat ; Échap coupe aussi. Lecture dès la première phrase, musique baissée pendant que JARVIS parle.
 
-**Interface**
-- **Palette de commandes** (`Ctrl+Maj+K` ou bouton ⌘) : tout faire au clavier (appel, réglages, couleurs, retrouver une conversation). Tape **/** dans la saisie pour les commandes rapides (/appel, /musique, /memoire…).
-- Historique détaillé (nombre de messages, ancienneté), « Reprendre » les dernières conversations depuis l'accueil, animations d'apparition des messages, indicateur sonore dans la barre d'état.
-- Accueil « tableau de bord » : horloge, compteurs (conversations, messages, souvenirs, voix), raccourcis, 8 idées de départ. Barre d'état vivante (J'ÉCOUTE / RÉFLEXION / JE PARLE), heure et nombre de mots sur chaque réponse, note « 📞 Appel · durée » dans l'historique, réglages regroupés.
-- Rendu complet des réponses : titres, listes numérotées, tableaux, citations, liens, code coloré avec bouton Copier (le HTML éventuel est neutralisé).
-- Historique groupé (Épinglées, Aujourd'hui, Hier…), épingler / renommer / supprimer, recherche dans le contenu des conversations, titres générés automatiquement par une petite IA Groq (`llama-3.1-8b-instant`, modifiable via `GROQ_TITLE_MODEL`).
-- Modifier un message envoyé (✎), exporter la conversation en Markdown (⇩), bouton « aller en bas », salutation selon l'heure.
-- Mode **mains libres** (🎧) : JARVIS t'écoute, répond à voix haute, puis se remet à écouter ; la dictée affiche le texte en direct.
-- Paramètres : vitesse de la voix, 4 couleurs d'accent, taille du texte. Raccourcis : Ctrl+K nouvelle conversation, Ctrl+/ saisie, Échap arrête ou ferme.
-- Mémoire : vraie fenêtre de saisie à la place des pop-ups du navigateur.
-- Installable comme application, fonctionne en coquille hors ligne (l'IA, elle, demande Internet), touches multimédia / écran verrouillé pour la musique, accessibilité clavier, animations coupées si le système le demande, déconnexion dans Paramètres.
-- Bugs corrigés : virgules parasites dans le diagnostic, parenthèse CSS en trop, boutons d'historique invisibles sur téléphone.
+**Interface (design « Aurore », entièrement refait)**
+- Fond **clair et lumineux** (dégradé pastel) avec un mode **Nuit** ; réglage Automatique / Jour / Nuit dans Paramètres. Couleurs : Aurore (bleu → violet → rose), Soleil, Menthe, Bonbon.
+- **Plus de barre latérale fixe** : bouton ☰ en haut à gauche, le menu (conversations, mémoire, paramètres, diagnostic) glisse en tiroir. Messages de JARVIS en bulles de verre, les tiens en bulles dégradées, zone de saisie en pilule flottante.
+- Accueil : salutation selon l'heure, un grand **orbe vivant** qui suit ton curseur, pulse quand JARVIS parle et sert de bouton d'appel, une phrase de bilan (conversations, messages, souvenirs, voix), des idées de départ en pastilles.
+- Mode appel plein écran avec l'orbe qui change de couleur selon l'état, sous-titres en grand, boutons micro, couper, sous-titres, raccrocher.
+- **Palette de commandes** (`Ctrl+Maj+K` ou bouton ⌘) et commandes rapides en tapant **/** dans la saisie (/appel, /musique, /memoire…).
+- Historique détaillé (nombre de messages, ancienneté), heure et nombre de mots sur chaque réponse, note « 📞 Appel · durée » dans la conversation.
 
 ## Si JARVIS ne parle pas
 Vérifie Diagnostic système (⌁) → « Voix de JARVIS ». Si le navigateur n'a aucune voix française, JARVIS utilise sa voix par défaut (peut être en anglais) : installe une voix française dans les réglages du système ou change de navigateur. Le texte, lui, marche toujours.
