@@ -141,14 +141,14 @@ const LENGTHS = {
   detaille: "Longueur : réponses détaillées et complètes quand le sujet le permet.",
 };
 const HUMORS = {
-  beauf: "Humour (imposé) : quand tu plaisantes ou qu'on te demande une blague, elle est beauf et graveleuse, un peu coquine : sous-entendus de cul, jeux de mots salaces, humour de comptoir assumé et complice, avec ton pote qui se lâche. Reste dans la blague (jamais de description sexuelle explicite), n'attaque jamais un groupe (origine, religion, handicap, orientation), aucune blague impliquant des mineurs. Ne force pas : uniquement quand c'est drôle, pas à chaque phrase.",
+  noir: "Humour : quand tu plaisantes, c'est de l'humour noir, sec et pince-sans-rire (la mort, la malchance, l'absurdité de l'existence). Jamais contre un groupe, jamais sur le suicide, l'automutilation ou des enfants. Aucune blague si la personne va mal ou si le sujet est grave.",
   soft: "Humour : quand tu plaisantes, reste léger, taquin et tout public.",
   aucun: "Humour : ne fais pas de blagues sauf si on te le demande.",
 };
 export function styleInstructions(style) {
   if (!style || typeof style !== "object") style = {};
   const out = [];
-  out.push(HUMORS[style.humor] || HUMORS.beauf);
+  out.push(HUMORS[style.humor] || HUMORS.noir);
   if (PERSONAS[style.persona]) out.push(PERSONAS[style.persona]);
   if (LENGTHS[style.length]) out.push(LENGTHS[style.length]);
   if (style.address === "vous") out.push("Vouvoie l'utilisateur.");
@@ -335,9 +335,9 @@ async function handleMemory(request, env) {
 // ───────────────────────────── PWA (installable sur Chromebook / téléphone) ─────────────────────────────
 // Les fichiers à la racine du dépôt restent index.html, _worker.js, README.md : le manifeste et l'icône
 // sont donc générés ici, à la volée.
-const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="g" cx="35%" cy="28%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#8fe9ff"/><stop offset=".6" stop-color="#3a8df4"/><stop offset="1" stop-color="#14305e"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="#080b11"/><circle cx="256" cy="256" r="170" fill="none" stroke="#6fd3ff" stroke-opacity=".55" stroke-width="6"/><circle cx="256" cy="256" r="136" fill="none" stroke="#9b8cff" stroke-opacity=".6" stroke-width="5" stroke-dasharray="14 12"/><circle cx="256" cy="256" r="70" fill="url(#g)"/></svg>`;
+const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38f2ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="#07070d"/><path d="M256 52 433 154V358L256 460 79 358V154Z" fill="none" stroke="url(#g)" stroke-width="24" stroke-linejoin="round"/><path d="M196 150H340V292C340 350 303 384 250 384C204 384 172 357 166 312L222 300C225 320 235 330 252 330C272 330 282 316 282 290V202H196Z" fill="url(#g)"/></svg>`;
 // Service worker : réseau d'abord (jamais de version périmée après un déploiement), cache en secours hors ligne.
-const SW_JS = `const CACHE = "jarvis-shell-v2";
+const SW_JS = `const CACHE = "jarvis-shell-v3";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener("fetch", e => {
@@ -351,7 +351,7 @@ self.addEventListener("fetch", e => {
 const MANIFEST = {
   name: "J.A.R.V.I.S.", short_name: "JARVIS", description: "Assistant personnel",
   start_url: "/", scope: "/", display: "standalone", background_color: "#080b11", theme_color: "#090c12", lang: "fr",
-  icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }]
+  icons: [{ src: "/icon.svg?v=2", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }]
 };
 
 // ───────────────────────────── En-têtes de sécurité ─────────────────────────────
