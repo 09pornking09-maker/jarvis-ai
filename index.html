@@ -994,6 +994,46 @@ function runMusicCommand(text){let answer='';
  return answer}
 // ══════════ Blagues d'humour noir : écrites ici, Groq n'intervient pas ══════════
 const BLAGUES=[
+ "Mon ex m’a dit qu’au lit, j’étais comme un enterrement : long silence, et tout le monde a hâte que ça finisse.",
+ "Elle m’a demandé de lui faire l’amour comme dans les films. J’ai mis un générique au bout de deux minutes.",
+ "On m’a dit que la taille ne comptait pas. C’est toujours dit avec la voix qu’on prend pour annoncer un décès.",
+ "J’ai tenté le sexe au téléphone. Elle a raccroché avant mon forfait.",
+ "Ma vie sexuelle, c’est comme Halley : un passage tous les 76 ans, et il paraît que c’était joli.",
+ "Elle a crié « Oh mon Dieu ! » au lit. J’étais fier, puis j’ai vu qu’elle regardait l’heure.",
+ "J’ai acheté des préservatifs en taille XL. Ils font de très bons bonnets.",
+ "Mon préservatif dans mon portefeuille a tellement vieilli qu’il touche la retraite.",
+ "« Tu as fini ? » est la question la plus violente de la langue française. Juste devant « Tu as commencé ? »",
+ "On a essayé les menottes. J’ai perdu la clé. Ça fait trois jours, on parle enfin de nos problèmes de couple.",
+ "Elle voulait pimenter nos soirées. J’ai mis du piment. Les urgences nous connaissent maintenant par nos prénoms.",
+ "Le médecin m’a conseillé d’éviter les efforts physiques. Ma copine dit qu’au lit, je suivais déjà l’ordonnance.",
+ "Mon testament lègue ma collection de vidéos à personne. S’il te plaît, que personne n’ouvre ce dossier.",
+ "Ma plus grande peur, ce n’est pas la mort. C’est que ma mère trie mon téléphone après.",
+ "Au paradis, on te repasse toute ta vie. J’espère qu’ils sautent les soirs où j’étais seul avec le wifi.",
+ "Elle m’a dit : « Surprends-moi au lit. » J’étais déjà endormi quand elle est arrivée.",
+ "J’ai fait un plan à trois. Deux personnes ne sont pas venues.",
+ "Mon dernier plan à trois : moi, ma main et une panne de courant.",
+ "Les sites de rencontre m’ont proposé une femme à 3 km. Elle a déménagé.",
+ "J’ai mis « bon au lit » sur mon profil. C’est vrai : je dors très bien.",
+ "Elle m’a demandé un préliminaire. Je lui ai fait remplir un formulaire.",
+ "Il m’a dit qu’il tenait toute la nuit. Il parlait de sa rancune.",
+ "Deux squelettes au lit. L’un dit : « Ce soir je le sens pas. » L’autre : « Normal, t’as plus rien. »",
+ "La veuve à l’enterrement : « C’est bien la première fois qu’il reste raide aussi longtemps. »",
+ "Au crématorium, le veuf a soupiré : « Enfin elle est chaude. »",
+ "Il est mort en plein acte. Sa femme dit que c’est la seule fois où il est parti avant et qu’elle ne lui en a pas voulu.",
+ "Le point G, c’est comme un héritage : on m’en parle, je ne l’ai jamais vu.",
+ "J’ai demandé à ma copine ce qu’elle préférait dans notre intimité. Elle a dit : « Sa rareté. »",
+ "On fait l’amour dans le noir. Elle dit que c’est plus romantique. Et qu’elle peut penser à qui elle veut.",
+ "Mon voisin fait tellement de bruit la nuit que j’ai commencé à noter ses performances. Il est en baisse.",
+ "J’ai offert de la lingerie à ma femme. Elle m’a offert les papiers du divorce. Eux aussi, très légers.",
+ "Elle a simulé pendant dix ans. Moi aussi : je faisais semblant d’y croire.",
+ "La nuit de noces, il a dit « sois douce, c’est ma première fois ». C’était son troisième mariage.",
+ "Mon psy dit que je pense trop au sexe. Faut bien que quelqu’un y pense, vu que ça n’arrive pas.",
+ "J’ai essayé le tantrisme. Six heures sans conclure. Comme d’habitude, mais avec de l’encens.",
+ "Le Viagra, c’est l’inverse de ma carrière : ça monte et ça reste en haut.",
+ "Papy a pris du Viagra le jour de sa mort. On a eu un mal fou à fermer le cercueil.",
+ "Elle m’a dit « fais-moi mal ». Je lui ai montré mon relevé de compte.",
+ "Il paraît que le sexe brûle des calories. Ça explique mes kilos.",
+ "Mon corps est un temple. Fermé au public, faute de visiteurs.",
  "Mon grand-père est mort paisiblement, dans son sommeil. Contrairement aux passagers de son bus.",
  "Mon grand-père avait un cœur de lion. Et une interdiction à vie au zoo.",
  "Le médecin m’a dit : « Il vous reste dix… » J’ai demandé : « Dix quoi ? Mois ? Ans ? » Il a répondu : « Neuf. »",
@@ -1015,7 +1055,7 @@ const BLAGUES=[
  "Mon dentiste m’a dit : « Ça ne fera pas mal. » Il parlait de sa facture, pour lui.",
  "Je suis une IA : je ne mourrai jamais. Toi, par contre, pense à vider ton historique. Juste au cas où."
 ];
-const JOKE_RE=/(raconte|dis|fais|balance|envoie|sors|donne|lache|lâche)\b.{0,30}\b(blagues?|vannes?)\b|^(jarvis[ ,]*)?(une |encore une )?(autre )?(blague|vanne)\b|fais[- ]moi (rire|marrer)|^(jarvis[ ,]*)?humour noir/i;
+const JOKE_RE=/(raconte|dis|fais|balance|envoie|sors|donne|encore|lache|lâche)\b.{0,30}\b(blagues?|vannes?)\b|^(jarvis[ ,]*)?(une |encore une )?(autre )?(blague|vanne)\b|fais[- ]moi (rire|marrer)|^(jarvis[ ,]*)?humour noir/i;
 const MORE_RE=/^(encore( une)?|une autre|la suite|next)[ !.?]*$/i;
 function isJokeRequest(text){if(JOKE_RE.test(text))return true;const last=getActive()?.messages.filter(m=>m.role==='assistant').at(-1);return MORE_RE.test(text)&&!!last&&BLAGUES.includes(last.content)}
 function nextJoke(){let seen=[];try{seen=JSON.parse(localStorage.getItem('jarvis_blagues_vues')||'[]')}catch{}

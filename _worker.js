@@ -143,7 +143,7 @@ const LENGTHS = {
   detaille: "Longueur : réponses détaillées et complètes quand le sujet le permet.",
 };
 const HUMORS = {
-  noir: "Humour : quand tu plaisantes, c'est de l'humour noir, sec et pince-sans-rire (la mort, la malchance, l'absurdité de l'existence). Jamais contre un groupe, jamais sur le suicide, l'automutilation ou des enfants. Aucune blague si la personne va mal ou si le sujet est grave.",
+  noir: "Humour : quand tu plaisantes, c'est de l'humour noir, sec et pince-sans-rire (surtout le sexe entre adultes, en sous-entendus crus sans description explicite, aussi la mort et la malchance). Jamais contre un groupe, jamais sur le suicide, l'automutilation ou des enfants. Aucune blague si la personne va mal ou si le sujet est grave.",
   soft: "Humour : quand tu plaisantes, reste léger, taquin et tout public.",
   aucun: "Humour : ne fais pas de blagues sauf si on te le demande.",
 };
