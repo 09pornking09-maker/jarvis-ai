@@ -41,7 +41,7 @@ Variables optionnelles : `GROQ_MODEL` (défaut `openai/gpt-oss-120b`), `GROQ_REA
 - **Paramètres en 5 onglets** :
   - *Apparence* : 8 looks prêts à l'emploi (Aurore, Néon nuit, Papier, Océan, Lave, Sakura, Forêt, Terminal), 9 palettes, thème Auto/Jour/Nuit, fond (aurore, dégradé, étoiles, grille, uni), style de l'orbe (sphère, anneaux, particules), police, taille du texte, bulles, coins, largeur, densité, effet verre, effets lumineux, animations.
   - *Accueil et chat* : ton prénom (salutation personnalisée), heure, bilan, idées de départ, pastille JARVIS, heures, note du bas, touche Entrée / Ctrl+Entrée.
-  - *JARVIS* : personnalité (chill, pro, drôle, ultra concis, coach, prof), longueur des réponses, tutoiement/vouvoiement. Ces choix sont envoyés au serveur (champ `style`, filtré côté Worker, jamais de texte libre sauf le prénom nettoyé).
+  - *JARVIS* : personnalité (chill, pro, drôle, ultra concis, coach, prof), longueur des réponses, tutoiement/vouvoiement, **humour** (par défaut : blagues beauf et graveleuses, un peu coquines, jamais explicites ni contre un groupe ; ou léger / aucune blague). Ces choix sont envoyés au serveur (champ `style`, filtré côté Worker, jamais de texte libre sauf le prénom nettoyé).
   - *Voix et appel* : voix (♂ = masculine, choisie par défaut), tonalité, débit, test, coupure à la voix, sous-titres.
   - *Données* : exports, export/import des réglages, remise à zéro, raccourcis, déconnexion.
 - Accueil : salutation selon l'heure, un grand **orbe vivant** qui suit ton curseur, pulse quand JARVIS parle et sert de bouton d'appel, une phrase de bilan (conversations, messages, souvenirs, voix), des idées de départ en pastilles.

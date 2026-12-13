@@ -991,7 +991,7 @@ async function sendMessage(text,regenerate=false,opts={}){text=(text||'').trim()
  abortCtl=new AbortController();let full='',row=null,textEl=null,speaker=null,failed=null;const speakIt=voiceEnabled||inCall;
  const paint=()=>{if(!row){typing.remove();row=renderMessage('assistant','',false);textEl=row.querySelector('.assistant-text');textEl.classList.add('stream-caret')}textEl.innerHTML=markdown(full);const near=conversationEl.scrollHeight-conversationEl.scrollTop-conversationEl.clientHeight<140;if(near)conversationEl.scrollTop=conversationEl.scrollHeight};
  try{
-  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:payload,voice:speakIt,call:inCall,style:{persona:prefs.get('persona','defaut'),length:prefs.get('length','normal'),address:prefs.get('address','auto'),name:prefs.get('name','')}}),signal:abortCtl.signal});
+  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:payload,voice:speakIt,call:inCall,style:{persona:prefs.get('persona','defaut'),length:prefs.get('length','normal'),address:prefs.get('address','auto'),humor:prefs.get('humor','beauf'),name:prefs.get('name','')}}),signal:abortCtl.signal});
   if(!res.ok){const d=await res.json().catch(()=>({}));throw Error(d.error||'Erreur serveur ('+res.status+')')}
   if(speakIt)speaker=startSpeaker(inCall?callHooks():{});
   const reader=res.body.getReader(),dec=new TextDecoder();let buf='',lastPaint=0;
@@ -1110,9 +1110,10 @@ const OPTS={
   {k:'enter',l:'Touche Entrée',d:'Envoyer ou aller à la ligne',o:[['enter','Entrée envoie (Maj+Entrée = ligne)'],['ctrl','Ctrl+Entrée envoie']],def:'enter'}],
  jarvis:[
   {k:'persona',l:'Personnalité',d:'Le caractère de JARVIS dans ses réponses',o:[['defaut','Par défaut (majordome élégant)'],['chill','Chill et chaleureux'],['pro','Professionnel'],['drole','Drôle'],['concis','Ultra concis'],['coach','Coach motivant'],['prof','Prof patient']],def:'defaut'},
+  {k:'humor',l:'Humour',d:'Le style de ses blagues',o:[['beauf','Beauf et graveleux (coquin)'],['soft','Léger, tout public'],['aucun','Pas de blagues']],def:'beauf'},
   {k:'length',l:'Longueur des réponses',o:[['court','Courtes'],['normal','Normales'],['detaille','Détaillées']],def:'normal'},
   {k:'address',l:'Tutoiement',o:[['auto','Selon le contexte'],['tu','Toujours tutoyer'],['vous','Toujours vouvoyer']],def:'auto'}]};
-const PREF_KEYS=['theme','accent','size','bvoice','bpitch','brate','sens','captions','name','persona','length','address','enter',...Object.keys(PREF_DEFAULTS)];
+const PREF_KEYS=['theme','accent','size','bvoice','bpitch','brate','sens','captions','name','persona','length','address','humor','enter',...Object.keys(PREF_DEFAULTS)];
 let settingsTab='look';
 function showSettings(){
  const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`).join('')}</select>`;

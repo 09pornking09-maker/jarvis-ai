@@ -140,9 +140,15 @@ const LENGTHS = {
   normal: "",
   detaille: "Longueur : réponses détaillées et complètes quand le sujet le permet.",
 };
+const HUMORS = {
+  beauf: "Humour (imposé) : quand tu plaisantes ou qu'on te demande une blague, elle est beauf et graveleuse, un peu coquine : sous-entendus de cul, jeux de mots salaces, humour de comptoir assumé et complice, avec ton pote qui se lâche. Reste dans la blague (jamais de description sexuelle explicite), n'attaque jamais un groupe (origine, religion, handicap, orientation), aucune blague impliquant des mineurs. Ne force pas : uniquement quand c'est drôle, pas à chaque phrase.",
+  soft: "Humour : quand tu plaisantes, reste léger, taquin et tout public.",
+  aucun: "Humour : ne fais pas de blagues sauf si on te le demande.",
+};
 export function styleInstructions(style) {
-  if (!style || typeof style !== "object") return "";
+  if (!style || typeof style !== "object") style = {};
   const out = [];
+  out.push(HUMORS[style.humor] || HUMORS.beauf);
   if (PERSONAS[style.persona]) out.push(PERSONAS[style.persona]);
   if (LENGTHS[style.length]) out.push(LENGTHS[style.length]);
   if (style.address === "vous") out.push("Vouvoie l'utilisateur.");
