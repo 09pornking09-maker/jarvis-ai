@@ -760,6 +760,64 @@ html[data-mode=light] .welcome h1 #greet{filter:saturate(1.35) brightness(.82)}
 .orbpick button{border:1px solid var(--line);background:transparent;border-radius:99px;padding:4px 11px;font-size:12px;opacity:.75}
 .orbpick button.on{opacity:1;background:var(--grad);color:#fff;border-color:transparent}
 .call .orbpick{padding:0 12px 10px;color:#fff}.call .orbpick button{border-color:rgba(255,255,255,.25)}
+
+/* ═══ v8 : Mon espace, cartes, assistant d'inscription ═══ */
+.spbody{min-height:260px}
+.sploading,.spempty{color:var(--muted);text-align:center;padding:34px 10px;line-height:1.6}
+.sphead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.sm{padding:8px 14px!important;font-size:13.5px!important}
+a.secondary.sm{text-decoration:none;display:inline-flex;align-items:center}
+.spday{font-size:12.5px;font-weight:700;color:var(--a2);text-transform:capitalize;margin:16px 0 6px}
+.spday small{color:var(--muted);font-weight:500;text-transform:none}
+.spnote{background:color-mix(in srgb,var(--a2) 9%,transparent);border:1px solid color-mix(in srgb,var(--a2) 22%,transparent);border-radius:14px;padding:11px 14px;font-size:13.5px;line-height:1.55;color:var(--text);margin:6px 0 10px}
+.spnote.warn{background:color-mix(in srgb,var(--gold) 12%,transparent);border-color:color-mix(in srgb,var(--gold) 35%,transparent)}
+.spnote.ok{background:color-mix(in srgb,var(--green) 11%,transparent);border-color:color-mix(in srgb,var(--green) 32%,transparent)}
+.evt,.task,.mailit{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--soft);border:1px solid var(--line);margin-bottom:7px}
+.evtime{flex:none;min-width:58px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--a2);font-size:14px}
+.evmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.evmain b{font-weight:650;font-size:14.5px;overflow-wrap:anywhere}.evmain small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{flex:none;font-size:11px;font-weight:800;border-radius:7px;padding:2px 6px;background:var(--grad);color:#fff}
+.task input[type=checkbox]{width:20px;height:20px;accent-color:var(--a2);flex:none}.task.done .evmain b{text-decoration:line-through;color:var(--muted)}
+.mailit .evmain small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pfrow{display:flex;flex-direction:column;gap:5px;margin:0 0 11px;text-align:left}.pfrow>span{font-size:12.5px;font-weight:650;color:var(--muted)}
+.pfrow input,.pfrow select,.pfrow textarea,.sphead input{width:100%;background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:10px 12px;font:inherit;font-size:14.5px;outline:0}
+.sphead input{width:auto}
+.pfrow input:focus,.pfrow select:focus,.pfrow textarea:focus,.sphead input:focus{border-color:var(--a2)}
+.pfrow.chk{flex-direction:row;align-items:center;gap:10px}.pfrow.chk input{width:20px;height:20px;accent-color:var(--a2)}.pfrow.chk span{font-size:14.5px;color:var(--text);font-weight:550}
+.pfpair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toolchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+.tchip{font-size:12px;font-weight:650;border-radius:99px;padding:4px 11px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--green) 34%,transparent)}
+.tchip.err{background:color-mix(in srgb,var(--red) 12%,transparent);border-color:color-mix(in srgb,var(--red) 34%,transparent)}
+.mcard{margin-top:12px;border:1px solid color-mix(in srgb,var(--a2) 35%,var(--line));background:var(--solid);border-radius:18px;padding:13px 15px;box-shadow:var(--shadow-s)}
+.mchead{font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}.mchead span{color:var(--a2);font-weight:650;font-size:12px}
+.mcline{display:flex;gap:10px;font-size:14px;padding:2px 0}.mcline b{flex:none;width:44px;color:var(--muted);font-weight:600}.mcline span{min-width:0;overflow-wrap:anywhere}
+.mbody{white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.55;background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0;max-height:240px;overflow:auto}
+.mcact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mdone{font-weight:650;color:var(--green)}
+
+/* assistant d'inscription */
+.login-card{max-height:94dvh;overflow:auto}
+.login-card.wide{width:min(470px,100%)}
+.wdots{display:flex;gap:7px;justify-content:center;margin:2px 0 14px}.wdots i{width:26px;height:5px;border-radius:9px;background:var(--line)}.wdots i.on{background:var(--grad)}
+.wiz h3{margin:4px 0 4px;font-size:17px;text-align:left}.wiz .wsub{color:var(--muted);font-size:13px;margin:0 0 12px;text-align:left}
+.login-card .wiz input,.login-card .wiz select,.login-card .wiz textarea{text-align:left;margin-top:0;width:100%;background:var(--soft);border:1px solid var(--line);color:var(--text);border-radius:13px;padding:10px 12px;font:inherit;font-size:14.5px}
+.login-card .wiz textarea{resize:vertical}
+.wbtns{display:flex;gap:8px}.wbtns .primary{flex:1}.wbtns .secondary{width:auto;flex:none}
+
+/* ═══ v9 : bulles, forme, appel, icône ═══ */
+html[data-ububble=uni] .msgrow.user .bubble{background:var(--a2);color:#fff;box-shadow:none}
+html[data-ububble=verre] .msgrow.user .bubble{background:var(--surface,rgba(255,255,255,.12));color:var(--text);border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:none}
+html[data-ububble=contour] .msgrow.user .bubble{background:transparent;color:var(--text);border:2px solid var(--a2);box-shadow:none}
+html[data-bshape=pilule] .msgrow.user .bubble,html[data-bshape=pilule] .assistant-text{border-radius:999px;padding-left:20px;padding-right:20px}
+html[data-bshape=carre] .msgrow.user .bubble,html[data-bshape=carre] .assistant-text{border-radius:4px}
+html[data-bshape=bd] .msgrow.user .bubble{border-radius:20px 20px 2px 20px}
+html[data-bshape=bd] .assistant-text{border-radius:20px 20px 20px 2px}
+html[data-callbg=noir] .call{background:#000}
+html[data-callbg=couleur] .call{background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--a2) 55%,#000),#05040a 78%)}
+html[data-callbg=aurore] .call{background:linear-gradient(120deg,#0b0a14,color-mix(in srgb,var(--a1) 38%,#0b0a14),color-mix(in srgb,var(--a3) 34%,#0b0a14),#0b0a14);background-size:300% 300%;animation:callflow 16s ease infinite}
+@keyframes callflow{50%{background-position:100% 50%}}
+html[data-callcap=petite] .call .call-bot{font-size:15px}
+html[data-callcap=grande] .call .call-bot{font-size:clamp(25px,3.2vw,34px)}
+html[data-calltimer=off] .call-timer{visibility:hidden}
+.otext{width:170px;max-width:48vw;background:var(--soft,transparent);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:9px 12px;font:inherit}
 </style>
 </head>
 <body><div id="bgfx" aria-hidden="true"><i></i><i></i><i></i><b class="glow"></b></div><div class="app"><div class="scrim" id="scrim"></div>
@@ -769,6 +827,7 @@ html[data-mode=light] .welcome h1 #greet{filter:saturate(1.35) brightness(.82)}
  <div class="searchbox"><span class="searchicon">⌕</span><input id="searchHistory" placeholder="Rechercher une conversation…"></div>
  <div class="history" id="history"></div>
  <div class="sidebar-bottom">
+  <button class="navbtn" id="spaceBtn"><span class="navico">▦</span> Mon espace</button>
   <button class="navbtn" id="memoryBtn"><span class="navico">◈</span> Mémoire de JARVIS</button>
   <button class="navbtn" id="settingsBtn"><span class="navico">⚙</span> Paramètres</button>
   <button class="navbtn" id="diagnosticsBtn"><span class="navico">⌁</span> Diagnostic système</button>
@@ -784,15 +843,15 @@ html[data-mode=light] .welcome h1 #greet{filter:saturate(1.35) brightness(.82)}
    <h1><span id="greet">Bonsoir.</span><span class="w-q">Qu’est-ce qu’on fait ?</span></h1>
    <p class="w-lead">Écris-moi, ou appelle-moi et parle comme avec un ami.</p>
    <p class="w-stats"><b id="hudConvs">0</b> <span id="hudConvsL">conversation</span>, <b id="hudMsgs">0</b> <span id="hudMsgsL">message</span> ensemble, <b id="hudMem">—</b> <span id="hudMemL">souvenirs</span> gardés. Voix de lecture : <b id="hudVoice">Navigateur</b>.</p>
-   <div class="quick"><button class="chip" data-quick="hands">Mains libres</button><button class="chip" data-quick="music">Musique</button><button class="chip" data-quick="memory">Mémoire</button></div>
+   <div class="quick"><button class="chip" data-quick="hands">Mains libres</button><button class="chip" data-quick="music">Musique</button><button class="chip" data-quick="space">Mon espace</button><button class="chip" data-quick="memory">Mémoire</button></div>
   </div>
   <div class="w-side"><button class="w-orb" id="wOrb" data-quick="call" aria-label="Appeler JARVIS"><canvas id="wOrbCv" aria-hidden="true"></canvas><span class="w-orb-label">Appeler</span></button><div class="orbpick" id="homeOrbPick" aria-label="Style de la bulle"></div><div class="recents" id="recents"></div></div>
   <div class="suggestions">
-   <button class="suggestion" data-prompt="Aide-moi à organiser ma journée efficacement."><strong><span class="sicon">◷</span>Organiser ma journée</strong><small>On trie ce qui compte vraiment</small></button>
+   <button class="suggestion" data-prompt="Montre-moi mon agenda d'aujourd'hui et de demain, et mes tâches en cours. Dis-moi ce qui est le plus important."><strong><span class="sicon">◷</span>Mon agenda du jour</strong><small>On trie ce qui compte vraiment</small></button>
    <button class="suggestion" data-prompt="Explique-moi clairement un sujet complexe, étape par étape."><strong><span class="sicon">⌘</span>Comprendre un sujet</strong><small>Une explication claire, étape par étape</small></button>
    <button class="suggestion" data-prompt="Trouve des idées originales pour un projet que je veux lancer."><strong><span class="sicon">✧</span>Faire émerger des idées</strong><small>Brainstorming, projets, création</small></button>
    <button class="suggestion" data-prompt="Aide-moi à résoudre un problème. Pose-moi les questions nécessaires."><strong><span class="sicon">◉</span>Résoudre un problème</strong><small>On cherche la solution ensemble</small></button>
-   <button class="suggestion" data-prompt="Aide-moi à écrire un message clair et naturel. Pose-moi d'abord deux questions sur le contexte."><strong><span class="sicon">✎</span>Écrire un message</strong><small>Mail, SMS, réponse délicate</small></button>
+   <button class="suggestion" data-prompt="Résume mes derniers mails non lus et dis-moi lesquels demandent une réponse."><strong><span class="sicon">✉</span>Mes mails</strong><small>Mail, SMS, réponse délicate</small></button>
    <button class="suggestion" data-prompt="Je veux apprendre quelque chose de nouveau. Propose-moi un mini-cours puis un quiz de 3 questions."><strong><span class="sicon">✦</span>Apprendre en jouant</strong><small>Un mini-cours, puis un quiz</small></button>
    <button class="suggestion" data-prompt="Aide-moi à comprendre et corriger un bout de code. Demande-moi de le coller."><strong><span class="sicon">⟨⟩</span>Coder et déboguer</strong><small>Expliquer, corriger, améliorer</small></button>
    <button class="suggestion" data-prompt="Résume-moi un texte que je vais te coller, en points clés."><strong><span class="sicon">☰</span>Résumer un texte</strong><small>Les points clés en un clin d’œil</small></button>
@@ -833,7 +892,7 @@ html[data-mode=light] .welcome h1 #greet{filter:saturate(1.35) brightness(.82)}
 </div>
 <div class="pal-back" id="palBack"><div class="pal" role="dialog" aria-label="Palette de commandes"><input id="palInput" placeholder="Que veux-tu faire ? Conversation, réglage, appel…" autocomplete="off"><div id="palList"></div><div class="pal-foot">↑↓ naviguer · Entrée choisir · Échap fermer</div></div></div>
 <div class="modal-back" id="modalBack"><section class="modal"><header class="modal-head"><h2 id="modalTitle">Paramètres</h2><button class="modal-close" id="modalClose">✕</button></header><div class="modal-body" id="modalBody"></div><div class="modal-footer" id="modalFooter"></div></section></div><div class="toast" id="toast"></div>
-<div class="login-back" id="loginBack"><form class="login-card" id="loginForm" autocomplete="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="jlogo" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38f2ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="#07070d"/><path d="M256 52 433 154V358L256 460 79 358V154Z" fill="none" stroke="url(#lgB)" stroke-width="24" stroke-linejoin="round"/><path d="M196 150H340V292C340 350 303 384 250 384C204 384 172 357 166 312L222 300C225 320 235 330 252 330C272 330 282 316 282 290V202H196Z" fill="url(#lgB)"/></svg><h2>J.A.R.V.I.S.</h2><p><span id="loginHint">Connecte-toi à ton compte.</span></p><input id="loginUser" type="text" name="username" placeholder="Nom du compte (vide = propriétaire)" autocomplete="username" autocapitalize="none" maxlength="20"><input id="loginPass" type="password" name="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="primary" type="submit" id="loginBtn">Déverrouiller</button><button class="secondary" type="button" id="signupToggle">Créer un compte</button><div class="login-err" id="loginErr" role="alert"></div></form></div>
+<div class="login-back" id="loginBack"><form class="login-card" id="loginForm" autocomplete="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="jlogo" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38f2ff"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="#07070d"/><path d="M256 52 433 154V358L256 460 79 358V154Z" fill="none" stroke="url(#lgB)" stroke-width="24" stroke-linejoin="round"/><path d="M196 150H340V292C340 350 303 384 250 384C204 384 172 357 166 312L222 300C225 320 235 330 252 330C272 330 282 316 282 290V202H196Z" fill="url(#lgB)"/></svg><h2>J.A.R.V.I.S.</h2><p><span id="loginHint">Connecte-toi à ton compte.</span></p><div class="wdots" id="wDots" hidden></div><div id="wStep0"><input id="loginUser" type="text" name="username" placeholder="Nom du compte (vide = propriétaire)" autocomplete="username" autocapitalize="none" maxlength="20"><input id="loginPass" type="password" name="password" placeholder="Mot de passe" autocomplete="current-password" required></div><div class="wiz" id="wProfile" hidden></div><div class="login-err" id="loginErr" role="alert"></div><div class="wbtns"><button class="secondary" type="button" id="wBack" hidden>Retour</button><button class="primary" type="submit" id="loginBtn">Déverrouiller</button></div><button class="secondary" type="button" id="wSkip" hidden>Passer et créer mon compte</button><button class="secondary" type="button" id="signupToggle">Créer un compte</button></form></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const conversationEl=$('#conversation'),welcome=$('#welcome'),input=$('#message'),form=$('#chatForm'),sendBtn=$('#sendBtn'),historyEl=$('#history'),crumb=$('#crumbTitle'),toastEl=$('#toast');
@@ -843,16 +902,27 @@ let voicePulse=0,lastCancel=0;
 // ── Authentification : toute réponse 401 d'une route /api/ ouvre l'écran de connexion ──
 const _fetch=window.fetch.bind(window);
 let loginWaiters=[];
-window.fetch=async(input,init)=>{let res=await _fetch(input,init);const u=typeof input==='string'?input:input.url;if(res.status===401&&/\/api\/(chat|memory|tts)/.test(u)){await requireLogin();res=await _fetch(input,init)}return res};
+window.fetch=async(input,init)=>{let res=await _fetch(input,init);const u=typeof input==='string'?input:input.url;if(res.status===401&&/\/api\/(chat|memory|tts|title|profile|agenda|tasks|mail\/|google\/(status|disconnect))/.test(u)){await requireLogin();res=await _fetch(input,init)}return res};
 function requireLogin(){return new Promise(resolve=>{loginWaiters.push(resolve);$('#loginBack').classList.add('show');setTimeout(()=>$('#loginPass').focus(),50)})}
-let signupMode=false;
-$('#signupToggle').addEventListener('click',()=>{signupMode=!signupMode;$('#loginBtn').textContent=signupMode?'Créer mon compte':'Déverrouiller';$('#signupToggle').textContent=signupMode?'J’ai déjà un compte':'Créer un compte';$('#loginHint').textContent=signupMode?'Choisis un nom et un mot de passe (8 caractères minimum).':'Connecte-toi à ton compte.';$('#loginUser').placeholder=signupMode?'Nom du compte':'Nom du compte (vide = propriétaire)';$('#loginPass').autocomplete=signupMode?'new-password':'current-password';$('#loginErr').textContent=''});
+let signupMode=false,wizStep=0,wizData={};
+const WIZ_INTRO=['Choisis un nom et un mot de passe (8 caractères minimum).','Dis-moi qui tu es : JARVIS te répondra sur mesure.','Ton quotidien : horaires, travail, études.','Tes goûts : de quoi parler avec toi.','Mails et agenda : pour que JARVIS gère ça à ta place.'];
+function wizRender(){const last=wizStep===4;$('#loginForm').classList.toggle('wide',signupMode&&wizStep>0);$('#wDots').hidden=!signupMode;$('#wDots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<=wizStep?'on':''}"></i>`).join('');
+ $('#wStep0').hidden=!(wizStep===0);$('#wProfile').hidden=!(signupMode&&wizStep>0);
+ if(signupMode&&wizStep>0){const g=PROFILE_FORM[wizStep-1];$('#wProfile').innerHTML=`<h3>${g.t}</h3><p class="wsub">${WIZ_INTRO[wizStep]} Tout est facultatif.</p>`+pfGroupHtml(g,wizData)+(last?'<p class="wsub">Tu pourras connecter Gmail et Google Agenda ensuite, dans « Mon espace ».</p>':'')}
+ $('#loginBtn').textContent=!signupMode?'Déverrouiller':last?'Créer mon compte':'Suivant';$('#wBack').hidden=!(signupMode&&wizStep>0);$('#wSkip').hidden=!(signupMode&&wizStep>0&&!last);
+ $('#signupToggle').hidden=signupMode&&wizStep>0;$('#signupToggle').textContent=signupMode?'J’ai déjà un compte':'Créer un compte';
+ $('#loginHint').textContent=signupMode?WIZ_INTRO[wizStep]:'Connecte-toi à ton compte.';$('#loginUser').placeholder=signupMode?'Nom du compte':'Nom du compte (vide = propriétaire)';$('#loginPass').autocomplete=signupMode?'new-password':'current-password';$('#loginErr').textContent=''}
+function wizKeep(){if(signupMode&&wizStep>0)Object.assign(wizData,pfCollect($('#wProfile')))}
+$('#signupToggle').addEventListener('click',()=>{signupMode=!signupMode;wizStep=0;wizData={timezone:myTz()};wizRender()});
+$('#wBack').addEventListener('click',()=>{wizKeep();wizStep=Math.max(0,wizStep-1);wizRender()});
+$('#wSkip').addEventListener('click',()=>{wizKeep();doAuth()});
 // Chaque compte a ses propres conversations sur l'appareil.
 function convoKey(){const u=localStorage.getItem('jarvis_user')||'owner';return u==='owner'?'jarvis_conversations':'jarvis_conversations_'+u}
 let shownKey=convoKey();
 function useAccount(user){localStorage.setItem('jarvis_user',user);if(convoKey()!==shownKey){location.reload();return true}return false}
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#loginBtn'),err=$('#loginErr');btn.disabled=true;err.textContent='';try{const r=await _fetch(signupMode?'/api/signup':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#loginUser').value,password:$('#loginPass').value})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Connexion refusée');$('#loginPass').value='';if(useAccount(d.user||'owner'))return;$('#loginBack').classList.remove('show');loginWaiters.splice(0).forEach(f=>f());toast('Accès autorisé');loadHudMemory()}catch(x){err.textContent=x.message}finally{btn.disabled=false}});
-(async()=>{try{const d=await(await _fetch('/api/session')).json();if(d.authenticated)useAccount(d.user||'owner');else if(d.configured)requireLogin()}catch{}})();
+async function doAuth(){const btn=$('#loginBtn'),err=$('#loginErr');btn.disabled=true;err.textContent='';try{const body={username:$('#loginUser').value,password:$('#loginPass').value};if(signupMode){const prof={};Object.entries(wizData).forEach(([k,v])=>{if(v)prof[k]=v});body.profile=prof}const r=await _fetch(signupMode?'/api/signup':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Connexion refusée');$('#loginPass').value='';const fn=signupMode&&wizData.first_name?wizData.first_name:'';if(useAccount(d.user||'owner')){if(fn)localStorage.setItem('jarvis_name',fn);return}if(fn&&!prefs.get('name',''))prefs.set('name',fn);signupMode=false;wizStep=0;wizData={};wizRender();$('#loginBack').classList.remove('show');loginWaiters.splice(0).forEach(f=>f());toast(body.profile?'Compte créé : bienvenue !':'Accès autorisé');loadHudMemory();syncProfile();tickClock()}catch(x){err.textContent=x.message}finally{btn.disabled=false}}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();if(signupMode&&wizStep===0){const u=$('#loginUser').value.trim().toLowerCase();if(!/^[a-z0-9_-]{3,20}$/.test(u))return $('#loginErr').textContent='Nom : 3 à 20 lettres, chiffres, - ou _.';if($('#loginPass').value.length<8)return $('#loginErr').textContent='Mot de passe : 8 caractères minimum.';wizStep=1;wizRender();$('#loginForm').scrollTop=0;return}if(signupMode&&wizStep<4){wizKeep();wizStep++;wizRender();$('#loginForm').scrollTop=0;return}wizKeep();doAuth()});
+(async()=>{try{const d=await(await _fetch('/api/session')).json();if(d.authenticated){if(!useAccount(d.user||'owner'))syncProfile()}else if(d.configured)requireLogin()}catch{}})();
 
 function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>toastEl.classList.remove('show'),2300)}
 function uid(){return 'c_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)}
@@ -862,7 +932,7 @@ function newChat(){stopSpeech();activeId=null;showWelcome();renderHistory();inpu
 function showWelcome(){welcome.classList.remove('hidden');conversationEl.classList.remove('active');conversationEl.innerHTML='';crumb.textContent='Accueil'}
 function titleFor(text){return text.replace(/\s+/g,' ').trim().slice(0,40)||'Conversation'}
 function getActive(){return conversations.find(c=>c.id===activeId)}
-function openConversation(id){stopSpeech();activeId=id;const c=getActive();if(!c)return;welcome.classList.add('hidden');conversationEl.classList.add('active');conversationEl.innerHTML='';c.messages.forEach((m,i)=>renderMessage(m.role,m.content,i===c.messages.length-1&&m.role==='assistant',m.t));conversationEl.scrollTop=conversationEl.scrollHeight;crumb.textContent=c.title;renderHistory();$('#sidebar').classList.remove('open')}
+function openConversation(id){stopSpeech();activeId=id;const c=getActive();if(!c)return;welcome.classList.add('hidden');conversationEl.classList.add('active');conversationEl.innerHTML='';c.messages.forEach((m,i)=>{const r=renderMessage(m.role,m.content,i===c.messages.length-1&&m.role==='assistant',m.t);if(m.tools)decorate(r,m.tools,[])});conversationEl.scrollTop=conversationEl.scrollHeight;crumb.textContent=c.title;renderHistory();$('#sidebar').classList.remove('open')}
 function askText(title,label,value='',multiline=false){return new Promise(resolve=>{const st='width:100%;background:#0b1118;border:1px solid #2b3945;border-radius:10px;padding:10px;outline:0;resize:vertical';const f=multiline?'<textarea id="askField" rows="4" style="'+st+'"></textarea>':'<input id="askField" type="text" style="'+st+'">';modal(title,'<div style="color:#8a9aaa;font-size:12px;margin-bottom:10px">'+esc(label)+'</div>'+f,[{text:'Annuler',fn:()=>{closeModal();resolve(null)}},{text:'Valider',cls:'primary',fn:()=>{const v=$('#askField').value.trim();closeModal();resolve(v||null)}}]);const el=$('#askField');el.value=value;el.focus();el.select?.();el.addEventListener('keydown',e=>{if(e.key==='Enter'&&(!multiline||e.ctrlKey||e.metaKey)){e.preventDefault();$('#modalFooter .primary').click()}})})}
 function groupOf(c){if(c.pinned)return 'ÉPINGLÉES';const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();const diff=Math.round((day(new Date())-day(new Date(c.updated||0)))/864e5);return diff<=0?"Aujourd'hui":diff===1?'Hier':diff<8?'7 derniers jours':'Plus ancien'}
 function renderHistory(){
@@ -1070,21 +1140,21 @@ async function sendMessage(text,regenerate=false,opts={}){text=(text||'').trim()
  if(regenerate){const c=getActive();if(c){const lastAssistant=c.messages.findLastIndex(m=>m.role==='assistant');if(lastAssistant>=0)c.messages.splice(lastAssistant,1);saveConvos();openConversation(c.id)}}else{startConversation(text);addMessage('user',text)}
  setBusy(true);const typing=document.createElement('div');typing.className='msgrow assistant';typing.innerHTML='<div class="avatar jarvis">J</div><div class="bubble"><div class="typing">JARVIS analyse la demande <i></i><i></i><i></i></div></div>';conversationEl.appendChild(typing);conversationEl.scrollTop=conversationEl.scrollHeight;
  const c=getActive();const payload=(c?.messages||[]).filter(m=>['user','assistant'].includes(m.role)).slice(-30).map(m=>({role:m.role,content:m.content}));
- abortCtl=new AbortController();let full='',row=null,textEl=null,speaker=null,failed=null;const speakIt=voiceEnabled||inCall;
+ abortCtl=new AbortController();let full='',row=null,textEl=null,speaker=null,failed=null,toolEvents=[],cards=[];const speakIt=voiceEnabled||inCall;
  const paint=()=>{if(!row){typing.remove();row=renderMessage('assistant','',false);textEl=row.querySelector('.assistant-text');textEl.classList.add('stream-caret')}textEl.innerHTML=markdown(full);const near=conversationEl.scrollHeight-conversationEl.scrollTop-conversationEl.clientHeight<140;if(near)conversationEl.scrollTop=conversationEl.scrollHeight};
  try{
   const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:payload,voice:speakIt,call:inCall,style:{persona:prefs.get('persona','defaut'),length:prefs.get('length','normal'),address:prefs.get('address','auto'),humor:prefs.get('humor','noir'),name:prefs.get('name','')}}),signal:abortCtl.signal});
   if(!res.ok){const d=await res.json().catch(()=>({}));throw Error(d.error||'Erreur serveur ('+res.status+')')}
   if(speakIt)speaker=startSpeaker(inCall?callHooks():{});
   const reader=res.body.getReader(),dec=new TextDecoder();let buf='',lastPaint=0;
-  for(;;){const{value,done}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+2);if(!line.startsWith('data:'))continue;let ev;try{ev=JSON.parse(line.slice(5))}catch{continue}if(ev.error)throw Error(ev.error);if(typeof ev.t==='string'){full+=ev.t;speaker?.push(ev.t);if(inCall)callBotText(full);const now=performance.now();if(now-lastPaint>40){paint();lastPaint=now}}}}
+  for(;;){const{value,done}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+2);if(!line.startsWith('data:'))continue;let ev;try{ev=JSON.parse(line.slice(5))}catch{continue}if(ev.error)throw Error(ev.error);if(ev.tool){toolEvents.push(ev.tool);if(!row){const tp=typing.querySelector('.typing');if(tp&&tp.firstChild)tp.firstChild.nodeValue=toolStatusText(ev.tool)}if(ev.tool.refresh)spaceRefresh(ev.tool.refresh);continue}if(ev.card){cards.push(ev.card);continue}if(typeof ev.t==='string'){full+=ev.t;speaker?.push(ev.t);if(inCall)callBotText(full);const now=performance.now();if(now-lastPaint>40){paint();lastPaint=now}}}}
   if(!full.trim())throw Error('Réponse vide');
  }catch(err){failed=err}
  typing.remove();const aborted=!!failed&&failed.name==='AbortError';
  if(full.trim()){if(!row)paint();textEl.classList.remove('stream-caret');row.remove();
   // Appel coupé en cours de route : on ne garde en historique que ce qui a réellement été dit.
   let keep=full;if(aborted&&inCall){const said=(speaker?speaker.spoken():'').trim();keep=said?said+' …':''}
-  if(keep){persistMessage('assistant',keep+(failed&&!aborted?'\n\n*(réponse interrompue : '+failed.message+')*':''));renderMessage('assistant',keep,true)}
+  if(keep){persistMessage('assistant',keep+(failed&&!aborted?'\n\n*(réponse interrompue : '+failed.message+')*':''));if(toolEvents.length){const cm=getActive()?.messages.at(-1);if(cm){cm.tools=toolEvents.map(t=>({l:t.label,ok:t.ok,error:t.error}));saveConvos()}}decorate(renderMessage('assistant',keep,true),toolEvents,cards)}
   aborted?speaker?.cancel():speaker?.end();if(!failed)autoTitle()}
  else{row?.remove();speaker?.cancel();if(aborted){if(!inCall)toast('Réponse arrêtée')}else{const msg='Je rencontre un problème : '+(failed?.message||'inconnu');addMessage('assistant',msg);if(inCall)callSay('Oups, j’ai un souci de connexion. Redis-moi ça dans un instant ?')}}
  abortCtl=null;setBusy(false);if(!inCall){if(!matchMedia('(pointer:coarse)').matches)input.focus();listenSoon(1500)}}
@@ -1157,8 +1227,8 @@ const prefs={get(k,d){try{return localStorage.getItem('jarvis_'+k)??d}catch{retu
 const mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function applyMode(){let t=prefs.get('theme','auto');if(t!=='jour'&&t!=='nuit')t='auto';const dark=t==='nuit'||(t==='auto'&&mqDark&&mqDark.matches);document.documentElement.dataset.mode=dark?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0d0c16':'#f4f2ff'}
 if(mqDark&&mqDark.addEventListener)mqDark.addEventListener('change',applyMode);
-const PREF_DEFAULTS={bg:'aurore',orb:'sphere',font:'ronde',bubble:'verre',radius:'doux',width:'normal',density:'normal',anim:'full',glass:'on',fx:'on',avatar:'on',time:'on',sug:'on',stats:'on',clock:'on',note:'on'};
-function applyPrefs(){applyMode();for(const k in PREF_DEFAULTS)document.documentElement.dataset[k]=prefs.get(k,PREF_DEFAULTS[k]);document.documentElement.dataset.accent=prefs.get('accent','aurore');document.documentElement.dataset.size=prefs.get('size','normal');renderOrbPick()}
+const PREF_DEFAULTS={ububble:'degrade',bshape:'arrondi',callbg:'nuit',callcap:'normale',calltimer:'on',bg:'aurore',orb:'sphere',font:'ronde',bubble:'verre',radius:'doux',width:'normal',density:'normal',anim:'full',glass:'on',fx:'on',avatar:'on',time:'on',sug:'on',stats:'on',clock:'on',note:'on'};
+function applyPrefs(){applyMode();for(const k in PREF_DEFAULTS)document.documentElement.dataset[k]=prefs.get(k,PREF_DEFAULTS[k]);document.documentElement.dataset.accent=prefs.get('accent','aurore');document.documentElement.dataset.size=prefs.get('size','normal');renderOrbPick();if(typeof setSiteIcon==='function')setSiteIcon()}
 // Choix rapide de la bulle (accueil + appel)
 function renderOrbPick(){const cur=prefs.get('orb','sphere');$$('.orbpick').forEach(el=>{el.innerHTML=ORB_STYLES.map(([k,n])=>`<button type="button" data-orbs="${k}" class="${k===cur?'on':''}">${n}</button>`).join('')})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-orbs]');if(!b)return;prefs.set('orb',b.dataset.orbs);applyPrefs()});
@@ -1174,7 +1244,7 @@ const LOOKS=[
  {n:'Sakura',set:{theme:'jour',accent:'sakura',bg:'degrade',orb:'particules',font:'ronde',bubble:'verre',radius:'rond'}},
  {n:'Forêt',set:{theme:'nuit',accent:'foret',bg:'grille',orb:'anneaux',font:'classique',bubble:'plein',radius:'doux'}},
  {n:'Terminal',set:{theme:'nuit',accent:'foret',bg:'grille',orb:'anneaux',font:'mono',bubble:'libre',radius:'net'}}];
-const ORB_STYLES=[['sphere','Sphère'],['trounoir','Trou noir'],['plasma','Plasma'],['oeil','Œil'],['anneaux','Anneaux'],['particules','Particules']];
+const ORB_STYLES=[['sphere','Sphère'],['trounoir','Trou noir'],['plasma','Plasma'],['oeil','Œil'],['anneaux','Anneaux'],['particules','Particules'],['barres','Barres']];
 const ON_OFF=[['on','Activé'],['off','Désactivé']];
 const OPTS={
  look:[
@@ -1183,13 +1253,21 @@ const OPTS={
   {k:'orb',l:'Bulle d’appel',d:'À l’accueil et pendant l’appel',o:ORB_STYLES},
   {k:'font',l:'Police',d:'Le caractère de toute l’interface',o:[['ronde','Arrondie'],['classique','Classique'],['serif','À empattements'],['mono','Machine']]},
   {k:'size',l:'Taille du texte',d:'Messages et réponses',o:[['small','Petite'],['normal','Normale'],['large','Grande']],def:'normal'},
-  {k:'bubble',l:'Style des bulles',d:'Les réponses de JARVIS',o:[['verre','Verre'],['plein','Pleines'],['libre','Sans bulle']]},
+  {k:'bubble',l:'Bulles de JARVIS',d:'Le style de ses réponses',o:[['verre','Verre'],['plein','Pleines'],['libre','Sans bulle']]},
+  {k:'ububble',l:'Tes bulles',d:'Le style de tes messages',o:[['degrade','Dégradé'],['uni','Couleur unie'],['verre','Verre'],['contour','Contour']]},
+  {k:'bshape',l:'Forme des bulles',d:'Tes messages et ceux de JARVIS',o:[['arrondi','Arrondie'],['pilule','Pilule'],['bd','Bulle de BD (queue)'],['carre','Carrée']]},
   {k:'radius',l:'Coins',d:'Forme des boutons et des bulles',o:[['net','Nets'],['doux','Doux'],['rond','Très ronds']]},
   {k:'width',l:'Largeur de lecture',d:'La colonne de conversation',o:[['etroit','Étroite'],['normal','Normale'],['large','Large']]},
   {k:'density',l:'Densité',d:'Espace entre les messages',o:[['compact','Compacte'],['normal','Normale'],['aere','Aérée']]},
   {k:'glass',l:'Effet verre dépoli',d:'Désactive-le si ton appareil rame',sw:1},
   {k:'fx',l:'Effets lumineux',d:'Halo qui suit le curseur, reflets',sw:1},
-  {k:'anim',l:'Animations',d:'Réduites ou coupées pour économiser la batterie',o:[['full','Toutes'],['reduite','Réduites'],['aucune','Aucune']]}],
+  {k:'anim',l:'Animations',d:'Réduites ou coupées pour économiser la batterie',o:[['full','Toutes'],['reduite','Réduites'],['aucune','Aucune']]},
+  {k:'siteicon',l:'Icône du site',d:'Dans l’onglet, aux couleurs de ta palette',o:[['hex','Hexagone J (défaut)'],['orbe','Orbe'],['anneaux','Anneaux'],['lettre','Lettre J'],['eclair','Éclair']],def:'hex'},
+  {k:'tabtitle',l:'Nom de l’onglet',d:'Vide = « JARVIS »',text:1,def:''}],
+ call:[
+  {k:'callbg',l:'Fond de l’appel',o:[['nuit','Nuit violette'],['noir','Noir profond'],['couleur','Couleur de ta palette'],['aurore','Aurore animée']]},
+  {k:'callcap',l:'Taille des sous-titres',o:[['petite','Petite'],['normale','Normale'],['grande','Grande']]},
+  {k:'calltimer',l:'Durée de l’appel affichée',sw:1}],
  chat:[
   {k:'clock',l:'Heure et date à l’accueil',sw:1},{k:'stats',l:'Phrase de bilan à l’accueil',d:'Conversations, messages, souvenirs',sw:1},{k:'sug',l:'Idées de départ',d:'Les pastilles sous l’orbe',sw:1},
   {k:'avatar',l:'Pastille JARVIS devant ses réponses',sw:1},{k:'time',l:'Heure sur chaque message',sw:1},{k:'note',l:'Message « JARVIS peut se tromper »',sw:1},
@@ -1199,12 +1277,12 @@ const OPTS={
   {k:'humor',l:'Humour',d:'Le style de ses blagues',o:[['noir','Humour noir'],['soft','Léger, tout public'],['aucun','Pas de blagues']],def:'noir'},
   {k:'length',l:'Longueur des réponses',o:[['court','Courtes'],['normal','Normales'],['detaille','Détaillées']],def:'normal'},
   {k:'address',l:'Tutoiement',o:[['auto','Selon le contexte'],['tu','Toujours tutoyer'],['vous','Toujours vouvoyer']],def:'auto'}]};
-const PREF_KEYS=['theme','accent','size','bvoice','bpitch','brate','sens','captions','name','persona','length','address','humor','enter',...Object.keys(PREF_DEFAULTS)];
+const PREF_KEYS=['siteicon','tabtitle','theme','accent','size','bvoice','bpitch','brate','sens','captions','name','persona','length','address','humor','enter',...Object.keys(PREF_DEFAULTS)];
 let settingsTab='look';
 function showSettings(){
  const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`).join('')}</select>`;
  const val=o=>{let v=prefs.get(o.k,o.def??PREF_DEFAULTS[o.k]);if(o.k==='theme'&&!['jour','nuit'].includes(v))v='auto';return v};
- const row=o=>{const v=val(o);return `<div class="setting-row"><div><label for="o_${o.k}">${o.l}</label>${o.d?`<small>${o.d}</small>`:''}</div>${o.sw?`<button type="button" class="sw${v==='on'?' on':''}" role="switch" aria-checked="${v==='on'}" id="o_${o.k}" aria-label="${o.l}"></button>`:sel('o_'+o.k,o.o,v)}</div>`};
+ const row=o=>{const v=val(o);return `<div class="setting-row"><div><label for="o_${o.k}">${o.l}</label>${o.d?`<small>${o.d}</small>`:''}</div>${o.text?`<input class="otext" id="o_${o.k}" maxlength="30" value="${esc(v)}" placeholder="JARVIS" autocomplete="off">`:o.sw?`<button type="button" class="sw${v==='on'?' on':''}" role="switch" aria-checked="${v==='on'}" id="o_${o.k}" aria-label="${o.l}"></button>`:sel('o_'+o.k,o.o,v)}</div>`};
  const curAcc=prefs.get('accent','aurore');
  const tabs=[['look','Apparence'],['chat','Accueil et chat'],['jarvis','JARVIS'],['voice','Voix et appel'],['data','Données']];
  const lookNow=LOOKS.findIndex(l=>Object.entries(l.set).every(([k,v])=>prefs.get(k,PREF_DEFAULTS[k]??(k==='theme'?'auto':k==='accent'?'aurore':''))===v));
@@ -1236,6 +1314,8 @@ function showSettings(){
   <div class="setting-row"><div><label>Tonalité</label><small>Plus c'est grave, plus la voix est profonde (selon la voix choisie)</small></div>${sel('setPitch',[[1,'Naturelle'],[.85,'Grave'],[.7,'Très grave'],[.55,'Abyssale']],ttsPitch())}</div>
   <div class="setting-row"><div><label>Débit</label><small>Posé = ambiance chill</small></div>${sel('setRate',[[.8,'Très posé'],[.92,'Posé'],[1.05,'Normal'],[1.2,'Rapide'],[1.4,'Très rapide']],ttsRate())}</div>
   <div class="setting-row"><div><label>Écouter la voix</label><small>Un petit test avec les réglages actuels${frVoices.length?'':' — <b style="color:var(--gold)">aucune voix française détectée</b>'}</small></div><button class="secondary" id="testVoice">▶ Tester</button></div>
+  <div class="setgroup">Écran d’appel</div>
+  ${OPTS.call.map(row).join('')}
   <div class="setgroup">Appel</div>
   <div class="setting-row"><div><label>Couper JARVIS à la voix</label><small>Pendant l'appel. Au casque c'est le plus fiable ; avec haut-parleurs, choisis « Prudente »</small></div>${sel('setSens',[['normal','Normale'],['strict','Prudente'],['off','Désactivée (toucher seulement)']],prefs.get('sens','normal'))}</div>
   <div class="setting-row"><div><label>Sous-titres pendant l'appel</label><small>Affiche ce que tu dis et ce que JARVIS répond</small></div>${sel('setCaps',[['on','Affichés'],['off','Masqués']],prefs.get('captions','on'))}</div>
@@ -1255,6 +1335,7 @@ function showSettings(){
  </div>`,[{text:'Terminé',cls:'primary',fn:closeModal}]);
  const body=$('#modalBody');
  body.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{settingsTab=b.dataset.tab;body.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));body.querySelectorAll('.tabpane').forEach(x=>x.classList.toggle('on',x.dataset.pane===settingsTab));body.scrollTop=0});
+ body.querySelectorAll('input.otext').forEach(el=>el.oninput=()=>{prefs.set(el.id.slice(2),el.value.trim());applyPrefs()});
  body.querySelectorAll('select[id^=o_]').forEach(el=>el.onchange=()=>{prefs.set(el.id.slice(2),el.value);applyPrefs();pickCols();renderHUD();tickClock()});
  body.querySelectorAll('button.sw').forEach(el=>el.onclick=()=>{const on=!el.classList.contains('on');el.classList.toggle('on',on);el.setAttribute('aria-checked',on);prefs.set(el.id.slice(2),on?'on':'off');applyPrefs()});
  body.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>{const l=LOOKS[+b.dataset.look];Object.entries(l.set).forEach(([k,v])=>prefs.set(k,v));applyPrefs();pickCols();showSettings();toast('Look « '+l.n+' »')});
@@ -1276,7 +1357,7 @@ function showSettings(){
  $('#importFile').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());let n=0;PREF_KEYS.forEach(k=>{if(typeof o[k]==='string'&&o[k].length<60){prefs.set(k,o[k]);n++}});applyPrefs();pickCols();renderHUD();tickClock();showSettings();toast(n+' réglages importés')}catch{toast('Fichier de réglages invalide')}};
  $('#resetPrefs').onclick=()=>{if(confirm('Remettre tous les réglages par défaut ?')){try{PREF_KEYS.forEach(k=>localStorage.removeItem('jarvis_'+k))}catch{}applyPrefs();pickCols();renderHUD();tickClock();showSettings();toast('Réglages remis par défaut')}};
  $('#logoutBtn').onclick=async()=>{await _fetch('/api/logout',{method:'POST'});closeModal();requireLogin()}}
- $('#settingsBtn').addEventListener('click',showSettings);
+ $('#settingsBtn').addEventListener('click',showSettings);$('#spaceBtn').addEventListener('click',()=>openSpace());
 async function showDiagnostics(){modal('Diagnostic système','<div class="diagnostic" id="diag">Vérification des systèmes…</div>',[{text:'Relancer',cls:'primary',fn:showDiagnostics},{text:'Fermer',fn:closeModal}]);const host=$('#diag');const checks=[['API IA','/api/health']];let rows=[];for(const [label,path]of checks){try{const r=await fetch(path);const d=await r.json();rows.push([label,r.ok&&(d.ok!==false)?'Disponible':'Dégradé',r.ok&&(d.ok!==false)])}catch{rows.push([label,'Inaccessible',false])}}try{await fetchMemory();rows.push(['Base mémoire',`${memoryItems.length} souvenirs`,true])}catch{rows.push(['Base mémoire','Inaccessible',false])}{const v=pickVoice();rows.push(['Voix de JARVIS',v?v.name+(v.localService?' (locale)':' (en ligne)'):'Aucune voix française : voix par défaut',!!v])}rows.push(['Micro navigateur',SpeechRecognition?'Compatible':'Non supporté',!!SpeechRecognition]);rows.push(['Stockage local',localStorage?'Disponible':'Indisponible',true]);host.innerHTML=rows.map(([a,b,ok])=>`<div class="diagline"><span>${a}</span><span class="${ok?'diagok':'diagwarn'}">${esc(b)}</span></div>`).join('')}
 $('#diagnosticsBtn').addEventListener('click',showDiagnostics);$('#healthBtn').addEventListener('click',showDiagnostics);
 
@@ -1407,7 +1488,7 @@ function renderHUD(){const msgs=conversations.reduce((n,c)=>n+c.messages.filter(
 async function loadHudMemory(){try{const r=await _fetch('/api/memory');if(!r.ok)return;const d=await r.json();{const n=(d.memories||[]).length;setText('#hudMem',n);setText('#hudMemL',n>1?'souvenirs':'souvenir')}}catch{}}
 function tickClock(){const d=new Date(),hr=d.getHours();{const nm=(prefs.get('name','')||'').trim();setText('#greet',hr<5?(nm?'Tu ne dors pas, '+nm+' ?':'Tu ne dors pas ?'):(hr>=18?'Bonsoir':hr<12?'Bonjour':'Bon après-midi')+(nm?', '+nm:'')+'.')};setText('#clockTime',d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));setText('#clockDate',d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}
 setInterval(tickClock,15000);tickClock();
-$$('[data-quick]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.quick;if(k==='call')startCall();else if(k==='music'){input.value='Mets de la musique';form.requestSubmit()}else if(k==='memory')showMemory();else if(k==='hands')$('#handsFree').click()}));
+$$('[data-quick]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.quick;if(k==='call')startCall();else if(k==='music'){input.value='Mets de la musique';form.requestSubmit()}else if(k==='memory')showMemory();else if(k==='space')openSpace();else if(k==='hands')$('#handsFree').click()}));
 // Barre d'état vivante
 setInterval(()=>{const b=document.body.classList;let s='Prêt',k='';if(!navigator.onLine){s='Hors ligne';k='off'}else if(CALL.active){const st=CALL.state;if(st==='listening'&&!CALL.muted){s='J’écoute';k='listen'}else if(st==='thinking'){s='Je réfléchis';k='think'}else if(st==='speaking'){s='Je parle';k='talk'}else if(CALL.muted){s='Micro coupé';k='off'}else s='Connexion…'}else if(b.contains('listening')){s='J’écoute';k='listen'}else if(busy){s='Je réfléchis';k='think'}else if(b.contains('speaking')){s='Je parle';k='talk'}
  setText('#statusText',s);const p=$('.statuspill');if(p){if(k)p.dataset.s=k;else delete p.dataset.s}},350);
@@ -1418,7 +1499,7 @@ function paletteAll(){const it=[
  ['📞','Appeler JARVIS','Appel',()=>startCall()],
  ['🎧','Mode mains libres','Voix',()=>$('#handsFree').click()],
  ['🎵','Mettre de la musique','Musique',()=>{input.value='Mets de la musique';form.requestSubmit()}],
- ['◈','Mémoire de JARVIS','',showMemory],['⚙','Paramètres et voix','',showSettings],['⌁','Diagnostic système','',showDiagnostics],
+ ['▦','Mon espace (agenda, tâches, mails)','Espace',()=>openSpace()],['📅','Mon agenda','Espace',()=>openSpace('agenda')],['✅','Mes tâches','Espace',()=>openSpace('tasks')],['✉','Mes mails','Espace',()=>openSpace('mail')],['☺','Mon profil','Espace',()=>openSpace('profile')],['◈','Mémoire de JARVIS','',showMemory],['⚙','Paramètres et voix','',showSettings],['⌁','Diagnostic système','',showDiagnostics],
  ['⇩','Exporter la conversation ouverte','.md',exportCurrent],['🔊','Activer / couper la lecture vocale','Voix',()=>$('#voiceToggle').click()],['■','Couper la voix','Échap',()=>stopSpeech()]];
  ACCENTS.map(a=>[a[0],a[1]]).forEach(([k,l])=>it.push(['●','Couleur : '+l,'Thème',()=>{prefs.set('accent',k);applyPrefs();pickCols();toast('Couleur '+l)}]));
  conversations.slice(0,60).forEach(c=>it.push(['💬',c.title,'Conversation',()=>openConversation(c.id)]));return it}
@@ -1433,7 +1514,7 @@ $('#palBtn').addEventListener('click',openPalette);$('#palBack').addEventListene
 $('#palInput').addEventListener('input',()=>{palSel=0;paletteRender()});
 $('#palInput').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();palSel=Math.min(palItems.length-1,palSel+1);paletteRender()}else if(e.key==='ArrowUp'){e.preventDefault();palSel=Math.max(0,palSel-1);paletteRender()}else if(e.key==='Enter'){e.preventDefault();paletteRun(palSel)}else if(e.key==='Escape'){e.preventDefault();closePalette()}});
 // ══════════ Commandes « / » dans la zone de saisie ══════════
-const SLASH=[['/appel','Lancer un appel vocal',()=>startCall()],['/nouveau','Nouvelle conversation',()=>newChat()],['/musique','Mettre de la musique',()=>{input.value='Mets de la musique';form.requestSubmit()}],['/memoire','Ouvrir la mémoire',()=>showMemory()],['/voix','Activer / couper la voix',()=>$('#voiceToggle').click()],['/reglages','Paramètres et voix',()=>showSettings()],['/exporter','Exporter la conversation',()=>exportCurrent()],['/commandes','Palette de commandes',()=>openPalette()]];
+const SLASH=[['/appel','Lancer un appel vocal',()=>startCall()],['/nouveau','Nouvelle conversation',()=>newChat()],['/musique','Mettre de la musique',()=>{input.value='Mets de la musique';form.requestSubmit()}],['/agenda','Mon agenda',()=>openSpace('agenda')],['/taches','Mes tâches',()=>openSpace('tasks')],['/mails','Mes mails',()=>openSpace('mail')],['/profil','Mon profil',()=>openSpace('profile')],['/memoire','Ouvrir la mémoire',()=>showMemory()],['/voix','Activer / couper la voix',()=>$('#voiceToggle').click()],['/reglages','Paramètres et voix',()=>showSettings()],['/exporter','Exporter la conversation',()=>exportCurrent()],['/commandes','Palette de commandes',()=>openPalette()]];
 let slashSel=0,slashList=[];
 function slashRender(){const v=input.value;const m=/^\/([a-zé]*)$/i.exec(v);if(!m){$('#slashMenu').classList.remove('show');slashList=[];return}
  slashList=SLASH.filter(([c])=>normCommand(c).startsWith(normCommand(v)));slashSel=Math.min(slashSel,Math.max(0,slashList.length-1));
@@ -1475,6 +1556,7 @@ function drawAltOrb(os,cx,x,y,R,t,amp,c1,c2,c3,sx,sy,d){
   for(let i=0;i<7;i++){const r=R*(.30+i*.115)*(1+amp*.08*Math.sin(t*2+i)),c=cols[i%3],segs=3+i%3,rot=t*(.35+i*.11)*(i%2?-1:1)+sx*.3;cx.lineWidth=(2.4+amp*3)*d;cx.lineCap='round';cx.strokeStyle=rgba(c,.8-i*.07);
    for(let k=0;k<segs;k++){const a0=rot+k/segs*Math.PI*2,len=(Math.PI*2/segs)*(.55+.2*Math.sin(t+i));cx.beginPath();cx.arc(x+sx*R*.04*i,y+sy*R*.04*i,r,a0,a0+len);cx.stroke()}}
   const core=cx.createRadialGradient(x,y,0,x,y,R*.4*(1+amp*.4));core.addColorStop(0,'rgba(255,255,255,.95)');core.addColorStop(.35,rgba(c1,.8));core.addColorStop(1,rgba(c3,0));cx.fillStyle=core;cx.beginPath();cx.arc(x,y,R*.45,0,7);cx.fill();
+ }else if(os==='barres'){const T=84;cx.lineCap='round';cx.lineWidth=(3.4+amp*2.4)*d;const cols=[c1,c2,c3];for(let i=0;i<T;i++){const th=i/T*Math.PI*2-Math.PI/2,m=.45+.55*Math.abs(Math.sin(i*.55+t*3.2)*Math.sin(i*.17-t*1.9)),len=R*(.12+amp*.7*m),r0=R*.8;cx.strokeStyle=rgba(cols[i%3],.85);cx.beginPath();cx.moveTo(x+Math.cos(th)*r0,y+Math.sin(th)*r0);cx.lineTo(x+Math.cos(th)*(r0+len),y+Math.sin(th)*(r0+len));cx.stroke()}const core=cx.createRadialGradient(x,y,0,x,y,R*.7);core.addColorStop(0,'rgba(255,255,255,.9)');core.addColorStop(.4,rgba(c1,.55));core.addColorStop(1,rgba(c3,0));cx.fillStyle=core;cx.beginPath();cx.arc(x,y,R*.72,0,7);cx.fill()
  }else{const N=260,ga=Math.PI*(3-Math.sqrt(5)),ry=t*.35+sx*.5,rx=.35+sy*.3,cr=Math.cos(ry),sr=Math.sin(ry),cxx=Math.cos(rx),sxx=Math.sin(rx);
   for(let i=0;i<N;i++){const yy=1-(i/(N-1))*2,rr=Math.sqrt(1-yy*yy),th=ga*i,px=Math.cos(th)*rr,pz=Math.sin(th)*rr;
    const qx=px*cr+pz*sr,qz=-px*sr+pz*cr,qy=yy*cxx-qz*sxx,qz2=yy*sxx+qz*cxx,wob=1+amp*.25*Math.sin(t*3+i),k=1.02+.1*qz2;
@@ -1509,4 +1591,122 @@ applyPrefs();
  const ideas=['Demande quelque chose à JARVIS…','Explique-moi les trous noirs comme à un ami…','Aide-moi à écrire un message…','Donne-moi une idée de recette ce soir…','Mets de la musique…','Résume ce texte que je vais coller…','Tape / pour voir les commandes…'];let k=0;
  setInterval(()=>{if(document.hidden||document.activeElement===input||input.value||document.documentElement.dataset.anim==='aucune')return;k=(k+1)%ideas.length;input.placeholder=ideas[k]},4500)})();
 loadConvos();loadHudMemory();if(conversations.length){activeId=conversations[0].id;openConversation(activeId)}else showWelcome();
+
+// ═════════════ Mon espace : agenda, tâches, mails, profil, connexions ═════════════
+const api=async(path,method='GET',body)=>{const r=await fetch(path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Erreur '+r.status);return d};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dayLabel=s=>{const t=ymd(new Date());if(s===t)return 'Aujourd’hui';if(s===ymd(addD(new Date(),1)))return 'Demain';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
+const PROFILE_FORM=[
+ {t:'Toi',f:[['first_name','Prénom','text','Alice'],['last_name','Nom','text',''],['nickname','Surnom (comment JARVIS t’appelle)','text',''],['birthday','Date de naissance','date',''],['city','Ville','text','Lyon'],['country','Pays','text','France'],['address','Tutoiement','select',[['auto','Selon le contexte'],['tu','Tutoie-moi'],['vous','Vouvoie-moi']]]]},
+ {t:'Ton quotidien',f:[['timezone','Fuseau horaire','tz'],['job','Travail','text','Infirmière, développeur…'],['studies','Études','text',''],['work_days','Jours travaillés','text','lundi–vendredi'],['wake','Réveil','time',''],['sleep','Coucher','time','']]},
+ {t:'Tes goûts',f:[['interests','Centres d’intérêt','textarea','escalade, ciné, cuisine…'],['music','Musique','text','rap, rock, lofi…'],['sport','Sport','text',''],['diet','Alimentation (régime, allergies…)','text','']]},
+ {t:'Mails et agenda',f:[['mail_address','Ton adresse mail','email','toi@exemple.com'],['mail_tone','Ton de tes mails','select',[['amical','Amical'],['neutre','Neutre'],['formel','Formel']]],['mail_signature','Signature des mails','textarea','Alice'],['default_duration','Durée d’un rendez-vous par défaut','select',[['15','15 min'],['30','30 min'],['45','45 min'],['60','1 heure'],['90','1 h 30'],['120','2 heures']]],['notes','Autre chose à savoir sur toi','textarea','Tout ce qui aide JARVIS à mieux t’aider.']]}];
+const myTz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch{return 'Europe/Paris'}};
+function pfGroupHtml(g,vals={}){return g.f.map(([k,l,type,x])=>{const v=vals[k]??'';let inp;
+ if(type==='select')inp=`<select data-pf="${k}">${k==='address'||k==='mail_tone'||k==='default_duration'?'':'<option value=""></option>'}${x.map(([o,t])=>`<option value="${o}"${String(v||(k==='address'?'auto':k==='mail_tone'?'amical':k==='default_duration'?'60':''))===o?' selected':''}>${t}</option>`).join('')}</select>`;
+ else if(type==='textarea')inp=`<textarea data-pf="${k}" rows="2" placeholder="${esc(x||'')}">${esc(v)}</textarea>`;
+ else if(type==='tz'){let zs=[];try{zs=Intl.supportedValuesOf('timeZone')}catch{zs=['Europe/Paris','Europe/Brussels','Europe/Zurich','America/Montreal','Africa/Casablanca','Indian/Reunion']}inp=`<input data-pf="${k}" list="tzList" value="${esc(v||myTz())}" autocomplete="off"><datalist id="tzList">${zs.map(z=>`<option value="${z}">`).join('')}</datalist>`}
+ else inp=`<input data-pf="${k}" type="${type}" value="${esc(v)}" placeholder="${esc(x||'')}" autocomplete="off">`;
+ return `<label class="pfrow"><span>${esc(l)}</span>${inp}</label>`}).join('')}
+const pfCollect=root=>{const o={};root.querySelectorAll('[data-pf]').forEach(el=>{o[el.dataset.pf]=el.value.trim()});return o};
+
+// ── fenêtre ──
+let spaceTab='agenda';
+const SPACE_TABS=[['agenda','Agenda'],['tasks','Tâches'],['mail','Mails'],['profile','Profil'],['links','Connexions']];
+function openSpace(tab){if(tab)spaceTab=tab;modal('Mon espace','<div class="tabs" id="spTabs" role="tablist">'+SPACE_TABS.map(([k,l])=>`<button class="tab${k===spaceTab?' on':''}" data-tab="${k}" role="tab">${l}</button>`).join('')+'</div><div id="spBody" class="spbody"></div>',[{text:'Fermer',cls:'primary',fn:closeModal}]);$$('#spTabs .tab').forEach(b=>b.onclick=()=>{spaceTab=b.dataset.tab;$$('#spTabs .tab').forEach(x=>x.classList.toggle('on',x===b));renderSpace()});renderSpace()}
+function spaceRefresh(kind){if(!$('#modalBack').classList.contains('show')||!$('#spBody'))return;if(!kind||kind===spaceTab)renderSpace()}
+async function renderSpace(){const body=$('#spBody');if(!body)return;body.innerHTML='<div class="sploading">Chargement…</div>';try{await({agenda:rAgenda,tasks:rTasks,mail:rMail,profile:rProfile,links:rLinks}[spaceTab])(body)}catch(e){if($('#spBody')===body)body.innerHTML='<div class="spempty">'+esc(e.message)+'</div>'}}
+
+// ── agenda ──
+async function rAgenda(body){
+ const from=ymd(new Date()),to=ymd(addD(new Date(),14));const d=await api(`/api/agenda?from=${from}&to=${to}`);if($('#spBody')!==body)return;
+ const by={};d.events.forEach(e=>{const k=e.start.slice(0,10)<from?from:e.start.slice(0,10);(by[k]||(by[k]=[])).push(e)});
+ const days=Object.keys(by).sort();
+ body.innerHTML=`<div class="sphead"><button class="primary sm" id="evNew">＋ Nouvel événement</button><a class="secondary sm" href="/api/agenda.ics" download>Exporter .ics</a></div>`
+ +(d.google?'<div class="spnote">Google Agenda est connecté : tes événements Google sont affichés ici (badge G).</div>':'')+(d.google_error?`<div class="spnote warn">${esc(d.google_error)}</div>`:'')
+ +(days.length?days.map(k=>`<div class="spday">${esc(dayLabel(k))}</div>`+by[k].map(e=>`<div class="evt" data-id="${esc(e.id)}"><span class="evtime">${e.all_day?'Journée':esc(e.start.slice(11))}</span><div class="evmain"><b>${esc(e.title)}</b><small>${[e.end&&!e.all_day?'jusqu’à '+e.end.slice(11):'',e.place].filter(Boolean).map(esc).join(' · ')}</small></div>${e.source==='google'?'<span class="badge">G</span>':''}<button class="hbtn" data-edit title="Modifier">✎</button><button class="hbtn" data-del title="Supprimer">✕</button></div>`).join('')).join(''):'<div class="spempty">Rien de prévu ces 14 prochains jours.<br>Dis à JARVIS « ajoute dentiste jeudi à 15h » ou clique sur ＋.</div>');
+ $('#evNew').onclick=()=>evForm(body,null);
+ body.querySelectorAll('.evt').forEach(row=>{const ev=d.events.find(x=>x.id===row.dataset.id);row.querySelector('[data-edit]').onclick=()=>evForm(body,ev);row.querySelector('[data-del]').onclick=async()=>{if(!confirm('Supprimer « '+ev.title+' » ?'))return;try{await api('/api/agenda','DELETE',{id:ev.id});toast('Événement supprimé');renderSpace()}catch(e){toast(e.message)}}})}
+function evForm(body,ev){
+ const d0=ev?ev.start.slice(0,10):ymd(new Date()),t0=ev&&!ev.all_day?ev.start.slice(11):'',t1=ev&&ev.end&&!ev.all_day?ev.end.slice(11):'';
+ body.innerHTML=`<div class="spform"><label class="pfrow"><span>Titre</span><input id="fTitle" maxlength="200" value="${esc(ev?.title||'')}" placeholder="Dentiste, anniversaire de Léa…"></label>
+ <label class="pfrow"><span>Date</span><input id="fDate" type="date" value="${d0}"></label>
+ <label class="pfrow chk"><input id="fAll" type="checkbox"${ev?.all_day?' checked':''}><span>Toute la journée</span></label>
+ <div class="pfpair" id="fTimes"><label class="pfrow"><span>Début</span><input id="fStart" type="time" value="${t0}"></label><label class="pfrow"><span>Fin</span><input id="fEnd" type="time" value="${t1}"></label></div>
+ <label class="pfrow"><span>Lieu</span><input id="fPlace" maxlength="200" value="${esc(ev?.place||'')}"></label>
+ <label class="pfrow"><span>Notes</span><textarea id="fNotes" rows="2" maxlength="1000">${esc(ev?.notes||'')}</textarea></label>
+ <div class="sphead"><button class="primary sm" id="fSave">${ev?'Enregistrer':'Ajouter'}</button><button class="secondary sm" id="fCancel">Annuler</button></div></div>`;
+ const sync=()=>{$('#fTimes').style.display=$('#fAll').checked?'none':''};$('#fAll').onchange=sync;sync();
+ $('#fCancel').onclick=()=>renderSpace();
+ $('#fSave').onclick=async()=>{const date=$('#fDate').value,all=$('#fAll').checked,s=$('#fStart').value,e=$('#fEnd').value;if(!$('#fTitle').value.trim())return toast('Donne un titre');if(!date)return toast('Choisis une date');if(!all&&!s)return toast('Choisis une heure de début (ou « Toute la journée »)');
+  const p={title:$('#fTitle').value.trim(),start:all?date:date+'T'+s,place:$('#fPlace').value.trim(),notes:$('#fNotes').value.trim()};if(!all&&e)p.end=date+'T'+e;if(ev)p.id=ev.id;
+  try{await api('/api/agenda',ev?'PUT':'POST',p);toast(ev?'Événement modifié':'Événement ajouté');renderSpace()}catch(x){toast(x.message)}}}
+
+// ── tâches ──
+async function rTasks(body){
+ const d=await api('/api/tasks?status=all');if($('#spBody')!==body)return;const open=d.tasks.filter(t=>!t.done),done=d.tasks.filter(t=>t.done);
+ const row=t=>`<div class="task${t.done?' done':''}" data-id="${t.id}"><input type="checkbox" ${t.done?'checked':''} aria-label="Terminée"><div class="evmain"><b>${esc(t.title)}</b>${t.due?`<small>pour le ${esc(new Date(t.due.slice(0,10)+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}))}${t.due.length>10?' à '+esc(t.due.slice(11)):''}</small>`:''}</div><button class="hbtn" data-del title="Supprimer">✕</button></div>`;
+ body.innerHTML=`<form class="sphead" id="taskForm"><input id="tTitle" placeholder="Nouvelle tâche…" maxlength="200" style="flex:1;min-width:140px"><input id="tDue" type="date" title="Échéance (optionnel)"><button class="primary sm" type="submit">Ajouter</button></form>`
+ +(open.length?open.map(row).join(''):'<div class="spempty">Aucune tâche en cours. Dis « rappelle-moi d’appeler maman demain » à JARVIS.</div>')+(done.length?`<div class="spday">Terminées (${done.length})</div>`+done.slice(0,15).map(row).join(''):'');
+ $('#taskForm').onsubmit=async e=>{e.preventDefault();const title=$('#tTitle').value.trim();if(!title)return;try{await api('/api/tasks','POST',{title,due:$('#tDue').value});renderSpace()}catch(x){toast(x.message)}};
+ body.querySelectorAll('.task').forEach(r=>{const id=+r.dataset.id;r.querySelector('input').onchange=async e=>{try{await api('/api/tasks','PUT',{id,done:e.target.checked});renderSpace()}catch(x){toast(x.message)}};r.querySelector('[data-del]').onclick=async()=>{try{await api('/api/tasks','DELETE',{id});renderSpace()}catch(x){toast(x.message)}}})}
+
+// ── mails ──
+function mailCard(c){
+ const el=document.createElement('div');el.className='mcard';
+ const view=()=>{el.innerHTML='<div class="mchead">✉ Brouillon de mail <span>à confirmer</span></div><div class="mcline"><b>À</b><span class="mto"></span></div><div class="mcline"><b>Objet</b><span class="msub"></span></div><pre class="mbody"></pre><div class="mcact"><button class="primary sm" data-a="send">Envoyer</button><button class="secondary sm" data-a="edit">Modifier</button><button class="secondary sm" data-a="del">Annuler</button></div>';el.querySelector('.mto').textContent=c.to;el.querySelector('.msub').textContent=c.subject;el.querySelector('.mbody').textContent=c.body;
+  el.querySelector('[data-a=send]').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Envoi…';try{await api('/api/mail/send','POST',{id:c.id});el.querySelector('.mcact').innerHTML='<span class="mdone">✓ Mail envoyé</span>';el.querySelector('.mchead span').textContent='envoyé';toast('Mail envoyé')}catch(x){b.disabled=false;b.textContent='Envoyer';toast(x.message)}};
+  el.querySelector('[data-a=del]').onclick=async()=>{try{await api('/api/mail/discard','POST',{id:c.id});el.querySelector('.mcact').innerHTML='<span class="mdone">Brouillon annulé</span>';el.querySelector('.mchead span').textContent='annulé'}catch(x){toast(x.message)}};
+  el.querySelector('[data-a=edit]').onclick=edit};
+ const edit=()=>{el.innerHTML='<div class="mchead">✎ Modifier le brouillon</div><label class="pfrow"><span>À</span><input id="meTo" type="email"></label><label class="pfrow"><span>Objet</span><input id="meSub" maxlength="200"></label><label class="pfrow"><span>Message</span><textarea id="meBody" rows="6"></textarea></label><div class="mcact"><button class="primary sm" data-a="save">Enregistrer</button><button class="secondary sm" data-a="back">Retour</button></div>';el.querySelector('#meTo').value=c.to;el.querySelector('#meSub').value=c.subject;el.querySelector('#meBody').value=c.body;
+  el.querySelector('[data-a=back]').onclick=view;el.querySelector('[data-a=save]').onclick=async()=>{const n={id:c.id,to:el.querySelector('#meTo').value.trim(),subject:el.querySelector('#meSub').value.trim(),body:el.querySelector('#meBody').value.trim()};try{await api('/api/mail/draft','PUT',n);Object.assign(c,n);view();toast('Brouillon modifié')}catch(x){toast(x.message)}}};
+ view();return el}
+async function rMail(body){
+ const st=await api('/api/google/status');if($('#spBody')!==body)return;
+ if(!st.connected||!st.mail_read){body.innerHTML=`<div class="spempty">${st.configured?'Gmail n’est pas encore connecté.':'Google n’est pas configuré sur ce site.'}<br><br><button class="primary sm" id="goLinks">${st.configured?'Connecter Gmail':'Voir comment faire'}</button></div>`;$('#goLinks').onclick=()=>{spaceTab='links';$$('#spTabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.tab==='links'));renderSpace()};return}
+ const [inbox,drafts]=await Promise.all([api('/api/mail/inbox?q='+encodeURIComponent('in:inbox')).catch(e=>({error:e.message})),api('/api/mail/drafts').catch(()=>({drafts:[]}))]);if($('#spBody')!==body)return;
+ body.innerHTML=(drafts.drafts.length?'<div class="spday">Brouillons en attente</div><div id="dr"></div>':'')+`<div class="spday">Boîte de réception <small>(connecté : ${esc(st.email)})</small></div>`+(inbox.error?`<div class="spnote warn">${esc(inbox.error)}</div>`:(inbox.mails.length?inbox.mails.map(m=>`<div class="mailit" data-id="${esc(m.id)}"><div class="evmain"><b>${m.unread?'● ':''}${esc(m.subject)}</b><small>${esc(m.from.replace(/<.*>/,'').trim()||m.from)} — ${esc(m.snippet)}</small></div><button class="secondary sm" data-ask="sum">Résumer</button><button class="secondary sm" data-ask="rep">Répondre</button></div>`).join(''):'<div class="spempty">Boîte de réception vide.</div>'));
+ drafts.drafts.forEach(d=>$('#dr').appendChild(mailCard(d)));
+ body.querySelectorAll('.mailit').forEach(r=>{const m=inbox.mails.find(x=>x.id===r.dataset.id);r.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{closeModal();input.value=b.dataset.ask==='sum'?`Lis et résume mon mail « ${m.subject} » de ${m.from} (id ${m.id}).`:`Lis mon mail « ${m.subject} » de ${m.from} (id ${m.id}) et prépare un brouillon de réponse.`;form.requestSubmit()})})}
+
+// ── profil ──
+async function rProfile(body){
+ const d=await api('/api/profile');if($('#spBody')!==body)return;
+ body.innerHTML='<div class="spnote">Tout est facultatif. JARVIS s’en sert pour te répondre mieux (tes horaires, ton ton de mail, ta ville…).</div>'+PROFILE_FORM.map(g=>`<div class="spday">${g.t}</div>`+pfGroupHtml(g,d.profile)).join('')+'<div class="sphead"><button class="primary sm" id="pfSave">Enregistrer le profil</button></div>';
+ $('#pfSave').onclick=async()=>{try{const r=await api('/api/profile','POST',{profile:pfCollect(body)});if(r.profile.first_name&&!prefs.get('name',''))prefs.set('name',r.profile.first_name);tickClock();toast('Profil enregistré')}catch(x){toast(x.message)}}}
+
+// ── connexions Google ──
+async function rLinks(body){
+ const st=await api('/api/google/status');if($('#spBody')!==body)return;
+ if(!st.configured){body.innerHTML=`<div class="spday">Google (Gmail + Agenda)</div><div class="spnote">Pas encore configuré sur ce site. C’est gratuit, sans carte bancaire : il faut créer une « clé OAuth » Google une seule fois (3 minutes) puis ajouter deux secrets dans Cloudflare. Les étapes sont dans le <b>README</b> (section « Mails et agenda Google »).<br><br>En attendant, l’agenda et les tâches intégrés fonctionnent déjà, et JARVIS peut les gérer.</div>`;return}
+ if(st.connected){body.innerHTML=`<div class="spday">Google</div><div class="spnote ok">Connecté : <b>${esc(st.email||'compte Google')}</b><br>Lire les mails : ${st.mail_read?'✓':'✗'} · Envoyer des mails (avec ton clic) : ${st.mail_send?'✓':'✗'} · Agenda Google : ${st.calendar?'✓':'✗'}</div><div class="sphead"><button class="secondary sm" id="gRe">Changer les autorisations</button><button class="secondary sm danger" id="gOff">Déconnecter Google</button></div>`;
+  $('#gRe').onclick=()=>{location.href='/api/google/start?s='+['mail_read','mail_send','calendar'].join(',')};$('#gOff').onclick=async()=>{if(!confirm('Déconnecter ton compte Google de JARVIS ?'))return;try{await api('/api/google/disconnect','POST',{});toast('Google déconnecté');renderSpace()}catch(x){toast(x.message)}};return}
+ body.innerHTML=`<div class="spday">Connecter Google</div><div class="spnote">Choisis ce que JARVIS a le droit de faire. Tu peux tout retirer quand tu veux. Un mail n’est <b>jamais</b> envoyé sans ton clic sur « Envoyer ».</div>
+ <label class="pfrow chk"><input type="checkbox" id="gs1" checked><span>Lire mes mails (résumer, chercher)</span></label>
+ <label class="pfrow chk"><input type="checkbox" id="gs2" checked><span>Envoyer des mails que je valide</span></label>
+ <label class="pfrow chk"><input type="checkbox" id="gs3" checked><span>Voir et modifier mon agenda Google</span></label>
+ <div class="sphead"><button class="primary sm" id="gGo">Connecter avec Google</button></div><div class="spnote">Google peut afficher « application non vérifiée » : c’est normal pour ta propre application, clique sur Paramètres avancés puis Continuer.</div>`;
+ $('#gGo').onclick=()=>{const s=[$('#gs1').checked&&'mail_read',$('#gs2').checked&&'mail_send',$('#gs3').checked&&'calendar'].filter(Boolean);if(!s.length)return toast('Coche au moins une autorisation');location.href='/api/google/start?s='+s.join(',')}}
+
+// ── puces d'outils et cartes dans le chat ──
+function decorate(row,tools,cards){if(!row)return;const bub=row.querySelector('.bubble');if(!bub)return;
+ if(tools&&tools.length){const w=document.createElement('div');w.className='toolchips';tools.forEach(t=>{const c=document.createElement('span');c.className='tchip '+((t.ok??true)?'ok':'err');c.textContent=((t.ok??true)?'✓ ':'⚠ ')+(t.label||t.l)+(t.error?' — '+t.error:'');w.appendChild(c)});bub.insertBefore(w,bub.firstChild)}
+ (cards||[]).forEach(c=>{if(c.type==='mail')bub.appendChild(mailCard(c))})}
+const TOOL_ICO={agenda:'📅',tasks:'✅',mail:'✉️'};
+function toolStatusText(t){return (TOOL_ICO[String(t.name||'').split('_')[0]]||'⚙')+' '+(t.label||'Action')+' '}
+// Résultat du retour Google (?google=ok|refuse|etat|echec) et profil → prénom
+(()=>{const p=new URLSearchParams(location.search).get('google');if(!p)return;history.replaceState(null,'',location.pathname);const msg={ok:'Google connecté ✓',refuse:'Connexion Google annulée',etat:'Connexion Google expirée : réessaie',echec:'Connexion Google impossible : vérifie la configuration'}[p];if(msg)setTimeout(()=>{toast(msg);if(p==='ok')openSpace('links')},700)})();
+async function syncProfile(){try{const d=await api('/api/profile');if(d.profile.first_name&&!prefs.get('name','')){prefs.set('name',d.profile.first_name);tickClock()}}catch{}}
+
+
+// ── Icône du site : dessinée aux couleurs de la palette choisie ──
+function siteIconSvg(kind,a,b,c){const g=`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="r" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${a}"/><stop offset=".7" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient></defs><rect width="512" height="512" rx="120" fill="#0b0a14"/>`;
+ const body={orbe:'<circle cx="256" cy="256" r="150" fill="url(#r)"/>',anneaux:'<g fill="none" stroke="url(#g)" stroke-width="22" stroke-linecap="round"><circle cx="256" cy="256" r="60"/><circle cx="256" cy="256" r="120" stroke-dasharray="150 90"/><circle cx="256" cy="256" r="180" stroke-dasharray="90 150"/></g>',lettre:'<path d="M196 150H340V292C340 350 303 384 250 384C204 384 172 357 166 312L222 300C225 320 235 330 252 330C272 330 282 316 282 290V202H196Z" fill="url(#g)"/>',eclair:'<path d="M290 60 150 290H246L214 452 362 214H266Z" fill="url(#g)"/>'}[kind];
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${g}${body}</svg>`}
+function setSiteIcon(){try{const kind=prefs.get('siteicon','hex');let link=document.querySelector('link[rel=icon]');if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link)}
+ link.type='image/svg+xml';
+ if(!kind||kind==='hex')link.href='/icon.svg?v=2';else{const a=ACCENTS.find(x=>x[0]===prefs.get('accent','aurore'))||ACCENTS[0];link.href='data:image/svg+xml,'+encodeURIComponent(siteIconSvg(kind,a[2],a[3],a[4]))}
+ if(setSiteIcon.base===undefined)setSiteIcon.base=document.title||'JARVIS';document.title=prefs.get('tabtitle','')||setSiteIcon.base}catch(e){}}
+setSiteIcon();
 </script></body></html>

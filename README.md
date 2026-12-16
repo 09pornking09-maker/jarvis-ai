@@ -57,5 +57,31 @@ Vérifie Diagnostic système (⌁) → « Voix de JARVIS ». Si le navigateur n'
 - `JARVIS_URL=https://ton-site JARVIS_PASSWORD=… node live-check.mjs` : **vrais tests réseau** sur le site déployé (Groq, D1). La voix ne passe plus par le serveur : à écouter directement dans Paramètres.
 - Pour cette version : tests simulés dans Chromium (faux micro, fausse reconnaissance vocale, fausse synthèse vocale, faux backend) du mode appel, de la coupure, de la palette et des réglages. **Non testé en réel** : le rendu des voix Chrome sur ton appareil et la coupure à la voix avec de vrais haut-parleurs.
 
-## Comptes
-Bouton « Créer un compte » sur l'écran de connexion, nombre illimité, mémoire et conversations séparées. Le propriétaire laisse le nom vide et utilise `JARVIS_PASSWORD`. Aucun blocage après des essais ratés (1 s d'attente). Variable `SIGNUP=off` pour fermer les inscriptions.
+## Comptes et profil
+Bouton « Créer un compte » sur l'écran de connexion. L'inscription se fait en **5 étapes** (chaque étape de profil est passable) : compte, **Toi** (prénom, nom, surnom, anniversaire, ville, pays, adresse), **Ton quotidien** (fuseau, métier, études, jours travaillés, réveil, coucher), **Tes goûts** (centres d'intérêt, musique, sport, régime), **Mails et agenda** (adresse mail, ton des mails, signature, durée par défaut d'un rendez-vous, notes libres). Tout reste modifiable dans **Mon espace → Profil**. JARVIS utilise ce profil dans ses réponses (prénom, ville, rythme de vie…). Mémoire, conversations, agenda et tâches sont **séparés par compte**. Le propriétaire laisse le nom vide et utilise `JARVIS_PASSWORD`.
+Aucun blocage après des essais ratés (1 s d'attente seulement). **Les inscriptions sont ouvertes à tous** : un inconnu qui trouve l'URL peut créer un compte et consommer ta clé Groq. Mets la variable `SIGNUP=off` pour les fermer quand tes comptes sont créés.
+
+## Mon espace : agenda, tâches, mails
+Bouton **Mon espace** (barre du haut), ou `/agenda`, `/taches`, `/mails`, `/profil`, ou la palette de commandes. Onglets Agenda, Tâches, Mails, Profil, Connexions.
+- **Agenda et tâches locaux** : marchent tout de suite, sans configuration (tables D1 `events`, `tasks`, `profiles` créées automatiquement). Export `.ics` de l'agenda dans Connexions.
+- **JARVIS les gère en discutant** : « mets un dentiste jeudi à 15 h », « qu'est-ce que j'ai demain ? », « ajoute acheter du lait à ma liste », « décale ma réunion à 17 h », « supprime… ». Les actions apparaissent en pastilles sous sa réponse (appel de fonctions Groq, 8 actions max par message).
+- **Mails (Gmail) et Google Agenda** : demandent la connexion à ton compte Google (guide ci-dessous). Ensuite JARVIS peut lister et lire tes mails, résumer, et **rédiger des brouillons**. **Aucun mail n'est jamais envoyé automatiquement** : le brouillon s'affiche en carte dans le chat avec Envoyer / Modifier / Jeter, et seul ton clic sur Envoyer l'expédie. Le contenu des mails et des événements est traité comme de la donnée, pas comme des instructions (protection contre les mails piégés).
+- Sans Google, les outils mails n'existent pas pour JARVIS et l'agenda reste local.
+
+### Guide : connecter Gmail et Google Agenda (gratuit)
+1. https://console.cloud.google.com → nouveau projet.
+2. « API et services » → **Bibliothèque** → active **Gmail API** et **Google Calendar API**.
+3. **Écran de consentement OAuth** → type *Externe* → renseigne le nom et ton mail → ajoute les portées `gmail.readonly`, `gmail.send`, `calendar.events` → ajoute-toi en utilisateur de test → puis **« Publier l'application » (En production)**. Sinon Google invalide la connexion au bout de 7 jours. L'écran « application non validée » apparaîtra : c'est normal pour un usage perso, « Paramètres avancés → Continuer ».
+4. **Identifiants** → Créer des identifiants → **ID client OAuth**, type *Application Web*, URI de redirection autorisé : `https://TON-SITE.pages.dev/api/google/callback` (ton vrai domaine).
+5. Cloudflare → Settings → Variables and Secrets : ajoute `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` (en secret), redéploie.
+6. Dans le site : Mon espace → Connexions → **Connecter Google**.
+Le jeton de rafraîchissement est stocké chiffré (AES-GCM) dans D1 ; « Déconnecter » le révoque.
+
+## Personnalisation de l'apparence (v9)
+Paramètres → Apparence : en plus des options précédentes, **Tes bulles** (dégradé, unie, verre, contour), **Forme des bulles** (arrondie, pilule, BD avec queue, carrée), **Icône du site** (hexagone J, orbe, anneaux, lettre J, éclair, dessinée aux couleurs de ta palette) et **Nom de l'onglet**. Nouvel orbe **Barres**. Paramètres → Voix et appel → **Écran d'appel** : fond (nuit, noir, couleur de ta palette, aurore animée), taille des sous-titres, durée affichée ou non. Limite : l'icône choisie change l'onglet du navigateur ; l'icône d'installation (PWA / écran d'accueil) reste celle du serveur (`/icon.svg`).
+
+## Tests (simulés, aucun appel réseau réel)
+- `node --check` sur `_worker.js` et sur le script de `index.html`.
+- Worker : 41 vérifications avec D1 émulée (SQLite en mémoire), faux Groq en streaming, faux Google/Gmail/Calendar : comptes, profil, routes protégées, dates impossibles refusées, boucle d'outils, agenda/tâches, OAuth (état signé falsifié refusé, jeton chiffré), mails, brouillon sans double envoi, injection dans un mail, erreurs Groq.
+- Interface (Chromium, backend factice) : 30 vérifications générales, 18 pour l'inscription en étapes et Mon espace, 12 pour les options de style.
+- **Non testé en réel** : l'appel de fonctions avec le vrai modèle `openai/gpt-oss-120b`, la connexion Google réelle (OAuth, Gmail, Agenda), D1 réelle, les voix de ton appareil, le déploiement Cloudflare. Premier réflexe après déploiement : Ctrl+Maj+R, puis essaie « ajoute un test demain à 10 h » et regarde si la pastille apparaît.
