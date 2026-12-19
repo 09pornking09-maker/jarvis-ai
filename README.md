@@ -77,11 +77,25 @@ Bouton **Mon espace** (barre du haut), ou `/agenda`, `/taches`, `/mails`, `/prof
 6. Dans le site : Mon espace → Connexions → **Connecter Google**.
 Le jeton de rafraîchissement est stocké chiffré (AES-GCM) dans D1 ; « Déconnecter » le révoque.
 
+## Nouvelle interface (v10) : tableau de bord
+Sur écran large (≥ 1180 px), l'interface a **trois colonnes** : les conversations à gauche, le chat au centre, et un **tableau de bord** à droite (bouton ◫ en haut pour l'afficher ou le masquer, ou Paramètres → Apparence → Tableau de bord). Sur téléphone et petit écran, le tableau de bord est une feuille qui monte du bas (bouton ◫). L'accueil est un écran de lancement avec 8 tuiles d'idées et l'orbe d'appel.
+Widgets (une couleur par fonction) :
+- **Météo** : température, ressenti, vent, humidité, coucher du soleil, 5 jours (Open-Meteo, gratuit, sans clé). Elle utilise ta position partagée, sinon la ville de ton profil.
+- **Agenda** : aujourd'hui et demain. **Tâches** : coche pour terminer. **Notes rapides** : ajout, épingle, suppression.
+- **Minuteurs** : 1, 5, 10, 25 min ou durée libre, plusieurs en même temps, anneau de progression, alarme sonore + notification + vibration. Ils survivent au rechargement de la page. JARVIS peut en lancer un : « minuteur 10 minutes pour les pâtes ».
+- **Position** : bouton « Partager ma position » (le navigateur te demande l'accord). Elle reste dans ton navigateur et n'est envoyée au serveur qu'avec tes messages, pour la météo et les questions « près de moi ». « Arrêter » l'efface.
+
+## Nouveaux pouvoirs de JARVIS (v10)
+En plus de l'agenda, des tâches et des mails, JARVIS peut maintenant : donner la **météo** (n'importe quelle ville), faire des **calculs** exacts (calculatrice sûre, sans eval), lancer des **minuteurs**, gérer tes **notes**, chercher un résumé **Wikipédia** (source citée), **convertir des devises** (taux BCE via frankfurter.app) et donner l'**heure dans le monde**. Il sait aussi si tu as partagé ta position.
+Services externes appelés par le serveur (gratuits, sans clé) : open-meteo.com (météo et villes), nominatim.openstreetmap.org (nom de la ville depuis tes coordonnées), fr.wikipedia.org, frankfurter.app. Si l'un est en panne, JARVIS le dit au lieu d'inventer. Nouvelle table D1 `notes`, créée automatiquement.
+**Snapchat, WhatsApp et les autres réseaux** : impossible proprement, ces services n'ont pas d'API pour lire ou envoyer des messages ou voir une position. JARVIS le sait et ne prétend jamais le faire.
+Correctif : l'en-tête de sécurité bloquait la géolocalisation (`geolocation=()`), il autorise maintenant le site lui-même.
+
 ## Personnalisation de l'apparence (v9)
 Paramètres → Apparence : en plus des options précédentes, **Tes bulles** (dégradé, unie, verre, contour), **Forme des bulles** (arrondie, pilule, BD avec queue, carrée), **Icône du site** (hexagone J, orbe, anneaux, lettre J, éclair, dessinée aux couleurs de ta palette) et **Nom de l'onglet**. Nouvel orbe **Barres**. Paramètres → Voix et appel → **Écran d'appel** : fond (nuit, noir, couleur de ta palette, aurore animée), taille des sous-titres, durée affichée ou non. Limite : l'icône choisie change l'onglet du navigateur ; l'icône d'installation (PWA / écran d'accueil) reste celle du serveur (`/icon.svg`).
 
 ## Tests (simulés, aucun appel réseau réel)
 - `node --check` sur `_worker.js` et sur le script de `index.html`.
-- Worker : 41 vérifications avec D1 émulée (SQLite en mémoire), faux Groq en streaming, faux Google/Gmail/Calendar : comptes, profil, routes protégées, dates impossibles refusées, boucle d'outils, agenda/tâches, OAuth (état signé falsifié refusé, jeton chiffré), mails, brouillon sans double envoi, injection dans un mail, erreurs Groq.
-- Interface (Chromium, backend factice) : 30 vérifications générales, 18 pour l'inscription en étapes et Mon espace, 12 pour les options de style.
-- **Non testé en réel** : l'appel de fonctions avec le vrai modèle `openai/gpt-oss-120b`, la connexion Google réelle (OAuth, Gmail, Agenda), D1 réelle, les voix de ton appareil, le déploiement Cloudflare. Premier réflexe après déploiement : Ctrl+Maj+R, puis essaie « ajoute un test demain à 10 h » et regarde si la pastille apparaît.
+- Worker : 41 vérifications (comptes, profil, agenda, tâches, OAuth Google, Gmail, boucle d'outils) + 34 pour les nouveaux outils (calculatrice et expressions piégées, minuteur, météo avec position valide ou invalide, Wikipédia, devises, fuseaux, notes isolées par compte, routes protégées, en-tête de géolocalisation), avec D1 émulée (SQLite en mémoire) et faux services externes.
+- Interface (Chromium, backend factice) : 30 vérifications générales, 18 pour l'inscription et Mon espace, 12 pour les options de style, 20 pour le tableau de bord (3 colonnes, widgets, position, minuteur de bout en bout, bascule, feuille mobile).
+- **Non testé en réel** : l'appel de fonctions avec le vrai modèle `openai/gpt-oss-120b` (météo, calcul, minuteur…), les vrais services Open-Meteo / Nominatim / Wikipédia / frankfurter depuis Cloudflare, la vraie demande de position sur ton appareil, la connexion Google, D1 réelle, les voix de ton appareil, le déploiement. Après déploiement : Ctrl+Maj+R, puis essaie « quel temps demain ? », « combien font 17 % de 240 ? » et « minuteur 1 minute ».

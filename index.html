@@ -818,6 +818,127 @@ html[data-callcap=petite] .call .call-bot{font-size:15px}
 html[data-callcap=grande] .call .call-bot{font-size:clamp(25px,3.2vw,34px)}
 html[data-calltimer=off] .call-timer{visibility:hidden}
 .otext{width:170px;max-width:48vw;background:var(--soft,transparent);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:9px 12px;font:inherit}
+
+/* ═══ v10 — refonte : mise en page à 3 colonnes + tableau de bord ═══ */
+html{--dockw:344px;--railw:292px}
+.dock{display:none}
+.dock-scrim{display:none}
+/* petits écrans : le tableau de bord est une feuille qui monte du bas */
+@media(max-width:1179px){
+ .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:62;max-height:82dvh;flex-direction:column;background:var(--solid);border-radius:26px 26px 0 0;box-shadow:0 -18px 60px rgba(10,6,30,.35);transform:translateY(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+ html.dock-open .dock{transform:none}
+ html.dock-open .dock-scrim{display:block;position:fixed;inset:0;z-index:61;background:rgba(8,5,24,.45);backdrop-filter:blur(3px)}
+ .dock:before{content:"";display:block;width:42px;height:4px;border-radius:9px;background:var(--line);margin:9px auto 0;flex:none}
+}
+.dock-head{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 6px;flex:none}
+.dock-head b{font-size:15px;color:var(--text)}
+.dock-scroll{overflow:auto;padding:6px 14px 18px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;min-height:0}
+@media(min-width:1180px){
+ .app{display:grid;grid-template-columns:var(--railw) minmax(0,1fr) var(--dockw);height:100dvh;overflow:hidden}
+ html[data-dock=off] .app{grid-template-columns:var(--railw) minmax(0,1fr)}
+ .main{min-width:0;width:auto}
+ .sidebar{position:relative;transform:none;width:auto;height:100dvh;border-radius:0;border-right:1px solid var(--line);box-shadow:none;background:color-mix(in srgb,var(--solid) 58%,transparent)}
+ .menu-btn,.scrim{display:none!important}
+ .dock{display:flex;flex-direction:column;height:100dvh;border-left:1px solid var(--line);background:color-mix(in srgb,var(--solid) 46%,transparent);backdrop-filter:blur(22px)}
+ html[data-dock=off] .dock{display:none}
+ .dock-x{display:none}
+}
+@media(min-width:1180px) and (max-width:1380px){html{--dockw:312px;--railw:264px}}
+
+/* panneaux : coin haut-droit coupé, filet de couleur à gauche, une couleur par fonction */
+.wd{position:relative;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);border-radius:6px 0 14px 14px;padding:0 0 12px}
+.wd:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--wc,var(--a2))}
+.wd:after{content:"";position:absolute;top:0;right:0;width:16px;height:16px;background:linear-gradient(to bottom left,transparent 48%,var(--line) 49%,var(--line) 54%,transparent 55%)}
+.wd header{display:flex;align-items:baseline;gap:8px;padding:12px 40px 4px 16px}
+.wd h3{margin:0;font-size:14.5px;font-weight:700;color:var(--text);letter-spacing:-.005em}
+.wd-sub{font-size:12px;color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd-btn{position:absolute;top:8px;right:20px;width:28px;height:28px;border:0;border-radius:9px;background:none;color:var(--muted);font-size:15px;cursor:pointer;display:grid;place-items:center}
+.wd-btn:hover{background:var(--soft);color:var(--text)}
+.wd-body{padding:4px 16px 0}
+.wd-empty{font-size:13px;color:var(--muted);padding:6px 0}
+/* météo */
+.wx-now{display:flex;align-items:center;gap:14px;padding:4px 0 8px}
+.wx-ico{width:58px;height:58px;flex:none}
+.wx-temp{font-size:46px;font-weight:300;line-height:1;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.wx-temp sup{font-size:18px;font-weight:500;vertical-align:top;margin-left:2px;color:var(--muted);letter-spacing:0}
+.wx-meta{font-size:12.5px;color:var(--muted);line-height:1.45}.wx-meta b{color:var(--text);font-weight:650}
+.wx-days{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border-top:1px solid var(--line);padding-top:9px}
+.wx-d{text-align:center;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+.wx-d svg{width:26px;height:26px}.wx-d b{color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums}.wx-d i{font-style:normal;color:var(--a1);font-size:10.5px}
+/* agenda */
+.ag-day{font-size:12px;font-weight:700;color:var(--muted);padding:6px 0 3px}
+.ag-ev{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13.5px;cursor:default}
+.ag-ev:last-child{border-bottom:0}
+.ag-t{width:44px;flex:none;font-variant-numeric:tabular-nums;font-weight:650;color:var(--wc)}
+.ag-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.ag-ev small{color:var(--muted);font-size:11.5px}
+/* tâches */
+.tk{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13.5px;color:var(--text)}
+.tk input{appearance:none;width:18px;height:18px;border-radius:6px;border:2px solid var(--wc);flex:none;cursor:pointer;display:grid;place-items:center;margin:0;background:none}
+.tk input:checked{background:var(--wc)}.tk input:checked:after{content:"✓";color:#fff;font-size:12px;font-weight:800}
+.tk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk small{color:var(--muted);font-size:11.5px}
+.tk.late small{color:var(--red);font-weight:650}
+/* minuteurs */
+.tm-presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tm-presets>button{border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:99px;padding:6px 12px;font:600 12.5px var(--sans);cursor:pointer}
+.tm-presets>button:hover{border-color:var(--wc);color:var(--wc)}
+#tmForm{display:flex;gap:4px;margin-left:auto}
+#tmForm input{width:58px;border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:99px;padding:6px 10px;font:inherit;font-size:12.5px}
+#tmForm button{border:0;background:var(--wc);color:#fff;border-radius:99px;width:30px;cursor:pointer}
+.tm-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.tm{display:flex;align-items:center;gap:12px}
+.tm svg{width:44px;height:44px;flex:none;transform:rotate(-90deg)}
+.tm .ring{fill:none;stroke:var(--line);stroke-width:4}.tm .arc{fill:none;stroke:var(--wc);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.tm-t{flex:1;min-width:0}.tm-t b{display:block;font-size:20px;font-variant-numeric:tabular-nums;font-weight:600;color:var(--text);letter-spacing:-.01em}.tm-t small{color:var(--muted);font-size:12px}
+.tm.done .arc{stroke:var(--green)}.tm.done .tm-t b{color:var(--green);animation:tmBlink 1s steps(2) infinite}
+@keyframes tmBlink{50%{opacity:.35}}
+.tm button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;width:28px;height:28px;border-radius:9px}.tm button:hover{background:var(--soft);color:var(--text)}
+/* notes */
+.nt-form input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px}
+.nt-form input:focus{outline:0;border-color:var(--wc)}
+.nt-list{margin-top:6px;max-height:210px;overflow:auto;scrollbar-width:thin}
+.nt{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.4;color:var(--text)}
+.nt:last-child{border-bottom:0}.nt span{flex:1;min-width:0;overflow-wrap:anywhere}
+.nt button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 3px;opacity:.55}.nt:hover button{opacity:1}.nt button.on{color:var(--wc);opacity:1}
+/* position */
+.geo-text{margin:2px 0 10px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.geo-actions{display:flex;gap:8px}.geo-actions .secondary{font-size:13px;padding:8px 14px}
+.geo-actions [hidden]{display:none}
+/* bouton du haut */
+#dockBtn{position:relative}
+@media(min-width:1180px){#dockBtn.small-only{display:none}}
+.tm-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:70;background:var(--solid);color:var(--text);border-radius:18px;padding:12px 18px;box-shadow:var(--shadow),0 0 0 2px var(--a2);font-weight:650;display:flex;gap:12px;align-items:center}
+.tm-toast button{border:0;background:var(--a2);color:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
+
+/* ── accueil refait : un tableau de lancement, aligné à gauche ── */
+@media(min-width:900px){
+ .welcome{padding:clamp(18px,4vh,44px) clamp(24px,3.5vw,56px) 20px}
+ .w-grid{width:min(980px,100%);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-areas:"text orb" "sug sug";column-gap:40px;row-gap:26px;align-items:center;text-align:left;justify-items:stretch}
+ .w-text{grid-area:text;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0}.w-side{grid-area:orb;display:flex;flex-direction:column;align-items:center;gap:10px;order:0}
+ .w-orb{margin:0;width:clamp(190px,17vw,250px);min-width:0}
+ .w-q{margin-top:4px}
+ .suggestion small{margin:0!important;padding:0!important}
+ .w-side .orbpick{max-width:260px;gap:4px}.w-side .orbpick button{padding:4px 9px;font-size:11.5px}
+ .w-time{justify-content:flex-start}
+ .welcome h1{font-size:clamp(32px,3.6vw,50px);line-height:1.04;text-align:left;letter-spacing:-.035em}
+ .w-q{display:block;color:var(--muted);font-weight:300;font-size:.62em;margin-top:6px;letter-spacing:-.02em;-webkit-text-fill-color:currentColor}
+ .quick{justify-content:flex-start}
+ .suggestions{grid-area:sug;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ .suggestion{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:5px!important;border-radius:6px 0 16px 16px!important;padding:14px 14px 15px!important;text-align:left;min-height:104px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);box-shadow:inset 0 0 0 1px var(--line);border:0!important;transition:transform .2s,box-shadow .2s}
+ .suggestion:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--a2)}
+ .suggestion strong{display:flex;flex-direction:column;align-items:flex-start;gap:9px;font-size:14px;line-height:1.25}
+ .suggestion small{display:block!important;font-size:12px;line-height:1.35;color:var(--muted)}
+ .sicon{width:32px;height:32px;border-radius:10px;font-size:15px}
+}
+/* rail de gauche plus riche */
+@media(min-width:1180px){
+ .brand{padding:6px 6px 12px}
+ .history-item{border-radius:6px 0 12px 12px;position:relative}
+ .history-item.active:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--grad)}
+ .topbar{padding:0 20px}
+ .crumb{font-size:14.5px}
+}
+html[data-dock=off] #dockBtn.on-state{color:var(--muted)}
 </style>
 </head>
 <body><div id="bgfx" aria-hidden="true"><i></i><i></i><i></i><b class="glow"></b></div><div class="app"><div class="scrim" id="scrim"></div>
@@ -835,7 +956,7 @@ html[data-calltimer=off] .call-timer{visibility:hidden}
  </div>
 </aside>
 <main class="main">
- <header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button><div class="crumb"><b>JARVIS</b> <span style="color:#596a79">/</span> <span id="crumbTitle">Accueil</span></div></div><div class="top-actions"><button class="iconbtn" id="palBtn" title="Palette de commandes (Ctrl+Maj+K)" aria-label="Palette de commandes">⌘</button><button class="callbtn-top" id="callBtnTop" title="Appeler JARVIS (conversation vocale)">📞 <span>Appeler</span></button><span class="statuspill"><i class="statusdot"></i><span id="statusText">Prêt</span><span class="eq"><i></i><i></i><i></i><i></i></span></span><button class="iconbtn" id="healthBtn" title="Diagnostic">⌁</button><button class="iconbtn" id="exportBtn" title="Exporter la conversation (.md)">⇩</button><button class="iconbtn" id="clearBtn" title="Effacer la conversation">⌫</button></div></header>
+ <header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button><div class="crumb"><b>JARVIS</b> <span style="color:#596a79">/</span> <span id="crumbTitle">Accueil</span></div></div><div class="top-actions"><button class="iconbtn" id="dockBtn" title="Tableau de bord (météo, agenda, minuteurs…)" aria-label="Tableau de bord">◫</button><button class="iconbtn" id="palBtn" title="Palette de commandes (Ctrl+Maj+K)" aria-label="Palette de commandes">⌘</button><button class="callbtn-top" id="callBtnTop" title="Appeler JARVIS (conversation vocale)">📞 <span>Appeler</span></button><span class="statuspill"><i class="statusdot"></i><span id="statusText">Prêt</span><span class="eq"><i></i><i></i><i></i><i></i></span></span><button class="iconbtn" id="healthBtn" title="Diagnostic">⌁</button><button class="iconbtn" id="exportBtn" title="Exporter la conversation (.md)">⇩</button><button class="iconbtn" id="clearBtn" title="Effacer la conversation">⌫</button></div></header>
  <div class="content">
   <section class="welcome" id="welcome"><div class="w-grid">
   <div class="w-text">
@@ -861,7 +982,20 @@ html[data-calltimer=off] .call-timer{visibility:hidden}
   <button class="stopvoice" id="stopVoice" aria-label="Couper la voix"><span class="eq"><i></i><i></i><i></i><i></i></span> Couper la voix</button><button class="to-bottom" id="toBottom" title="Aller au dernier message" aria-label="Aller au dernier message">↓</button><div class="composer-zone"><div class="composer-shell"><div class="slash-menu" id="slashMenu" role="listbox"></div><form class="composer" id="chatForm"><textarea id="message" rows="1" placeholder="Demande quelque chose à JARVIS…" title="Entrée pour envoyer, Maj + Entrée pour une nouvelle ligne" maxlength="4000"></textarea><div class="composer-actions"><div class="action-left"><button type="button" class="toolbtn callbtn" id="callBtn" title="Appeler JARVIS : conversation vocale">📞<span class="hf-label"> Appel</span></button><button type="button" class="toolbtn" id="micBtn" title="Dicter">🎙 Dictée</button><button type="button" class="toolbtn" id="voiceToggle" title="Lecture vocale">🔊 Voix</button><button type="button" class="toolbtn" id="rememberQuick" title="Enregistrer un souvenir">◈ Mémoire</button><button type="button" class="toolbtn" id="handsFree" title="Conversation vocale mains libres">🎧<span class="hf-label"> Mains libres</span></button></div><div class="action-right"><span style="font-size:10px;color:#667686" id="counter">0/4000</span><button class="sendbtn" id="sendBtn" type="submit" title="Envoyer">➤</button></div></div></form></div><div class="composer-note">JARVIS peut se tromper. Vérifie les infos importantes. Tape / pour les commandes.</div></div>
   <div class="footerline">J.A.R.V.I.S. · SYSTÈMES PERSONNELS · APPEL VOCAL · MÉMOIRE · MUSIQUE</div>
  </div>
-</main></div>
+</main>
+<aside class="dock" id="dock" aria-label="Tableau de bord">
+ <div class="dock-head"><b>Tableau de bord</b><button class="iconbtn dock-x" id="dockClose" aria-label="Fermer le tableau de bord">✕</button></div>
+ <div class="dock-scroll" id="dockScroll">
+  <section class="wd" data-w="weather" style="--wc:var(--a1)"><header><h3>Météo</h3><span class="wd-sub" id="wxPlace"></span><button class="wd-btn" id="wxRefresh" title="Actualiser" aria-label="Actualiser la météo">↻</button></header><div class="wd-body" id="wxBody"><div class="wd-empty">Chargement…</div></div></section>
+  <section class="wd" data-w="agenda" style="--wc:var(--a2)"><header><h3>Agenda</h3><span class="wd-sub">aujourd’hui et demain</span><button class="wd-btn" id="agOpen" title="Ouvrir mon agenda" aria-label="Ouvrir l’agenda">↗</button></header><div class="wd-body" id="agBody"><div class="wd-empty">Chargement…</div></div></section>
+  <section class="wd" data-w="tasks" style="--wc:var(--a3)"><header><h3>Tâches</h3><span class="wd-sub" id="tkCount"></span><button class="wd-btn" id="tkOpen" title="Ouvrir mes tâches" aria-label="Ouvrir les tâches">↗</button></header><div class="wd-body" id="tkBody"><div class="wd-empty">Chargement…</div></div></section>
+  <section class="wd" data-w="timer" style="--wc:var(--a1)"><header><h3>Minuteurs</h3><span class="wd-sub">dis « minuteur 10 minutes »</span></header><div class="wd-body"><div class="tm-presets" id="tmPresets"><button data-s="60">1 min</button><button data-s="300">5 min</button><button data-s="600">10 min</button><button data-s="1500">25 min</button><form id="tmForm"><input id="tmMin" type="number" min="1" max="1440" inputmode="numeric" placeholder="min" aria-label="Minutes"><button type="submit" aria-label="Lancer">▶</button></form></div><div id="tmList" class="tm-list"></div></div></section>
+  <section class="wd" data-w="notes" style="--wc:var(--a2)"><header><h3>Notes rapides</h3><span class="wd-sub" id="ntCount"></span></header><div class="wd-body"><form id="ntForm" class="nt-form"><input id="ntInput" maxlength="1000" placeholder="Écris une note, Entrée pour garder" autocomplete="off" aria-label="Nouvelle note"></form><div id="ntList" class="nt-list"></div></div></section>
+  <section class="wd" data-w="geo" style="--wc:var(--a3)"><header><h3>Position</h3><span class="wd-sub" id="geoState">non partagée</span></header><div class="wd-body"><p class="geo-text" id="geoText">Partage ta position pour que JARVIS te donne la météo et les infos « près de moi ». Elle reste dans ton navigateur et n’est envoyée qu’avec tes messages.</p><div class="geo-actions"><button class="secondary" id="geoShare">Partager ma position</button><button class="secondary" id="geoStop" hidden>Arrêter</button></div></div></section>
+ </div>
+</aside>
+<div class="dock-scrim" id="dockScrim"></div>
+</div>
 
 <div class="music-float" id="musicFloat" aria-label="Lecteur de musique JARVIS">
  <div class="music-card">
@@ -902,7 +1036,7 @@ let voicePulse=0,lastCancel=0;
 // ── Authentification : toute réponse 401 d'une route /api/ ouvre l'écran de connexion ──
 const _fetch=window.fetch.bind(window);
 let loginWaiters=[];
-window.fetch=async(input,init)=>{let res=await _fetch(input,init);const u=typeof input==='string'?input:input.url;if(res.status===401&&/\/api\/(chat|memory|tts|title|profile|agenda|tasks|mail\/|google\/(status|disconnect))/.test(u)){await requireLogin();res=await _fetch(input,init)}return res};
+window.fetch=async(input,init)=>{let res=await _fetch(input,init);const u=typeof input==='string'?input:input.url;if(res.status===401&&/\/api\/(chat|memory|tts|title|profile|agenda|tasks|notes|weather|geo|mail\/|google\/(status|disconnect))/.test(u)){await requireLogin();res=await _fetch(input,init)}return res};
 function requireLogin(){return new Promise(resolve=>{loginWaiters.push(resolve);$('#loginBack').classList.add('show');setTimeout(()=>$('#loginPass').focus(),50)})}
 let signupMode=false,wizStep=0,wizData={};
 const WIZ_INTRO=['Choisis un nom et un mot de passe (8 caractères minimum).','Dis-moi qui tu es : JARVIS te répondra sur mesure.','Ton quotidien : horaires, travail, études.','Tes goûts : de quoi parler avec toi.','Mails et agenda : pour que JARVIS gère ça à ta place.'];
@@ -1143,11 +1277,11 @@ async function sendMessage(text,regenerate=false,opts={}){text=(text||'').trim()
  abortCtl=new AbortController();let full='',row=null,textEl=null,speaker=null,failed=null,toolEvents=[],cards=[];const speakIt=voiceEnabled||inCall;
  const paint=()=>{if(!row){typing.remove();row=renderMessage('assistant','',false);textEl=row.querySelector('.assistant-text');textEl.classList.add('stream-caret')}textEl.innerHTML=markdown(full);const near=conversationEl.scrollHeight-conversationEl.scrollTop-conversationEl.clientHeight<140;if(near)conversationEl.scrollTop=conversationEl.scrollHeight};
  try{
-  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:payload,voice:speakIt,call:inCall,style:{persona:prefs.get('persona','defaut'),length:prefs.get('length','normal'),address:prefs.get('address','auto'),humor:prefs.get('humor','noir'),name:prefs.get('name','')}}),signal:abortCtl.signal});
+  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:payload,voice:speakIt,call:inCall,geo:geoForChat(),style:{persona:prefs.get('persona','defaut'),length:prefs.get('length','normal'),address:prefs.get('address','auto'),humor:prefs.get('humor','noir'),name:prefs.get('name','')}}),signal:abortCtl.signal});
   if(!res.ok){const d=await res.json().catch(()=>({}));throw Error(d.error||'Erreur serveur ('+res.status+')')}
   if(speakIt)speaker=startSpeaker(inCall?callHooks():{});
   const reader=res.body.getReader(),dec=new TextDecoder();let buf='',lastPaint=0;
-  for(;;){const{value,done}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+2);if(!line.startsWith('data:'))continue;let ev;try{ev=JSON.parse(line.slice(5))}catch{continue}if(ev.error)throw Error(ev.error);if(ev.tool){toolEvents.push(ev.tool);if(!row){const tp=typing.querySelector('.typing');if(tp&&tp.firstChild)tp.firstChild.nodeValue=toolStatusText(ev.tool)}if(ev.tool.refresh)spaceRefresh(ev.tool.refresh);continue}if(ev.card){cards.push(ev.card);continue}if(typeof ev.t==='string'){full+=ev.t;speaker?.push(ev.t);if(inCall)callBotText(full);const now=performance.now();if(now-lastPaint>40){paint();lastPaint=now}}}}
+  for(;;){const{value,done}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+2);if(!line.startsWith('data:'))continue;let ev;try{ev=JSON.parse(line.slice(5))}catch{continue}if(ev.error)throw Error(ev.error);if(ev.tool){toolEvents.push(ev.tool);if(!row){const tp=typing.querySelector('.typing');if(tp&&tp.firstChild)tp.firstChild.nodeValue=toolStatusText(ev.tool)}if(ev.tool.refresh)spaceRefresh(ev.tool.refresh);dockOnTool(ev.tool);continue}if(ev.card){cards.push(ev.card);continue}if(typeof ev.t==='string'){full+=ev.t;speaker?.push(ev.t);if(inCall)callBotText(full);const now=performance.now();if(now-lastPaint>40){paint();lastPaint=now}}}}
   if(!full.trim())throw Error('Réponse vide');
  }catch(err){failed=err}
  typing.remove();const aborted=!!failed&&failed.name==='AbortError';
@@ -1227,7 +1361,7 @@ const prefs={get(k,d){try{return localStorage.getItem('jarvis_'+k)??d}catch{retu
 const mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function applyMode(){let t=prefs.get('theme','auto');if(t!=='jour'&&t!=='nuit')t='auto';const dark=t==='nuit'||(t==='auto'&&mqDark&&mqDark.matches);document.documentElement.dataset.mode=dark?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0d0c16':'#f4f2ff'}
 if(mqDark&&mqDark.addEventListener)mqDark.addEventListener('change',applyMode);
-const PREF_DEFAULTS={ububble:'degrade',bshape:'arrondi',callbg:'nuit',callcap:'normale',calltimer:'on',bg:'aurore',orb:'sphere',font:'ronde',bubble:'verre',radius:'doux',width:'normal',density:'normal',anim:'full',glass:'on',fx:'on',avatar:'on',time:'on',sug:'on',stats:'on',clock:'on',note:'on'};
+const PREF_DEFAULTS={dock:'on',ububble:'degrade',bshape:'arrondi',callbg:'nuit',callcap:'normale',calltimer:'on',bg:'aurore',orb:'sphere',font:'ronde',bubble:'verre',radius:'doux',width:'normal',density:'normal',anim:'full',glass:'on',fx:'on',avatar:'on',time:'on',sug:'on',stats:'on',clock:'on',note:'on'};
 function applyPrefs(){applyMode();for(const k in PREF_DEFAULTS)document.documentElement.dataset[k]=prefs.get(k,PREF_DEFAULTS[k]);document.documentElement.dataset.accent=prefs.get('accent','aurore');document.documentElement.dataset.size=prefs.get('size','normal');renderOrbPick();if(typeof setSiteIcon==='function')setSiteIcon()}
 // Choix rapide de la bulle (accueil + appel)
 function renderOrbPick(){const cur=prefs.get('orb','sphere');$$('.orbpick').forEach(el=>{el.innerHTML=ORB_STYLES.map(([k,n])=>`<button type="button" data-orbs="${k}" class="${k===cur?'on':''}">${n}</button>`).join('')})}
@@ -1259,6 +1393,7 @@ const OPTS={
   {k:'radius',l:'Coins',d:'Forme des boutons et des bulles',o:[['net','Nets'],['doux','Doux'],['rond','Très ronds']]},
   {k:'width',l:'Largeur de lecture',d:'La colonne de conversation',o:[['etroit','Étroite'],['normal','Normale'],['large','Large']]},
   {k:'density',l:'Densité',d:'Espace entre les messages',o:[['compact','Compacte'],['normal','Normale'],['aere','Aérée']]},
+  {k:'dock',l:'Tableau de bord',d:'Le panneau de widgets à droite (écrans larges)',sw:1},
   {k:'glass',l:'Effet verre dépoli',d:'Désactive-le si ton appareil rame',sw:1},
   {k:'fx',l:'Effets lumineux',d:'Halo qui suit le curseur, reflets',sw:1},
   {k:'anim',l:'Animations',d:'Réduites ou coupées pour économiser la batterie',o:[['full','Toutes'],['reduite','Réduites'],['aucune','Aucune']]},
@@ -1697,7 +1832,7 @@ const TOOL_ICO={agenda:'📅',tasks:'✅',mail:'✉️'};
 function toolStatusText(t){return (TOOL_ICO[String(t.name||'').split('_')[0]]||'⚙')+' '+(t.label||'Action')+' '}
 // Résultat du retour Google (?google=ok|refuse|etat|echec) et profil → prénom
 (()=>{const p=new URLSearchParams(location.search).get('google');if(!p)return;history.replaceState(null,'',location.pathname);const msg={ok:'Google connecté ✓',refuse:'Connexion Google annulée',etat:'Connexion Google expirée : réessaie',echec:'Connexion Google impossible : vérifie la configuration'}[p];if(msg)setTimeout(()=>{toast(msg);if(p==='ok')openSpace('links')},700)})();
-async function syncProfile(){try{const d=await api('/api/profile');if(d.profile.first_name&&!prefs.get('name','')){prefs.set('name',d.profile.first_name);tickClock()}}catch{}}
+async function syncProfile(){try{dockRefreshAll(true);const d=await api('/api/profile');if(d.profile.first_name&&!prefs.get('name','')){prefs.set('name',d.profile.first_name);tickClock()}}catch{}}
 
 
 // ── Icône du site : dessinée aux couleurs de la palette choisie ──
@@ -1709,4 +1844,70 @@ function setSiteIcon(){try{const kind=prefs.get('siteicon','hex');let link=docum
  if(!kind||kind==='hex')link.href='/icon.svg?v=2';else{const a=ACCENTS.find(x=>x[0]===prefs.get('accent','aurore'))||ACCENTS[0];link.href='data:image/svg+xml,'+encodeURIComponent(siteIconSvg(kind,a[2],a[3],a[4]))}
  if(setSiteIcon.base===undefined)setSiteIcon.base=document.title||'JARVIS';document.title=prefs.get('tabtitle','')||setSiteIcon.base}catch(e){}}
 setSiteIcon();
+
+// ══════════ v10 : tableau de bord (météo, agenda, tâches, minuteurs, notes, position) ══════════
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}};
+const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// — position partagée —
+function geoGet(){const g=LS('jarvis_geo',null);return g&&Number.isFinite(g.lat)&&Number.isFinite(g.lon)?g:null}
+function geoForChat(){const g=geoGet();return g?{lat:g.lat,lon:g.lon,label:g.label||''}:undefined}
+function renderGeo(){const g=geoGet();$('#geoState').textContent=g?'partagée':'non partagée';$('#geoShare').textContent=g?'Actualiser':'Partager ma position';$('#geoStop').hidden=!g;$('#geoText').textContent=g?('Tu es à '+(g.label||'une position inconnue')+'. JARVIS s’en sert pour la météo et les questions « près de moi ».'):'Partage ta position pour que JARVIS te donne la météo et les infos « près de moi ». Elle reste dans ton navigateur et n’est envoyée qu’avec tes messages.'}
+function geoShare(){if(!navigator.geolocation){toast('Ton navigateur ne gère pas la position');return}
+ $('#geoShare').disabled=true;toast('Demande de position…');
+ navigator.geolocation.getCurrentPosition(async p=>{let label='';try{const d=await api('/api/geo?lat='+p.coords.latitude+'&lon='+p.coords.longitude);label=d.label||'';LSset('jarvis_geo',{lat:d.lat,lon:d.lon,label,ts:Date.now()})}catch{LSset('jarvis_geo',{lat:Math.round(p.coords.latitude*1000)/1000,lon:Math.round(p.coords.longitude*1000)/1000,label:'',ts:Date.now()})}
+  $('#geoShare').disabled=false;renderGeo();wxLoad(true);toast('Position partagée')},e=>{$('#geoShare').disabled=false;toast(e.code===1?'Position refusée : autorise-la dans le navigateur':'Position introuvable pour l’instant')},{enableHighAccuracy:false,timeout:12000,maximumAge:300000})}
+function geoStop(){try{localStorage.removeItem('jarvis_geo')}catch{}renderGeo();wxLoad(true);toast('Position effacée')}
+// — météo —
+const WX_SVG={sun:'<circle cx="16" cy="16" r="6" fill="#ffb02e"/><g stroke="#ffb02e" stroke-width="2" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1"/></g>',moon:'<path d="M22 20.5A9 9 0 0 1 11.5 6 9 9 0 1 0 22 20.5z" fill="#c8b8ff"/>',partly:'<circle cx="12" cy="12" r="5" fill="#ffb02e"/><path d="M10 26a5 5 0 0 1 .6-10 7 7 0 0 1 13.5 1.6A4.2 4.2 0 0 1 23.5 26z" fill="#dfe6f5" stroke="#9fb0d0" stroke-width="1"/>',cloud:'<path d="M9 25a6 6 0 0 1 .7-12 8 8 0 0 1 15.4 2A5 5 0 0 1 24.5 25z" fill="#dfe6f5" stroke="#9fb0d0" stroke-width="1"/>',rain:'<path d="M9 19a6 6 0 0 1 .7-12 8 8 0 0 1 15.4 2A5 5 0 0 1 24.5 19z" fill="#cfd8ee" stroke="#8fa0c4" stroke-width="1"/><g stroke="#3f8cff" stroke-width="2" stroke-linecap="round"><path d="M11 22l-1.5 4M16 22l-1.5 4M21 22l-1.5 4"/></g>',snow:'<path d="M9 19a6 6 0 0 1 .7-12 8 8 0 0 1 15.4 2A5 5 0 0 1 24.5 19z" fill="#e6ecf8" stroke="#a9b8d6" stroke-width="1"/><g fill="#7fb4ff"><circle cx="11" cy="24" r="1.6"/><circle cx="16" cy="26" r="1.6"/><circle cx="21" cy="24" r="1.6"/></g>',storm:'<path d="M9 18a6 6 0 0 1 .7-11 8 8 0 0 1 15.4 2A5 5 0 0 1 24.5 18z" fill="#b9c2d8" stroke="#7f8cab" stroke-width="1"/><path d="M17 17l-4 6h3.5l-1.5 6 6-8h-3.5z" fill="#ffd02e"/>',fog:'<g stroke="#9fb0d0" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h20M4 18h22M8 24h18"/></g>'};
+const wxSvg=k=>`<svg viewBox="0 0 32 32" aria-hidden="true">${WX_SVG[k]||WX_SVG.cloud}</svg>`;
+let wxAt=0;
+async function wxLoad(force){const body=$('#wxBody');if(!body)return;if(!force&&Date.now()-wxAt<600000)return;
+ const g=geoGet();let url='/api/weather';if(g)url+='?lat='+g.lat+'&lon='+g.lon+'&label='+encodeURIComponent(g.label||'');
+ try{const w=await api(url);wxAt=Date.now();$('#wxPlace').textContent=w.place||'';const dn=['dim','lun','mar','mer','jeu','ven','sam'];
+  body.innerHTML=`<div class="wx-now">${wxSvg(w.now.icon).replace('<svg','<svg class="wx-ico"')}<div class="wx-temp">${w.now.temp}<sup>°C</sup></div><div class="wx-meta"><b>${esc(w.now.text)}</b><br>ressenti ${w.now.feels}°, vent ${w.now.wind_kmh} km/h<br>humidité ${w.now.humidity}%${w.sunset?', coucher '+esc(w.sunset):''}</div></div><div class="wx-days">${w.days.map((d,i)=>`<div class="wx-d" title="${esc(d.text)}"><span>${i===0?'auj.':dn[new Date(d.date+'T12:00').getDay()]}</span>${wxSvg(d.icon)}<b>${d.max}°</b><span>${d.min}°</span>${d.rain_pct>=30?`<i>${d.rain_pct}%</i>`:''}</div>`).join('')}</div>`}
+ catch(e){wxAt=0;body.innerHTML=`<div class="wd-empty">${/ville|position/i.test(e.message)?'Dis-moi où tu es : partage ta position ci-dessous, ou renseigne ta ville dans ton profil.':esc(e.message||'Météo indisponible.')}</div>`}}
+// — agenda du jour —
+async function agLoad(){const body=$('#agBody');if(!body)return;try{const t=new Date(),a=ymd(t),b=ymd(addD(t,1));const d=await api('/api/agenda?from='+a+'&to='+b);
+ const by={[a]:[],[b]:[]};(d.events||[]).forEach(e=>{const k=(e.start||'').slice(0,10);if(by[k])by[k].push(e)});
+ const row=e=>`<div class="ag-ev"><span class="ag-t">${e.all_day?'jour':esc((e.start||'').slice(11,16))}</span><span class="ag-n">${esc(e.title)}${e.place?` <small>· ${esc(e.place)}</small>`:''}</span></div>`;
+ const blk=(k,l)=>`<div class="ag-day">${l}</div>`+(by[k].length?by[k].map(row).join(''):'<div class="wd-empty">Rien de prévu</div>');
+ body.innerHTML=blk(a,'Aujourd’hui')+blk(b,'Demain')}catch(e){body.innerHTML=`<div class="wd-empty">${esc(e.message||'Agenda indisponible.')}</div>`}}
+// — tâches —
+async function tkLoad(){const body=$('#tkBody');if(!body)return;try{const d=await api('/api/tasks?status=open');const today=ymd(new Date());const ts=(d.tasks||[]).slice(0,8);
+ $('#tkCount').textContent=d.tasks?.length?d.tasks.length+' à faire':'';
+ body.innerHTML=ts.length?ts.map(t=>`<label class="tk${t.due&&t.due.slice(0,10)<today?' late':''}"><input type="checkbox" data-id="${t.id}"><span>${esc(t.title)}</span>${t.due?`<small>${t.due.slice(0,10)<today?'en retard':t.due.slice(0,10)===today?'auj.':t.due.slice(0,10)===ymd(addD(new Date(),1))?'demain':esc(t.due.slice(8,10)+'/'+t.due.slice(5,7))}</small>`:''}</label>`).join(''):'<div class="wd-empty">Rien à faire. Dis « ajoute … à ma liste ».</div>';
+ body.querySelectorAll('input').forEach(i=>i.onchange=async()=>{try{await api('/api/tasks','PUT',{id:Number(i.dataset.id),done:true});setTimeout(tkLoad,350);spaceRefresh('tasks')}catch(e){i.checked=false;toast(e.message)}})}catch(e){body.innerHTML=`<div class="wd-empty">${esc(e.message||'Tâches indisponibles.')}</div>`}}
+// — minuteurs —
+let timers=LS('jarvis_timers',[]).filter(t=>t&&t.end>Date.now()-3600000),tmInt=null,audioCtx=null;
+function beep(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=(f,t0)=>{const os=audioCtx.createOscillator(),g=audioCtx.createGain();os.frequency.value=f;os.type='sine';g.gain.setValueAtTime(.0001,audioCtx.currentTime+t0);g.gain.exponentialRampToValueAtTime(.35,audioCtx.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+t0+.38);os.connect(g);g.connect(audioCtx.destination);os.start(audioCtx.currentTime+t0);os.stop(audioCtx.currentTime+t0+.4)};[880,1100,880,1100,880].forEach((f,i)=>o(f,i*.5))}catch{}}
+function timerStart(sec,label){sec=Math.round(Number(sec));if(!(sec>=1&&sec<=86400))return;timers.push({id:Date.now()+Math.random(),end:Date.now()+sec*1000,total:sec,label:(label||'Minuteur').slice(0,40),fired:false});LSset('jarvis_timers',timers);tmRender();tmEnsure();}
+function tmEnsure(){if(!tmInt&&timers.length)tmInt=setInterval(tmTick,1000)}
+function tmTick(){let ch=false;const now=Date.now();timers.forEach(t=>{if(!t.fired&&t.end<=now){t.fired=true;ch=true;tmFire(t)}});if(ch)LSset('jarvis_timers',timers);tmRender();if(!timers.length){clearInterval(tmInt);tmInt=null}}
+function tmFire(t){beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch{}
+ try{if('Notification' in window&&Notification.permission==='granted')new Notification('JARVIS',{body:t.label+' : terminé'})}catch{}
+ const el=document.createElement('div');el.className='tm-toast';el.setAttribute('role','alert');el.innerHTML=`<span>⏰ ${esc(t.label)} : terminé</span><button type="button">Arrêter</button>`;document.body.appendChild(el);const kill=()=>{el.remove();timers=timers.filter(x=>x.id!==t.id);LSset('jarvis_timers',timers);tmRender()};el.querySelector('button').onclick=kill;setTimeout(()=>el.isConnected&&el.remove(),30000)}
+function tmRender(){const box=$('#tmList');if(!box)return;const now=Date.now(),C=2*Math.PI*18;
+ box.innerHTML=timers.map(t=>{const left=Math.max(0,Math.round((t.end-now)/1000)),done=left===0,p=Math.min(1,left/t.total);return `<div class="tm${done?' done':''}"><svg viewBox="0 0 44 44"><circle class="ring" cx="22" cy="22" r="18"/><circle class="arc" cx="22" cy="22" r="18" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg><div class="tm-t"><b>${done?'Terminé':fmtLeft(left)}</b><small>${esc(t.label)}</small></div><button type="button" data-id="${t.id}" aria-label="Supprimer le minuteur">✕</button></div>`}).join('');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{timers=timers.filter(x=>String(x.id)!==b.dataset.id);LSset('jarvis_timers',timers);tmRender()})}
+function fmtLeft(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+// — notes —
+async function ntLoad(){const box=$('#ntList');if(!box)return;try{const d=await api('/api/notes');$('#ntCount').textContent=d.notes.length?d.notes.length+'':'';
+ box.innerHTML=d.notes.length?d.notes.map(n=>`<div class="nt"><span>${esc(n.text)}</span><button type="button" data-pin="${n.id}" data-p="${n.pinned?0:1}" class="${n.pinned?'on':''}" title="${n.pinned?'Désépingler':'Épingler'}" aria-label="Épingler">★</button><button type="button" data-del="${n.id}" title="Supprimer" aria-label="Supprimer la note">✕</button></div>`).join(''):'<div class="wd-empty">Aucune note. Écris-en une, ou dis « note que… ».</div>';
+ box.querySelectorAll('[data-pin]').forEach(b=>b.onclick=async()=>{try{await api('/api/notes','PUT',{id:Number(b.dataset.pin),pinned:b.dataset.p==='1'});ntLoad()}catch(e){toast(e.message)}});
+ box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{try{await api('/api/notes','DELETE',{id:Number(b.dataset.del)});ntLoad()}catch(e){toast(e.message)}})}catch(e){box.innerHTML=`<div class="wd-empty">${esc(e.message||'Notes indisponibles.')}</div>`}}
+// — chef d'orchestre —
+let dockStarted=false;
+function dockRefreshAll(force){wxLoad(force);agLoad();tkLoad();ntLoad();renderGeo();tmRender();tmEnsure()}
+function dockOnTool(t){if(!t)return;if(t.action&&t.action.timer)timerStart(t.action.timer.seconds,t.action.timer.label);const n=t.name||'';if(n.startsWith('agenda'))agLoad();else if(n.startsWith('tasks'))tkLoad();else if(n.startsWith('note'))ntLoad()}
+function dockToggle(){if(innerWidth>=1180){prefs.set('dock',prefs.get('dock','on')==='on'?'off':'on');applyPrefs()}else document.documentElement.classList.toggle('dock-open')}
+function dockWire(){
+ $('#wxRefresh').onclick=()=>wxLoad(true);$('#agOpen').onclick=()=>openSpace('agenda');$('#tkOpen').onclick=()=>openSpace('tasks');
+ $('#geoShare').onclick=geoShare;$('#geoStop').onclick=geoStop;
+ $('#tmPresets').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{timerStart(Number(b.dataset.s),Math.round(b.dataset.s/60)+' min');try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch{}});
+ $('#tmForm').onsubmit=e=>{e.preventDefault();const m=Number($('#tmMin').value);if(m>=1&&m<=1440){timerStart(m*60,m+' min');$('#tmMin').value=''}};
+ $('#ntForm').onsubmit=async e=>{e.preventDefault();const i=$('#ntInput'),v=i.value.trim();if(!v)return;try{await api('/api/notes','POST',{text:v});i.value='';ntLoad()}catch(er){toast(er.message)}};
+ $('#dockBtn').onclick=dockToggle;$('#dockClose').onclick=()=>document.documentElement.classList.remove('dock-open');$('#dockScrim').onclick=()=>document.documentElement.classList.remove('dock-open');
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){tmTick();wxLoad()}});
+ setInterval(()=>{if(!document.hidden){agLoad();wxLoad()}},300000)}
+if(!dockStarted){dockStarted=true;dockWire();renderGeo();tmRender();tmEnsure()}
 </script></body></html>
