@@ -939,6 +939,36 @@ html{--dockw:344px;--railw:292px}
  .crumb{font-size:14.5px}
 }
 html[data-dock=off] #dockBtn.on-state{color:var(--muted)}
+
+/* ===== BOOST v11 : verre liquide sombre façon iPhone ===== */
+html[data-mode=dark]{--bg:#07050e;--surface:rgba(255,255,255,.075);--line:rgba(255,255,255,.15);--edge:rgba(255,255,255,.22);
+ --lift:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.05),0 10px 34px rgba(0,0,0,.42);--shadow:var(--lift);--shadow-s:var(--lift)}
+html[data-mode=dark] body{background:#07050e}
+html[data-mode=dark] #bgfx{filter:saturate(1.6) brightness(1.2)}
+html[data-mode=dark] ::selection{background:rgba(255,79,163,.5)}
+html[data-mode=dark] *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+html[data-mode=dark] :is(.sidebar,.composer-shell,.suggestion,.tile){background-color:rgba(255,255,255,.07);
+ background-image:radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.17),transparent 62%),linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
+ backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);border:1px solid var(--edge);box-shadow:var(--lift)}
+html[data-mode=dark] .topbar{background:rgba(7,5,14,.45);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.08)}
+html[data-mode=dark] .msgrow{animation:jbpop .5s cubic-bezier(.3,1.5,.5,1) both;transform-origin:bottom}
+@keyframes jbpop{from{opacity:0;transform:translateY(14px) scale(.95)}}
+html[data-mode=dark] .msgrow.user .bubble{background:linear-gradient(180deg,#a56cff,#ff4fa3) fixed;color:#fff;border:0;border-radius:24px 24px 6px 24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 26px rgba(165,108,255,.38)}
+html[data-mode=dark]:not([data-bubble=libre]) .msgrow.assistant .bubble{padding:10px 16px;border-radius:24px 24px 24px 6px;background-color:rgba(118,118,128,.26);
+ background-image:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.14),transparent 62%);border:1px solid rgba(255,255,255,.11);box-shadow:var(--lift);
+ backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%)}
+html[data-mode=dark] .composer-shell{border-radius:30px;transition:box-shadow .3s,transform .3s}
+html[data-mode=dark] .composer-shell:focus-within{box-shadow:var(--lift),0 0 0 3px rgba(165,108,255,.32),0 0 56px rgba(255,79,163,.26)}
+html[data-mode=dark] .suggestion{transition:transform .3s cubic-bezier(.3,1.6,.5,1),background-color .2s}
+html[data-mode=dark] .suggestion:hover{transform:translateY(-3px) scale(1.04);background-color:rgba(255,255,255,.16)}
+html[data-mode=dark] .suggestion:active{transform:scale(.95)}
+html[data-mode=dark] .tile{border-radius:18px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+html[data-mode=dark] .tile:hover{transform:translateY(-2px)}
+html[data-mode=dark] .welcome h1{background:linear-gradient(90deg,#7aa2ff,#b06bff 50%,#ff4fa3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.03em}
+html[data-mode=dark] .welcome h1 span{-webkit-text-fill-color:transparent}
+html[data-mode=dark] .welcome h1 .w-q{-webkit-text-fill-color:rgba(255,255,255,.34)}
+html[data-mode=dark] .welcome-reactor{filter:drop-shadow(0 0 42px rgba(165,108,255,.65))}
+@media(prefers-reduced-motion:reduce){html[data-mode=dark] .msgrow,html[data-mode=dark] .suggestion,html[data-mode=dark] .tile{animation:none;transition:none}}
 </style>
 </head>
 <body><div id="bgfx" aria-hidden="true"><i></i><i></i><i></i><b class="glow"></b></div><div class="app"><div class="scrim" id="scrim"></div>
@@ -1359,7 +1389,7 @@ function download(name,type,content){const url=URL.createObjectURL(new Blob([con
 function exportCurrent(){const c=getActive();if(!c)return toast('Aucune conversation à exporter');download((c.title.replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)||'conversation')+'.md','text/markdown','# '+c.title+'\n\n'+c.messages.map(m=>m.role==='note'?'_'+m.content+'_':(m.role==='user'?'**Vous**\n\n':'**JARVIS**\n\n')+m.content).join('\n\n---\n\n')+'\n');toast('Conversation exportée')}
 const prefs={get(k,d){try{return localStorage.getItem('jarvis_'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('jarvis_'+k,v)}catch{}}};
 const mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
-function applyMode(){let t=prefs.get('theme','auto');if(t!=='jour'&&t!=='nuit')t='auto';const dark=t==='nuit'||(t==='auto'&&mqDark&&mqDark.matches);document.documentElement.dataset.mode=dark?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0d0c16':'#f4f2ff'}
+function applyMode(){let t=prefs.get('theme','nuit');if(t!=='jour'&&t!=='nuit')t='auto';const dark=t==='nuit'||(t==='auto'&&mqDark&&mqDark.matches);document.documentElement.dataset.mode=dark?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0d0c16':'#f4f2ff'}
 if(mqDark&&mqDark.addEventListener)mqDark.addEventListener('change',applyMode);
 const PREF_DEFAULTS={dock:'on',ububble:'degrade',bshape:'arrondi',callbg:'nuit',callcap:'normale',calltimer:'on',bg:'aurore',orb:'sphere',font:'ronde',bubble:'verre',radius:'doux',width:'normal',density:'normal',anim:'full',glass:'on',fx:'on',avatar:'on',time:'on',sug:'on',stats:'on',clock:'on',note:'on'};
 function applyPrefs(){applyMode();for(const k in PREF_DEFAULTS)document.documentElement.dataset[k]=prefs.get(k,PREF_DEFAULTS[k]);document.documentElement.dataset.accent=prefs.get('accent','aurore');document.documentElement.dataset.size=prefs.get('size','normal');renderOrbPick();if(typeof setSiteIcon==='function')setSiteIcon()}
@@ -1910,4 +1940,5 @@ function dockWire(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tmTick();wxLoad()}});
  setInterval(()=>{if(!document.hidden){agLoad();wxLoad()}},300000)}
 if(!dockStarted){dockStarted=true;dockWire();renderGeo();tmRender();tmEnsure()}
+addEventListener('pointermove',e=>{const st=document.documentElement.style;st.setProperty('--mx',(e.clientX/innerWidth*100).toFixed(1)+'%');st.setProperty('--my',(e.clientY/innerHeight*100).toFixed(1)+'%')},{passive:true});
 </script></body></html>
